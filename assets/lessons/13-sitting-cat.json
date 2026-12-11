@@ -1,0 +1,40 @@
+{
+  "order": 13,
+  "id": "sitting-cat",
+  "category": "Objects & Animals",
+  "title": "Sitting Cat",
+  "difficulty": 2,
+  "summary": "Circles and a pear shape become a cat in six moves.",
+  "steps": [
+    {
+      "title": "Head",
+      "tip": "Start with a circle for the skull; the muzzle comes later.",
+      "path": "M 690 208 C 740.8 208 782 249.2 782 300 C 782 350.8 740.8 392 690 392 C 639.2 392 598 350.8 598 300 C 598 249.2 639.2 208 690 208 Z"
+    },
+    {
+      "title": "Ears",
+      "tip": "Ears are triangles set wide on the skull, tilted slightly outward.",
+      "path": "M 620 250 L 612 150 L 680 210 M 715 208 L 778 142 L 770 250"
+    },
+    {
+      "title": "Body pear",
+      "tip": "The body is a pear: narrow at the chest, heavy at the base.",
+      "path": "M 735 380 C 749.2 391.7 782.5 410 820 450 C 857.5 490 931.7 561.7 960 620 C 988.3 678.3 1008.3 758.3 990 800 C 971.7 841.7 898.3 860 850 870 C 801.7 880 733.3 888.3 700 860 C 666.7 831.7 658.3 756.7 650 700 C 641.7 643.3 650 550 650 520"
+    },
+    {
+      "title": "Haunch",
+      "tip": "The folded back leg makes a big circle at the base of the pear.",
+      "path": "M 865 585 C 939.6 585 1000 645.4 1000 720 C 1000 794.6 939.6 855 865 855 C 790.4 855 730 794.6 730 720 C 730 645.4 790.4 585 865 585 Z"
+    },
+    {
+      "title": "Front legs",
+      "tip": "Front legs drop straight from the chest like two columns.",
+      "path": "M 675 480 L 665 860 M 735 500 L 745 865"
+    },
+    {
+      "title": "Tail",
+      "tip": "The tail wraps around the base and ends near the front paws.",
+      "path": "M 985 800 C 1002.5 803.3 1074.2 805 1090 820 C 1105.8 835 1108.3 875.8 1080 890 C 1051.7 904.2 970 905 920 905 C 870 905 803.3 892.5 780 890"
+    }
+  ]
+}

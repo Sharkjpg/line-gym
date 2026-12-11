@@ -1,0 +1,40 @@
+{
+  "order": 3,
+  "id": "two-point-box",
+  "category": "Fundamentals",
+  "title": "2-Point Perspective Box",
+  "difficulty": 2,
+  "summary": "Build a box below eye level from a horizon line and two vanishing points.",
+  "steps": [
+    {
+      "title": "Horizon line",
+      "tip": "Your eye level: both vanishing points sit on this line.",
+      "path": "M 70 320 L 1530 320"
+    },
+    {
+      "title": "Front corner",
+      "tip": "The closest vertical edge is the tallest; keep it truly vertical.",
+      "path": "M 760 500 L 760 780"
+    },
+    {
+      "title": "Left receding edges",
+      "tip": "Aim both edges at the left vanishing point; they converge, never run parallel.",
+      "path": "M 760 500 L 470 424.3 M 760 780 L 470 586.7"
+    },
+    {
+      "title": "Right receding edges",
+      "tip": "Now aim the top and bottom edges at the right vanishing point.",
+      "path": "M 760 500 L 1110 418.2 M 760 780 L 1110 570.9"
+    },
+    {
+      "title": "Back verticals",
+      "tip": "Close each side with a vertical shorter than the front corner.",
+      "path": "M 470 424.3 L 470 586.7 M 1110 418.2 L 1110 570.9"
+    },
+    {
+      "title": "Top plane",
+      "tip": "Cross lines to the opposite vanishing points to find the hidden far corner.",
+      "path": "M 470 424.3 L 815.3 390.4 M 1110 418.2 L 815.3 390.4"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="100%" height="100%">
+  <title>Three-point tower</title>
+  <g data-layer="construction" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10 7" opacity="0.75">
+    <path d="M 0 820 L 1600 820"/>
+    <path d="M 520 900.5 L 800 -2200"/>
+    <path d="M 1150 896.4 L 800 -2200"/>
+    <path d="M 820 930 L 800 -2200"/>
+    <path d="M 815.6 241.4 L -300 820"/>
+    <path d="M 815.6 241.4 L 1900 820"/>
+    <path d="M 567.9 369.9 L 1900 820"/>
+    <path d="M 1092.7 389.2 L -300 820"/>
+  </g>
+  <g data-layer="forms" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#f59e0b" stroke-width="2.6" opacity="0.9">
+    <path d="M 528 812.1 L 819.3 815.2 L 1140.4 811.9"/>
+    <path d="M 536 723.6 L 818.5 700.5 L 1130.9 727.3"/>
+    <path d="M 544 635.2 L 817.8 585.7 L 1121.3 642.8"/>
+    <path d="M 551.9 546.7 L 817.1 470.9 L 1111.8 558.3"/>
+    <path d="M 559.9 458.3 L 816.3 356.2 L 1102.2 473.8"/>
+    <path d="M 595 907.9 L 629.8 337.7"/>
+    <path d="M 902.5 921.6 L 884.9 278.4"/>
+    <path d="M 670 915.3 L 691.8 305.6"/>
+    <path d="M 985 913.2 L 954.1 315.3"/>
+    <path d="M 745 922.6 L 753.7 273.5"/>
+    <path d="M 1067.5 904.8 L 1023.4 352.3"/>
+    <path d="M 567.9 369.9 L 848.6 464.7 L 1092.7 389.2"/>
+  </g>
+  <g data-layer="contour" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#e4e4e7" stroke-width="3.6">
+    <path d="M 520 900.5 L 820 930 L 1150 896.4 L 1092.7 389.2 L 815.6 241.4 L 567.9 369.9 Z"/>
+    <path d="M 820 930 L 815.6 241.4"/>
+  </g>
+  <text x="40" y="970" font-family="system-ui, sans-serif" font-size="22" fill="#71717a">Three-point tower · Line Gym construction sheet</text>
+</svg>

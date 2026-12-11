@@ -1,0 +1,40 @@
+{
+  "order": 9,
+  "id": "hand-block-in",
+  "category": "Anatomy & Gesture",
+  "title": "Hand Block-In",
+  "difficulty": 3,
+  "summary": "Simplify the hand into a palm box, a thumb wedge and finger cylinders.",
+  "steps": [
+    {
+      "title": "Palm box",
+      "tip": "The palm is a slightly twisted box, about as long as the middle finger.",
+      "path": "M 640 520 L 950 500 L 960 830 L 670 870 Z"
+    },
+    {
+      "title": "Thumb wedge",
+      "tip": "The thumb grows from the side of the palm, not from its corner.",
+      "path": "M 662 800 L 548 690 L 486 568 L 540 546 L 600 652 L 650 680"
+    },
+    {
+      "title": "Knuckle arc",
+      "tip": "Knuckles sit on an arc, highest at the middle finger.",
+      "path": "M 636 512 C 643.3 509.7 656.8 502.3 680 498 C 703.2 493.7 744.2 487.3 775 486 C 805.8 484.7 837.5 486.7 865 490 C 892.5 493.3 923.8 501 940 506 C 956.2 511 958.3 517.7 962 520"
+    },
+    {
+      "title": "Finger gesture lines",
+      "tip": "Fingers fan out slightly; each one has its own gentle curve.",
+      "path": "M 680 498 Q 651 368 640 238 M 775 486 Q 770.5 334 772 182 M 865 490 Q 880.5 352 890 214 M 940 506 Q 975 403 992 300"
+    },
+    {
+      "title": "Joint arcs",
+      "tip": "Finger joints line up on curves that echo the knuckle arc.",
+      "path": "M 663.2 388.8 C 681.6 383.7 738.4 360.8 773.7 358.3 C 809.1 355.9 844.2 363.9 875.5 374.1 C 906.9 384.3 947.5 411.9 961.8 419.5 M 651.2 310.8 C 671.5 303.5 734.2 270.4 772.8 267.1 C 811.5 263.9 848.9 276.2 883 291.3 C 917.1 306.4 961.7 346.6 977.4 357.7"
+    },
+    {
+      "title": "Finger cylinders",
+      "tip": "Wrap each gesture line in a simple tube; refine shapes later.",
+      "path": "M 709.7 493.4 L 669.7 233.4 C 668 222.8 660.9 213.9 650.9 210 C 640.9 206.2 629.6 207.9 621.2 214.6 C 612.9 221.3 608.7 232 610.3 242.6 L 650.3 502.6 C 652.9 518.9 668.2 530.2 684.6 527.7 C 700.9 525.1 712.2 509.8 709.7 493.4 Z M 807 485.7 L 804 181.7 C 803.9 170.3 797.7 159.7 787.7 154.1 C 777.8 148.5 765.6 148.6 755.7 154.4 C 745.9 160.3 739.9 170.9 740 182.3 L 743 486.3 C 743.2 504 757.6 518.2 775.3 518 C 793 517.8 807.2 503.4 807 485.7 Z M 894.9 492.7 L 919.9 216.7 C 921.4 200.2 909.2 185.6 892.7 184.1 C 876.2 182.6 861.6 194.8 860.1 211.3 L 835.1 487.3 C 833.6 503.8 845.8 518.4 862.3 519.9 C 878.8 521.4 893.4 509.2 894.9 492.7 Z M 964.2 512.1 L 1016.2 306.1 C 1019.6 292.7 1011.5 279.1 998.1 275.8 C 984.7 272.4 971.1 280.5 967.8 293.9 L 915.8 499.9 C 912.4 513.3 920.5 526.9 933.9 530.2 C 947.3 533.6 960.9 525.5 964.2 512.1 Z"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "order": 5,
+  "id": "loomis-three-quarter",
+  "category": "Heads & Portraits",
+  "title": "Loomis Head, 3/4 View",
+  "difficulty": 3,
+  "summary": "Build a turned head from a ball, a sliced side plane and a jaw.",
+  "steps": [
+    {
+      "title": "Cranium ball",
+      "tip": "Draw the ball lightly and go around a few times until it feels round.",
+      "path": "M 790 220 C 900.5 220 990 309.5 990 420 C 990 530.5 900.5 620 790 620 C 679.5 620 590 530.5 590 420 C 590 309.5 679.5 220 790 220 Z"
+    },
+    {
+      "title": "Side plane",
+      "tip": "Slice the side of the ball; the narrower the ellipse, the more the head is turned.",
+      "path": "M 852.2 313.2 C 897 306.9 941.4 358.6 951.2 428.6 C 961 498.6 932.7 560.5 887.8 566.8 C 843 573.1 798.6 521.4 788.8 451.4 C 779 381.4 807.3 319.5 852.2 313.2 Z"
+    },
+    {
+      "title": "Center line",
+      "tip": "The center line wraps over the ball and drops to the chin, following the turn.",
+      "path": "M 770 222 C 756.7 240 708 288.7 690 330 C 672 371.3 665.7 418.3 662 470 C 658.3 521.7 663.3 584.2 668 640 C 672.7 695.8 686.3 777.5 690 805"
+    },
+    {
+      "title": "Brow and nose lines",
+      "tip": "These lines wrap around the head like rings on a jar, curving with the form.",
+      "path": "M 600 520 C 616.7 522 663.3 528.7 700 532 C 736.7 535.3 780.8 542 820 540 C 859.2 538 915.8 523.3 935 520 M 628 668 C 643.3 669.3 686.3 674.7 720 676 C 753.7 677.3 796.7 680.3 830 676 C 863.3 671.7 905 654.3 920 650"
+    },
+    {
+      "title": "Jaw and chin",
+      "tip": "Drop the jaw from the back of the side plane to the chin in one curve.",
+      "path": "M 925 545 C 921.7 564.2 920.8 624.2 905 660 C 889.2 695.8 857.5 735.3 830 760 C 802.5 784.7 763.3 800.5 740 808 C 716.7 815.5 703.3 811.3 690 805 C 676.7 798.7 665 775.8 660 770"
+    },
+    {
+      "title": "Ear",
+      "tip": "The ear sits just behind the side plane, between the brow and nose lines.",
+      "path": "M 950 520 C 957 523.3 984 525 992 540 C 1000 555 1002 588.7 998 610 C 994 631.3 977.7 659.7 968 668 C 958.3 676.3 944.7 661.3 940 660"
+    }
+  ]
+}

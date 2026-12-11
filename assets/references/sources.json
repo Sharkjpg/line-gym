@@ -1,0 +1,352 @@
+[
+  {
+    "id": "animals-cat-galloping",
+    "file": "animals/cat-galloping.jpg",
+    "title": "Cat galloping",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat_galloping_(rbm-QP301M8-1887-719a~9).jpg"
+  },
+  {
+    "id": "animals-dog-front-view",
+    "file": "animals/dog-front-view.jpg",
+    "title": "Dog trotting, front view",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Dog_Dread_trotting_(rbm-QP301M8-1887-705a~07).jpg"
+  },
+  {
+    "id": "animals-greyhound-galloping",
+    "file": "animals/greyhound-galloping.jpg",
+    "title": "Greyhound galloping",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Dog_Ike_galloping_(rbm-QP301M8-1887-708a~03).jpg"
+  },
+  {
+    "id": "animals-draft-horse-hauling",
+    "file": "animals/draft-horse-hauling.jpg",
+    "title": "Draft horse hauling",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Horse_Hansel_hauling_(rbm-QP301M8-1887-569a~9).jpg"
+  },
+  {
+    "id": "animals-horse-standing-side",
+    "file": "animals/horse-standing-side.jpg",
+    "title": "Horse standing, side view",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Horse_Ruth_kicking_(rbm-QP301M8-1887-658a~8).jpg"
+  },
+  {
+    "id": "animals-cat-trotting",
+    "file": "animals/cat-trotting.jpg",
+    "title": "Cat trotting",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Cat_trotting,_changing_to_a_gallop_(rbm-QP301M8-1887-717a~3).jpg"
+  },
+  {
+    "id": "hands-anatomy-hand-side-fist",
+    "file": "hands-anatomy/hand-side-fist.jpg",
+    "title": "Hand and wrist, side view",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Hand_drawing_a_circle_(rbm-QP301M8-1887-532a~1).jpg"
+  },
+  {
+    "id": "hands-anatomy-hand-drawing-pencil",
+    "file": "hands-anatomy/hand-drawing-pencil.jpg",
+    "title": "Hand holding a pencil, front",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Hand_drawing_a_circle_(rbm-QP301M8-1887-532b~10).jpg"
+  },
+  {
+    "id": "hands-anatomy-hand-resting",
+    "file": "hands-anatomy/hand-resting.jpg",
+    "title": "Hand resting on a table",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Hand_changing_pencil_to_other_hand_(rbm-QP301M8-1887-536a~3).jpg"
+  },
+  {
+    "id": "hands-anatomy-hands-passing-pencil",
+    "file": "hands-anatomy/hands-passing-pencil.jpg",
+    "title": "Two hands passing a pencil",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Hand_changing_pencil_to_other_hand_(rbm-QP301M8-1887-536b~6).jpg"
+  },
+  {
+    "id": "hands-anatomy-hand-bones",
+    "file": "hands-anatomy/hand-bones.png",
+    "title": "Bones of the hand (palm side)",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Gray219.png"
+  },
+  {
+    "id": "hands-anatomy-ribcage-front",
+    "file": "hands-anatomy/ribcage-front.png",
+    "title": "Rib cage from the front",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Gray112.png"
+  },
+  {
+    "id": "hands-anatomy-pelvis-front",
+    "file": "hands-anatomy/pelvis-front.png",
+    "title": "Pelvis from the front",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Gray241.png"
+  },
+  {
+    "id": "heads-portraits-skull-side",
+    "file": "heads-portraits/skull-side.png",
+    "title": "Skull, side view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Gray188.png"
+  },
+  {
+    "id": "heads-portraits-skull-front",
+    "file": "heads-portraits/skull-front.png",
+    "title": "Skull, front view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Gray190.png"
+  },
+  {
+    "id": "heads-portraits-head-muscles-side",
+    "file": "heads-portraits/head-muscles-side.png",
+    "title": "Muscles of the head and neck",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Gray378.png"
+  },
+  {
+    "id": "heads-portraits-holbein-thomas-more",
+    "file": "heads-portraits/holbein-thomas-more.jpg",
+    "title": "Portrait study, three-quarter view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Hans Holbein the Younger (c. 1527–1543)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Thomas_More,_drawing_by_Hans_Holbein_the_Younger.jpg"
+  },
+  {
+    "id": "heads-portraits-holbein-unidentified-man",
+    "file": "heads-portraits/holbein-unidentified-man.jpg",
+    "title": "Portrait study, front view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Hans Holbein the Younger (c. 1527–1543)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Unidentified_Man,_drawing_by_Hans_Holbein_the_Younger.jpg"
+  },
+  {
+    "id": "heads-portraits-holbein-man-with-beard",
+    "file": "heads-portraits/holbein-man-with-beard.jpg",
+    "title": "Bearded man, line portrait",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Hans Holbein the Younger (c. 1527–1543)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Man_with_a_beard,_by_Hans_Holbein_the_Younger.jpg"
+  },
+  {
+    "id": "heads-portraits-holbein-duchess-suffolk",
+    "file": "heads-portraits/holbein-duchess-suffolk.jpg",
+    "title": "Woman in a hood, three-quarter view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Hans Holbein the Younger (c. 1527–1543)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Catherine,_Duchess_of_Suffolk_by_Hans_Holbein_the_Younger.jpg"
+  },
+  {
+    "id": "poses-gesture-dancer-back-view",
+    "file": "poses-gesture/dancer-back-view.jpg",
+    "title": "Dancer, back view",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Woman_in_long_dress_dancing_(rbm-QP301M8-1887-187a~5).jpg"
+  },
+  {
+    "id": "poses-gesture-stooping-lifting-train",
+    "file": "poses-gesture/stooping-lifting-train.jpg",
+    "title": "Stooping and lifting a train",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Woman_in_long_dress_stooping_and_lifting_train_(rbm-QP301M8-1887-207a~06).jpg"
+  },
+  {
+    "id": "poses-gesture-tennis-standing",
+    "file": "poses-gesture/tennis-standing.jpg",
+    "title": "Tennis player standing",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Woman_in_long_dress_playing_lawn_tennis_(rbm-QP301M8-1887-296b~2).jpg"
+  },
+  {
+    "id": "poses-gesture-tennis-serve",
+    "file": "poses-gesture/tennis-serve.jpg",
+    "title": "Tennis serve, wind-up",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Woman_in_long_dress_playing_lawn_tennis_(rbm-QP301M8-1887-298a~2).jpg"
+  },
+  {
+    "id": "architecture-armory-two-point",
+    "file": "architecture/armory-two-point.jpg",
+    "title": "Armory corner, two-point perspective",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "Jack Boucher, Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Perspective_view_-_Cranston_Street_Armory.tif"
+  },
+  {
+    "id": "architecture-street-corner-towers",
+    "file": "architecture/street-corner-towers.jpg",
+    "title": "Street corner with towers",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:PERSPECTIVE_VIEW_OF_FRAUNCES_TAVERN_BLOCK,_CORNER_OF_PEARL_AND_BROAD_STREETS,_VIEW_TAKEN_LOOKING_EAST.jpg"
+  },
+  {
+    "id": "architecture-corner-bank",
+    "file": "architecture/corner-bank.jpg",
+    "title": "Corner bank, two-point perspective",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "James Norman, Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Perspective_view_of_Bank_of_Lakeview_(1_South_E_Street),_view_looking_southeast_-_Lakeview_Downtown_Historic_District,_E,_F_and_G_Streets_between_Second_Street_North_and_First_Street_HABS_OR-176-43.tif"
+  },
+  {
+    "id": "architecture-truss-bridge",
+    "file": "architecture/truss-bridge.jpg",
+    "title": "Steel truss bridge",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "James Norman, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:General_perspective_view_of_the_Depot_Street_Bridge,_view_looking_northeast._-_Rouge_River_Bridge,_Spanning_Rouge_River_on_Depot_Street,_Rogue_River,_Jackson_County,_OR_HAER_OR-134-3.tif"
+  },
+  {
+    "id": "architecture-colonial-house-corner",
+    "file": "architecture/colonial-house-corner.jpg",
+    "title": "Colonial house, corner view",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "Stanley P. Mixon, Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Historic_American_Buildings_Survey,_Stanley_P._Mixon,_Photographer,_May_3,_1940_EXTERIOR,_GENERAL_VIEW_FROM_NORTHEAST._-_James_Eldredge_House,_40_Division_Street,_East_Greenwich,_HABS_RI,2-GREWIE,4-2.tif"
+  },
+  {
+    "id": "architecture-stair-hall-arch",
+    "file": "architecture/stair-hall-arch.jpg",
+    "title": "Stair hall through an arch",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "Branan Sanders, Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Historic_American_Buildings_Survey_Branan_Sanders,_Photographer_March_1934_INTERIOR_VIEW-_STAIR_HALL_-_St._Elmo,_2810_Saint_Elmo_Drive,_Columbus,_Muscogee_County,_GA_HABS_GA,108-COLM,6-6.tif"
+  },
+  {
+    "id": "vehicles-locomotive-wheels-oblique",
+    "file": "vehicles/locomotive-wheels-oblique.jpg",
+    "title": "Steam locomotive and drive wheels",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Jet Lowe, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_ELEVATION_AND_OBLIQUE_PERSPECTIVE,_LOOKING_NORTH,_WITH_DRIVE_WHEELS_IN_FOREGROUND._-_Norfolk_and_Southern_Steam_Locomotive_No._1218,_Norris_Yards,_East_of_Ruffner_Road,_HAER_ALA,37-IRON,1-2.tif"
+  },
+  {
+    "id": "vehicles-locomotive-drive-gear",
+    "file": "vehicles/locomotive-drive-gear.jpg",
+    "title": "Locomotive cylinders and valve gear",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Jet Lowe, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_VIEW,_OBLIQUE_PERSPECTIVE,_DRIVE_WHEEL_ASSEMBLY._-_Norfolk_and_Southern_Steam_Locomotive_No._1218,_Norris_Yards,_East_of_Ruffner_Road,_Irondale,_Jefferson_County,_AL_HAER_ALA,37-IRON,1-5.tif"
+  },
+  {
+    "id": "vehicles-streamlined-locomotive",
+    "file": "vehicles/streamlined-locomotive.jpg",
+    "title": "Streamlined locomotive, three-quarter view",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Jet Lowe, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_VIEW,_OBLIQUE_PERSPECTIVE,_LEFT_SIDE_OF_LOCOMOTIVE._-_Norfolk_and_Southern_Steam_Locomotive_No._611,_Norris_Yards,_East_of_Ruffner_Road,_Irondale,_Jefferson_County,_AL_HAER_ALA,37-IRON,2-4.tif"
+  },
+  {
+    "id": "vehicles-vintage-trucks",
+    "file": "vehicles/vintage-trucks.jpg",
+    "title": "Vintage trucks, front three-quarter",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Jet Lowe, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Car_deck,_looking_forward,_1915_Mack_Truck_on_left_with_1926_Dodge_behind,_1937_Diamond_Pickup_Truck_on_right_with_1931_Ford_Model_A_Mail_Truck_behind._-_Ferry_EUREKA,_Hyde_HAER_CAL,38-SANFRA,194-14.tif"
+  },
+  {
+    "id": "vehicles-twin-engine-aircraft",
+    "file": "vehicles/twin-engine-aircraft.jpg",
+    "title": "Twin-engine aircraft, front view",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Historic American Engineering Record (Library of Congress), copy of a 1948 U.S. Air Force photograph",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:OVERVIEW_OF_NUMEROUS_AIRCRAFT_BEING_REPAIRED._Photographic_copy_of_historic_photograph._1948_OAMA_(original_print_located_at_Ogden_Air_Logistics_Center,_Hill_Air_Force_Base,_HAER_UTAH,6-LAY.V,2O-22.tif"
+  }
+]

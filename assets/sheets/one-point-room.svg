@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="100%" height="100%">
+  <title>One-point room</title>
+  <g data-layer="construction" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10 7" opacity="0.75">
+    <path d="M 0 430 L 1600 430"/>
+    <path d="M 160 90 L 800 430"/>
+    <path d="M 1440 90 L 800 430"/>
+    <path d="M 1440 900 L 800 430"/>
+    <path d="M 160 900 L 800 430"/>
+    <path d="M 320 900 L 800 430"/>
+    <path d="M 480 900 L 800 430"/>
+    <path d="M 640 900 L 800 430"/>
+    <path d="M 800 900 L 800 430"/>
+    <path d="M 960 900 L 800 430"/>
+    <path d="M 1120 900 L 800 430"/>
+    <path d="M 1280 900 L 800 430"/>
+    <path d="M 520 760 L 800 430"/>
+    <path d="M 860 760 L 800 430"/>
+    <path d="M 860 830 L 800 430"/>
+    <path d="M 520 830 L 800 430"/>
+  </g>
+  <g data-layer="construction"><circle cx="800.0" cy="430.0" r="6" fill="#22d3ee"/></g>
+  <g data-layer="forms" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#f59e0b" stroke-width="2.6" opacity="0.9">
+    <path d="M 428.8 232.8 L 1171.2 232.8 L 1171.2 702.6 L 428.8 702.6 Z"/>
+    <path d="M 160 90 L 428.8 232.8"/>
+    <path d="M 1440 90 L 1171.2 232.8"/>
+    <path d="M 1440 900 L 1171.2 702.6"/>
+    <path d="M 160 900 L 428.8 702.6"/>
+    <path d="M 570.4 700.6 L 849.2 700.6 L 849.2 758 L 570.4 758 Z"/>
+  </g>
+  <g data-layer="contour" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#e4e4e7" stroke-width="3.6">
+    <path d="M 428.8 232.8 L 1171.2 232.8 L 1171.2 702.6 L 428.8 702.6 Z"/>
+    <path d="M 160 90 L 428.8 232.8"/>
+    <path d="M 1440 90 L 1171.2 232.8"/>
+    <path d="M 1440 900 L 1171.2 702.6"/>
+    <path d="M 160 900 L 428.8 702.6"/>
+    <path d="M 860 702.6 L 860 520 L 960 520 L 960 702.6"/>
+    <path d="M 236.8 315.6 L 352 339 L 352 549 L 236.8 579.6 Z"/>
+    <path d="M 294.4 327.3 L 294.4 564.3"/>
+    <path d="M 520 760 L 860 760 L 860 830 L 520 830 Z"/>
+    <path d="M 520 760 L 570.4 700.6 L 849.2 700.6 L 860 760"/>
+    <path d="M 520 830 L 534 810"/>
+    <path d="M 860 830 L 857 810"/>
+  </g>
+  <text x="40" y="970" font-family="system-ui, sans-serif" font-size="22" fill="#71717a">One-point room · Line Gym construction sheet</text>
+</svg>

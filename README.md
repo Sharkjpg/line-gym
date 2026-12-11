@@ -1,0 +1,118 @@
+# Line Gym
+
+A dark-mode desktop app for practising drawing with a screenless USB drawing tablet. It has guided lessons that score your accuracy, a tracing studio with 51 bundled references, and timed warm-up drills. Everything runs offline.
+
+Built with Electron, Vite, React, TypeScript and Tailwind CSS.
+
+## Download
+
+Installers come from the **Releases** page of this repository:
+
+- **Windows:** `Line Gym-<version>-setup-x64.exe` is the installer. `Line Gym-<version>-portable-x64.exe` runs without installing.
+- **Linux:** `Line Gym-<version>-linux-x86_64.AppImage` (mark it executable and run it), or the `.deb` package.
+
+The installers are not code-signed, so Windows SmartScreen may warn on first launch. Choose **More info → Run anyway**.
+
+## What's inside
+
+### Tablet-first canvas
+- Pointer Events with pen pressure and tilt, plus coalesced events so fast strokes keep every sample. The canvas is DPR-scaled with `touch-action: none`.
+- Quadratic Bézier smoothing with an adjustable amount. A pressure toggle can drive stroke width and opacity.
+- A mouse works too. Without pressure, strokes fall back to a steady width.
+- **Tools:** Fine Liner, Sketch Pencil (textured and buildable), Construction Blue Pen, Soft Eraser and Hard Eraser. Size and opacity sliders, and a palette of off-white, warm gray, construction cyan, amber and crimson.
+- **Layers:** Reference / Guide (locked, with opacity, scale and flip), Construction and Final Ink.
+- At least 100 undo steps, clear layer, export to PNG, and saved sketches.
+
+### Mode A: guided lessons
+There are 14 lessons of 6 steps each in four groups:
+- **Fundamentals:** ghosted lines, perspective ellipses, two-point box, ribbons and cylinders.
+- **Heads & Portraits:** Loomis three-quarter, front proportions, realistic eye, anime head.
+- **Anatomy & Gesture:** hand block-in, line of action, ribcage and pelvis.
+- **Objects & Animals:** coffee mug, sitting cat, stylised skull.
+
+The active step shows as a dashed cyan guide and finished steps are dimmed. Each step has a one-sentence tip.
+
+Each step is scored 0–100% from real accuracy. The guide path is sampled every few pixels (`getPointAtLength` in the app, with a pure TypeScript sampler for tests). Then:
+
+- **Precision** is the mean distance from your ink to the guide.
+- **Coverage** is the share of the guide that you actually traced.
+- **Score** = `100 × precision × coverage^0.75`.
+
+A step passes at 75% or more. The lesson grade (S, A, B, C, D or F) and your daily streak are saved locally.
+
+### Mode B: tracing studio
+- 35 public-domain photographs and drawings (Muybridge, Gray's Anatomy, Holbein, and the Historic American Buildings Survey and Engineering Record).
+- 16 original multi-layer SVG construction sheets. You can toggle their construction, forms and contour layers separately.
+- **Six categories:** Hands & Anatomy, Heads & Portraits, Full-Body Poses & Gesture, Animals, Vehicles & Mechanical, Architecture & Perspective.
+- Trace over the reference, or use the split **Reference vs. Canvas** view.
+- Import your own reference by drag and drop, the Import button, or **Ctrl+V**.
+- **Reference controls:** opacity, scale, pan, flip, grayscale, high contrast, invert, a grid overlay, and peek or hide.
+
+Sources and licenses for every image are listed in [CREDITS.md](CREDITS.md).
+
+### Mode C: timed warm-ups
+- Rounds of 30 s, 1 min, 2 min or 5 min.
+- Rounds draw from the reference library (with a category filter) or from generated geometry: lines, circles, S-curves and rotating boxes.
+- Play, pause and skip controls, with a progress bar along the top.
+
+## Hotkeys
+
+| Key | Action |
+| --- | --- |
+| Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y) | Undo / redo |
+| B | Last brush |
+| E | Eraser (press again to switch between hard and soft) |
+| [ and ] | Brush size down / up |
+| H | Hide or show the reference |
+| G | Hide or show the lesson guides |
+| Tab | Collapse or expand the sidebar |
+| C | Clear the active layer |
+| → | Next lesson step, next drill, or next reference |
+| 1 / 2 | Draw on Construction / Final Ink |
+| Space (hold) | Move the reference with the pen |
+
+## Your data
+
+Settings and progress (scores, streaks and drill stats) are kept as JSON in local storage. Imported references and saved sketches are kept in IndexedDB. Nothing leaves your computer, and the app makes no network requests.
+
+## Development
+
+Requires Node 22.
+
+```bash
+npm install
+npm run dev          # Vite dev server plus Electron with hot reload
+npm test             # unit tests (scoring maths, lesson and library data)
+npm run typecheck
+npm run build        # typecheck, renderer bundle and Electron main/preload
+npm run dist:win     # Windows installer and portable exe in release/
+npm run dist:linux   # AppImage and .deb in release/
+```
+
+Generated content is committed. These scripts regenerate it:
+
+```bash
+npm run gen:lessons  # assets/lessons/*.json from scripts/gen-lessons.mjs
+npm run gen:sheets   # assets/sheets/*.svg, then the library manifest and CREDITS.md
+```
+
+### Releases
+
+`.github/workflows/build.yml` runs the typecheck, tests and build on every push. Pushing a tag such as `v1.0.0` also builds the Windows and Linux installers and attaches them to a GitHub release. You can run the workflow by hand from the Actions tab to get the installers as downloadable artifacts.
+
+### Project layout
+
+```
+electron/        main process and preload (bundled to CommonJS with esbuild)
+src/engine/      canvas drawing engine, brushes and history
+src/scoring/     path sampling and accuracy scoring
+src/lessons/     lesson loader; data in assets/lessons
+src/library/     reference library loader; data in assets/references and assets/sheets
+src/drills/      procedural drill shapes
+src/ui/          React components
+tests/           Vitest unit tests
+```
+
+## License
+
+The code, lessons and construction sheets are MIT licensed. The bundled photographs and drawings are in the public domain. See [CREDITS.md](CREDITS.md).

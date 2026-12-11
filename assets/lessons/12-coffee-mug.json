@@ -1,0 +1,40 @@
+{
+  "order": 12,
+  "id": "coffee-mug",
+  "category": "Objects & Animals",
+  "title": "Coffee Mug",
+  "difficulty": 1,
+  "summary": "A cylinder, a rim and a handle: every mug is built the same way.",
+  "steps": [
+    {
+      "title": "Top ellipse",
+      "tip": "The top ellipse is narrow because it is closest to eye level.",
+      "path": "M 540 320 C 540 288 638.5 262 760 262 C 881.5 262 980 288 980 320 C 980 352 881.5 378 760 378 C 638.5 378 540 352 540 320 Z"
+    },
+    {
+      "title": "Bottom ellipse",
+      "tip": "The bottom ellipse is a little fuller than the top.",
+      "path": "M 540 800 C 540 759.1 638.5 726 760 726 C 881.5 726 980 759.1 980 800 C 980 840.9 881.5 874 760 874 C 638.5 874 540 840.9 540 800 Z"
+    },
+    {
+      "title": "Sides",
+      "tip": "Connect the widest points of both ellipses with straight sides.",
+      "path": "M 540 320 L 540 800 M 980 320 L 980 800"
+    },
+    {
+      "title": "Inner rim",
+      "tip": "The rim has thickness: a second ellipse just inside the first.",
+      "path": "M 562 324 C 562 298.6 650.6 278 760 278 C 869.4 278 958 298.6 958 324 C 958 349.4 869.4 370 760 370 C 650.6 370 562 349.4 562 324 Z"
+    },
+    {
+      "title": "Handle outside",
+      "tip": "The handle grows out of the side and returns lower down.",
+      "path": "M 980 420 C 1190 410 1210 700 980 700"
+    },
+    {
+      "title": "Handle inside",
+      "tip": "The inner curve repeats the outer one, keeping the handle thickness even.",
+      "path": "M 980 485 C 1110 480 1120 640 980 640"
+    }
+  ]
+}

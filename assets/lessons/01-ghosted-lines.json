@@ -1,0 +1,40 @@
+{
+  "order": 1,
+  "id": "ghosted-lines",
+  "category": "Fundamentals",
+  "title": "Ghosted Straight Lines",
+  "difficulty": 1,
+  "summary": "Plan, ghost and commit to confident straight lines in every direction.",
+  "steps": [
+    {
+      "title": "Long horizontal",
+      "tip": "Ghost the motion two or three times above the paper, then commit in one stroke from your shoulder.",
+      "path": "M 200 160 L 1400 160"
+    },
+    {
+      "title": "Vertical drop",
+      "tip": "Rotate your arm, not the wrist, and keep the speed steady from top to bottom.",
+      "path": "M 200 250 L 200 880"
+    },
+    {
+      "title": "Falling diagonal",
+      "tip": "Look at the end point, not the pen tip, while you pull the line.",
+      "path": "M 320 260 L 860 880"
+    },
+    {
+      "title": "Rising diagonal",
+      "tip": "Same diagonal mirrored: lock your wrist and let the elbow travel.",
+      "path": "M 1400 260 L 940 880"
+    },
+    {
+      "title": "Parallel hatching",
+      "tip": "Match spacing and angle; three even lines beat one perfect one.",
+      "path": "M 500 300 L 1240 300 M 500 360 L 1240 360 M 500 420 L 1240 420"
+    },
+    {
+      "title": "Point to point",
+      "tip": "Place your eyes on the far dot and fire the stroke without slowing down.",
+      "path": "M 470 560 L 1290 820"
+    }
+  ]
+}

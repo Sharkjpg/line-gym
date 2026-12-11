@@ -1,0 +1,138 @@
+import { LayerId, MAX_SIZE, MIN_SIZE, PALETTE, ToolId, TOOL_INFO } from '../engine/types';
+import { Icon } from './Icon';
+
+interface Props {
+  tool: ToolId;
+  onTool: (t: ToolId) => void;
+  size: number;
+  opacity: number;
+  color: string;
+  onSize: (n: number) => void;
+  onOpacity: (n: number) => void;
+  onColor: (c: string) => void;
+  layer: LayerId;
+  onLayer: (l: LayerId) => void;
+  pressureWidth: boolean;
+  pressureOpacity: boolean;
+  onPressureWidth: (b: boolean) => void;
+  onPressureOpacity: (b: boolean) => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndo: () => void;
+  onRedo: () => void;
+  onClear: () => void;
+  onExport: () => void;
+  onSave: () => void;
+  hasRef: boolean;
+  refVisible: boolean;
+  onToggleRef: () => void;
+  grid: boolean;
+  onGrid: () => void;
+  split: boolean;
+  onSplit: () => void;
+  moveRef: boolean;
+  onMoveRef: () => void;
+  guidesHidden: boolean;
+  onToggleGuides: () => void;
+  hasGuides: boolean;
+  compact: boolean;
+}
+
+const TOOLS: ToolId[] = ['liner', 'pencil', 'bluepen', 'softEraser', 'hardEraser'];
+
+export function Toolbar(p: Props) {
+  const isEraser = TOOL_INFO[p.tool].eraser;
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1.5 border-b border-edge bg-panel text-sm">
+      <div className="flex items-center rounded-lg bg-chrome p-0.5">
+        {TOOLS.map((t) => (
+          <button key={t} className={'btn !px-2 ' + (p.tool === t ? 'btn-on' : '')} title={`${TOOL_INFO[t].label}${t === 'liner' ? ' (B)' : t === 'hardEraser' ? ' (E)' : ''}`} onClick={() => p.onTool(t)}>
+            <Icon name={t} />
+            {!p.compact && <span className="hidden 2xl:inline">{TOOL_INFO[t].short}</span>}
+          </button>
+        ))}
+      </div>
+
+      <label className="flex items-center gap-1.5" title="Brush size ([ and ])">
+        <span className="label">Size</span>
+        <input type="range" min={MIN_SIZE} max={MAX_SIZE} step={0.5} value={p.size} onChange={(e) => p.onSize(+e.target.value)} className="w-20" />
+        <span className="w-7 text-xs tabular-nums text-muted">{Math.round(p.size)}</span>
+      </label>
+      <label className="flex items-center gap-1.5" title="Opacity">
+        <span className="label">Opacity</span>
+        <input type="range" min={0.05} max={1} step={0.05} value={p.opacity} onChange={(e) => p.onOpacity(+e.target.value)} className="w-16" />
+        <span className="w-8 text-xs tabular-nums text-muted">{Math.round(p.opacity * 100)}%</span>
+      </label>
+
+      {!isEraser && (
+        <div className="flex items-center gap-1" role="radiogroup" aria-label="Ink color">
+          {PALETTE.map((c) => (
+            <button
+              key={c.value}
+              title={c.name}
+              onClick={() => p.onColor(c.value)}
+              className={'h-5 w-5 rounded-full ring-offset-2 ring-offset-panel transition ' + (p.color === c.value ? 'ring-2 ring-cyan' : 'ring-1 ring-edge')}
+              style={{ background: c.value }}
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="flex items-center gap-1">
+        <button className={'btn ' + (p.pressureWidth ? 'btn-on' : '')} title="Pressure controls width" onClick={() => p.onPressureWidth(!p.pressureWidth)}>
+          P<span className="text-[10px] opacity-70">size</span>
+        </button>
+        <button className={'btn ' + (p.pressureOpacity ? 'btn-on' : '')} title="Pressure controls opacity" onClick={() => p.onPressureOpacity(!p.pressureOpacity)}>
+          P<span className="text-[10px] opacity-70">opac</span>
+        </button>
+      </div>
+
+      <div className="flex items-center rounded-lg bg-chrome p-0.5" title="Active layer">
+        {(['construction', 'ink'] as LayerId[]).map((l) => (
+          <button key={l} className={'btn !text-xs ' + (p.layer === l ? 'btn-on' : '')} onClick={() => p.onLayer(l)}>
+            {l === 'construction' ? 'Construction' : 'Ink'}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex items-center">
+        <button className="btn" title="Undo (Ctrl+Z)" disabled={!p.canUndo} onClick={p.onUndo}>
+          <Icon name="undo" />
+        </button>
+        <button className="btn" title="Redo (Ctrl+Shift+Z)" disabled={!p.canRedo} onClick={p.onRedo}>
+          <Icon name="redo" />
+        </button>
+        <button className="btn" title="Clear active layer (C)" onClick={p.onClear}>
+          <Icon name="trash" />
+        </button>
+      </div>
+
+      <div className="ml-auto flex items-center">
+        {p.hasGuides && (
+          <button className={'btn ' + (p.guidesHidden ? '' : 'btn-on')} title="Peek / hide guide (G)" onClick={p.onToggleGuides}>
+            <Icon name={p.guidesHidden ? 'eyeOff' : 'eye'} />
+            {!p.compact && <span className="hidden lg:inline">Guide</span>}
+          </button>
+        )}
+        <button className="btn" title="Show / hide reference (H)" disabled={!p.hasRef} onClick={p.onToggleRef}>
+          <Icon name={p.refVisible ? 'image' : 'eyeOff'} />
+        </button>
+        <button className={'btn ' + (p.moveRef ? 'btn-on' : '')} title="Move / zoom reference (hold Space)" disabled={!p.hasRef} onClick={p.onMoveRef}>
+          <Icon name="move" />
+        </button>
+        <button className={'btn ' + (p.split ? 'btn-on' : '')} title="Reference vs. canvas side by side" disabled={!p.hasRef} onClick={p.onSplit}>
+          <Icon name="split" />
+        </button>
+        <button className={'btn ' + (p.grid ? 'btn-on' : '')} title="Construction grid" onClick={p.onGrid}>
+          <Icon name="grid" />
+        </button>
+        <button className="btn" title="Save to sketchbook" onClick={p.onSave}>
+          <Icon name="save" />
+        </button>
+        <button className="btn" title="Export PNG" onClick={p.onExport}>
+          <Icon name="download" />
+        </button>
+      </div>
+    </div>
+  );
+}

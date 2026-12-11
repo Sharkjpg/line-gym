@@ -1,0 +1,146 @@
+[
+  {
+    "id": "sheet-one-point-room",
+    "file": "sheets/one-point-room.svg",
+    "title": "One-point room",
+    "category": "Architecture & Perspective",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-two-point-boxes",
+    "file": "sheets/two-point-boxes.svg",
+    "title": "Two-point boxes",
+    "category": "Architecture & Perspective",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-three-point-tower",
+    "file": "sheets/three-point-tower.svg",
+    "title": "Three-point tower",
+    "category": "Architecture & Perspective",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-street-corner",
+    "file": "sheets/street-corner.svg",
+    "title": "Street corner",
+    "category": "Architecture & Perspective",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-car-from-boxes",
+    "file": "sheets/car-from-boxes.svg",
+    "title": "Car from boxes",
+    "category": "Vehicles & Mechanical",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-bicycle-side",
+    "file": "sheets/bicycle-side.svg",
+    "title": "Bicycle side view",
+    "category": "Vehicles & Mechanical",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-spur-gears",
+    "file": "sheets/spur-gears.svg",
+    "title": "Meshing spur gears",
+    "category": "Vehicles & Mechanical",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-cylinders",
+    "file": "sheets/cylinders.svg",
+    "title": "Cylinders and ellipses",
+    "category": "Vehicles & Mechanical",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-gesture-contrapposto",
+    "file": "sheets/gesture-contrapposto.svg",
+    "title": "Standing contrapposto",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-gesture-running",
+    "file": "sheets/gesture-running.svg",
+    "title": "Running stride",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-loomis-three-quarter",
+    "file": "sheets/loomis-three-quarter.svg",
+    "title": "Loomis head, three-quarter",
+    "category": "Heads & Portraits",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-head-front-proportions",
+    "file": "sheets/head-front-proportions.svg",
+    "title": "Head proportions, front",
+    "category": "Heads & Portraits",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-hand-block-in",
+    "file": "sheets/hand-block-in.svg",
+    "title": "Hand block-in",
+    "category": "Hands & Anatomy",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-torso-ribcage-pelvis",
+    "file": "sheets/torso-ribcage-pelvis.svg",
+    "title": "Ribcage and pelvis masses",
+    "category": "Hands & Anatomy",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-cat-sitting",
+    "file": "sheets/cat-sitting.svg",
+    "title": "Sitting cat",
+    "category": "Animals",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-horse-beans",
+    "file": "sheets/horse-beans.svg",
+    "title": "Horse from beans",
+    "category": "Animals",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  }
+]

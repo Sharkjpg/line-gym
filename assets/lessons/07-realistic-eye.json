@@ -1,0 +1,40 @@
+{
+  "order": 7,
+  "id": "realistic-eye",
+  "category": "Heads & Portraits",
+  "title": "Realistic Eye Breakdown",
+  "difficulty": 2,
+  "summary": "Lids first, then the ball underneath, then the details that sell it.",
+  "steps": [
+    {
+      "title": "Upper lid",
+      "tip": "The upper lid peaks toward the inner third and drops faster at the outer corner.",
+      "path": "M 480 540 C 500 516.7 550 433.3 600 400 C 650 366.7 720 345 780 340 C 840 335 905 343.3 960 370 C 1015 396.7 1085 478.3 1110 500"
+    },
+    {
+      "title": "Lower lid",
+      "tip": "The lower lid is flatter and its low point sits toward the outer third.",
+      "path": "M 480 540 C 506.7 551.7 578.3 596.7 640 610 C 701.7 623.3 788.3 625 850 620 C 911.7 615 966.7 600 1010 580 C 1053.3 560 1093.3 513.3 1110 500"
+    },
+    {
+      "title": "Iris",
+      "tip": "The iris is a full circle that the upper lid always cuts off at the top.",
+      "path": "M 800 355 C 869 355 925 411 925 480 C 925 549 869 605 800 605 C 731 605 675 549 675 480 C 675 411 731 355 800 355 Z"
+    },
+    {
+      "title": "Pupil",
+      "tip": "Keep the pupil centered in the iris; it should look straight through the lids.",
+      "path": "M 800 434 C 825.4 434 846 454.6 846 480 C 846 505.4 825.4 526 800 526 C 774.6 526 754 505.4 754 480 C 754 454.6 774.6 434 800 434 Z"
+    },
+    {
+      "title": "Lid crease",
+      "tip": "The crease echoes the upper lid and shows the thickness of the lid fold.",
+      "path": "M 520 455 C 541.7 431.7 600 347.2 650 315 C 700 282.8 763.3 264.5 820 262 C 876.7 259.5 940 272 990 300 C 1040 328 1098.3 408.3 1120 430"
+    },
+    {
+      "title": "Brow",
+      "tip": "The brow arches above the crease and thins out past the outer corner.",
+      "path": "M 460 300 C 483.3 280 543.3 206.7 600 180 C 656.7 153.3 733.3 141.7 800 140 C 866.7 138.3 936.7 145 1000 170 C 1063.3 195 1150 270 1180 290"
+    }
+  ]
+}

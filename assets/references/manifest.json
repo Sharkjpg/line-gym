@@ -1,0 +1,461 @@
+[
+  {
+    "id": "hands-anatomy-hand-side-fist",
+    "file": "hands-anatomy/hand-side-fist.jpg",
+    "title": "Hand and wrist, side view",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "hands-anatomy-hand-drawing-pencil",
+    "file": "hands-anatomy/hand-drawing-pencil.jpg",
+    "title": "Hand holding a pencil, front",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "hands-anatomy-hand-resting",
+    "file": "hands-anatomy/hand-resting.jpg",
+    "title": "Hand resting on a table",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "hands-anatomy-hands-passing-pencil",
+    "file": "hands-anatomy/hands-passing-pencil.jpg",
+    "title": "Two hands passing a pencil",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "hands-anatomy-hand-bones",
+    "file": "hands-anatomy/hand-bones.png",
+    "title": "Bones of the hand (palm side)",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain"
+  },
+  {
+    "id": "hands-anatomy-ribcage-front",
+    "file": "hands-anatomy/ribcage-front.png",
+    "title": "Rib cage from the front",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain"
+  },
+  {
+    "id": "hands-anatomy-pelvis-front",
+    "file": "hands-anatomy/pelvis-front.png",
+    "title": "Pelvis from the front",
+    "category": "Hands & Anatomy",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain"
+  },
+  {
+    "id": "sheet-hand-block-in",
+    "file": "sheets/hand-block-in.svg",
+    "title": "Hand block-in",
+    "category": "Hands & Anatomy",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-torso-ribcage-pelvis",
+    "file": "sheets/torso-ribcage-pelvis.svg",
+    "title": "Ribcage and pelvis masses",
+    "category": "Hands & Anatomy",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "heads-portraits-skull-side",
+    "file": "heads-portraits/skull-side.png",
+    "title": "Skull, side view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain"
+  },
+  {
+    "id": "heads-portraits-skull-front",
+    "file": "heads-portraits/skull-front.png",
+    "title": "Skull, front view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain"
+  },
+  {
+    "id": "heads-portraits-head-muscles-side",
+    "file": "heads-portraits/head-muscles-side.png",
+    "title": "Muscles of the head and neck",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Henry Vandyke Carter, Gray's Anatomy (1918 ed.)",
+    "license": "Public domain"
+  },
+  {
+    "id": "heads-portraits-holbein-thomas-more",
+    "file": "heads-portraits/holbein-thomas-more.jpg",
+    "title": "Portrait study, three-quarter view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Hans Holbein the Younger (c. 1527–1543)",
+    "license": "Public domain"
+  },
+  {
+    "id": "heads-portraits-holbein-unidentified-man",
+    "file": "heads-portraits/holbein-unidentified-man.jpg",
+    "title": "Portrait study, front view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Hans Holbein the Younger (c. 1527–1543)",
+    "license": "Public domain"
+  },
+  {
+    "id": "heads-portraits-holbein-man-with-beard",
+    "file": "heads-portraits/holbein-man-with-beard.jpg",
+    "title": "Bearded man, line portrait",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Hans Holbein the Younger (c. 1527–1543)",
+    "license": "Public domain"
+  },
+  {
+    "id": "heads-portraits-holbein-duchess-suffolk",
+    "file": "heads-portraits/holbein-duchess-suffolk.jpg",
+    "title": "Woman in a hood, three-quarter view",
+    "category": "Heads & Portraits",
+    "kind": "photo",
+    "author": "Hans Holbein the Younger (c. 1527–1543)",
+    "license": "Public domain"
+  },
+  {
+    "id": "sheet-loomis-three-quarter",
+    "file": "sheets/loomis-three-quarter.svg",
+    "title": "Loomis head, three-quarter",
+    "category": "Heads & Portraits",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-head-front-proportions",
+    "file": "sheets/head-front-proportions.svg",
+    "title": "Head proportions, front",
+    "category": "Heads & Portraits",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "poses-gesture-dancer-back-view",
+    "file": "poses-gesture/dancer-back-view.jpg",
+    "title": "Dancer, back view",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "poses-gesture-stooping-lifting-train",
+    "file": "poses-gesture/stooping-lifting-train.jpg",
+    "title": "Stooping and lifting a train",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "poses-gesture-tennis-standing",
+    "file": "poses-gesture/tennis-standing.jpg",
+    "title": "Tennis player standing",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "poses-gesture-tennis-serve",
+    "file": "poses-gesture/tennis-serve.jpg",
+    "title": "Tennis serve, wind-up",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "sheet-gesture-contrapposto",
+    "file": "sheets/gesture-contrapposto.svg",
+    "title": "Standing contrapposto",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-gesture-running",
+    "file": "sheets/gesture-running.svg",
+    "title": "Running stride",
+    "category": "Full-Body Poses & Gesture",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "animals-cat-galloping",
+    "file": "animals/cat-galloping.jpg",
+    "title": "Cat galloping",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "animals-dog-front-view",
+    "file": "animals/dog-front-view.jpg",
+    "title": "Dog trotting, front view",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "animals-greyhound-galloping",
+    "file": "animals/greyhound-galloping.jpg",
+    "title": "Greyhound galloping",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "animals-draft-horse-hauling",
+    "file": "animals/draft-horse-hauling.jpg",
+    "title": "Draft horse hauling",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "animals-horse-standing-side",
+    "file": "animals/horse-standing-side.jpg",
+    "title": "Horse standing, side view",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "animals-cat-trotting",
+    "file": "animals/cat-trotting.jpg",
+    "title": "Cat trotting",
+    "category": "Animals",
+    "kind": "photo",
+    "author": "Eadweard Muybridge, Animal Locomotion (1887)",
+    "license": "Public domain"
+  },
+  {
+    "id": "sheet-cat-sitting",
+    "file": "sheets/cat-sitting.svg",
+    "title": "Sitting cat",
+    "category": "Animals",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-horse-beans",
+    "file": "sheets/horse-beans.svg",
+    "title": "Horse from beans",
+    "category": "Animals",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "vehicles-locomotive-wheels-oblique",
+    "file": "vehicles/locomotive-wheels-oblique.jpg",
+    "title": "Steam locomotive and drive wheels",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Jet Lowe, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "vehicles-locomotive-drive-gear",
+    "file": "vehicles/locomotive-drive-gear.jpg",
+    "title": "Locomotive cylinders and valve gear",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Jet Lowe, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "vehicles-streamlined-locomotive",
+    "file": "vehicles/streamlined-locomotive.jpg",
+    "title": "Streamlined locomotive, three-quarter view",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Jet Lowe, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "vehicles-vintage-trucks",
+    "file": "vehicles/vintage-trucks.jpg",
+    "title": "Vintage trucks, front three-quarter",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Jet Lowe, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "vehicles-twin-engine-aircraft",
+    "file": "vehicles/twin-engine-aircraft.jpg",
+    "title": "Twin-engine aircraft, front view",
+    "category": "Vehicles & Mechanical",
+    "kind": "photo",
+    "author": "Historic American Engineering Record (Library of Congress), copy of a 1948 U.S. Air Force photograph",
+    "license": "Public domain"
+  },
+  {
+    "id": "sheet-car-from-boxes",
+    "file": "sheets/car-from-boxes.svg",
+    "title": "Car from boxes",
+    "category": "Vehicles & Mechanical",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-bicycle-side",
+    "file": "sheets/bicycle-side.svg",
+    "title": "Bicycle side view",
+    "category": "Vehicles & Mechanical",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-spur-gears",
+    "file": "sheets/spur-gears.svg",
+    "title": "Meshing spur gears",
+    "category": "Vehicles & Mechanical",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-cylinders",
+    "file": "sheets/cylinders.svg",
+    "title": "Cylinders and ellipses",
+    "category": "Vehicles & Mechanical",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "architecture-armory-two-point",
+    "file": "architecture/armory-two-point.jpg",
+    "title": "Armory corner, two-point perspective",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "Jack Boucher, Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "architecture-street-corner-towers",
+    "file": "architecture/street-corner-towers.jpg",
+    "title": "Street corner with towers",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "architecture-corner-bank",
+    "file": "architecture/corner-bank.jpg",
+    "title": "Corner bank, two-point perspective",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "James Norman, Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "architecture-truss-bridge",
+    "file": "architecture/truss-bridge.jpg",
+    "title": "Steel truss bridge",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "James Norman, Historic American Engineering Record (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "architecture-colonial-house-corner",
+    "file": "architecture/colonial-house-corner.jpg",
+    "title": "Colonial house, corner view",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "Stanley P. Mixon, Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "architecture-stair-hall-arch",
+    "file": "architecture/stair-hall-arch.jpg",
+    "title": "Stair hall through an arch",
+    "category": "Architecture & Perspective",
+    "kind": "photo",
+    "author": "Branan Sanders, Historic American Buildings Survey (Library of Congress)",
+    "license": "Public domain"
+  },
+  {
+    "id": "sheet-one-point-room",
+    "file": "sheets/one-point-room.svg",
+    "title": "One-point room",
+    "category": "Architecture & Perspective",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-two-point-boxes",
+    "file": "sheets/two-point-boxes.svg",
+    "title": "Two-point boxes",
+    "category": "Architecture & Perspective",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-three-point-tower",
+    "file": "sheets/three-point-tower.svg",
+    "title": "Three-point tower",
+    "category": "Architecture & Perspective",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-street-corner",
+    "file": "sheets/street-corner.svg",
+    "title": "Street corner",
+    "category": "Architecture & Perspective",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  }
+]

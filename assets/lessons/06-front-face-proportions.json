@@ -1,0 +1,40 @@
+{
+  "order": 6,
+  "id": "front-face-proportions",
+  "category": "Heads & Portraits",
+  "title": "Front-View Face Proportions",
+  "difficulty": 2,
+  "summary": "Place the features with the classic halves, thirds and five-eye rule.",
+  "steps": [
+    {
+      "title": "Head shape",
+      "tip": "An egg, wider at the cranium and tapering to the chin.",
+      "path": "M 800 140 C 863.3 140 950 163.3 990 210 C 1030 256.7 1038.3 348.3 1040 420 C 1041.7 491.7 1023.3 573.3 1000 640 C 976.7 706.7 933.3 783.3 900 820 C 866.7 856.7 833.3 860 800 860 C 766.7 860 733.3 856.7 700 820 C 666.7 783.3 623.3 706.7 600 640 C 576.7 573.3 558.3 491.7 560 420 C 561.7 348.3 570 256.7 610 210 C 650 163.3 736.7 140 800 140 Z"
+    },
+    {
+      "title": "Center and eye line",
+      "tip": "The eyes sit halfway down the whole head, not halfway down the face.",
+      "path": "M 800 140 L 800 860 M 570 500 L 1030 500"
+    },
+    {
+      "title": "Brow and nose lines",
+      "tip": "Brow, nose base and chin split the face into roughly equal thirds.",
+      "path": "M 640 440 L 960 440 M 700 650 L 900 650"
+    },
+    {
+      "title": "Eyes",
+      "tip": "The head is five eyes wide; leave exactly one eye-width between them.",
+      "path": "M 646 502 C 651.3 497.7 665.7 480.3 678 476 C 690.3 471.7 708 472.3 720 476 C 732 479.7 745 494.3 750 498 M 646 502 C 653 505.3 674.7 519.3 688 522 C 701.3 524.7 715.7 522 726 518 C 736.3 514 746 501.3 750 498 M 850 502 C 855.3 497.7 869.7 480.3 882 476 C 894.3 471.7 912 472.3 924 476 C 936 479.7 949 494.3 954 498 M 850 502 C 857 505.3 878.7 519.3 892 522 C 905.3 524.7 919.7 522 930 518 C 940.3 514 950 501.3 954 498"
+    },
+    {
+      "title": "Nose base and mouth",
+      "tip": "Mouth corners line up under the pupils; the mouth sits a third below the nose.",
+      "path": "M 758 640 C 761.3 642.7 771 652.7 778 656 C 785 659.3 792.7 660 800 660 C 807.3 660 815 659.3 822 656 C 829 652.7 838.7 642.7 842 640 M 728 726 C 735 727.7 758 735 770 736 C 782 737 790 732 800 732 C 810 732 818 737 830 736 C 842 735 865 727.7 872 726"
+    },
+    {
+      "title": "Ears",
+      "tip": "The ears span from the brow line down to the nose base.",
+      "path": "M 575 445 C 569.2 449.2 545 444.2 540 470 C 535 495.8 538.3 570.3 545 600 C 551.7 629.7 574.2 640 580 648 M 1025 445 C 1030.8 449.2 1055 444.2 1060 470 C 1065 495.8 1061.7 570.3 1055 600 C 1048.3 629.7 1025.8 640 1020 648"
+    }
+  ]
+}

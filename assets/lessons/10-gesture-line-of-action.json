@@ -1,0 +1,40 @@
+{
+  "order": 10,
+  "id": "gesture-line-of-action",
+  "category": "Anatomy & Gesture",
+  "title": "Dynamic Gesture & Line of Action",
+  "difficulty": 2,
+  "summary": "Catch the energy of a pose before any anatomy.",
+  "steps": [
+    {
+      "title": "Line of action",
+      "tip": "One sweeping curve from head to foot: exaggerate it more than feels safe.",
+      "path": "M 760 150 C 920 300 960 580 700 920"
+    },
+    {
+      "title": "Head",
+      "tip": "A simple oval sitting on top of the line of action.",
+      "path": "M 734.3 103.4 C 762.4 97.5 791.3 121.5 798.9 157.2 C 806.4 192.8 789.8 226.6 761.7 232.6 C 733.6 238.5 704.7 214.5 697.1 178.8 C 689.6 143.2 706.2 109.4 734.3 103.4 Z"
+    },
+    {
+      "title": "Shoulders and hips",
+      "tip": "Tilt the shoulder and hip lines in opposite directions for contrapposto.",
+      "path": "M 690 285 L 900 320 M 760 540 L 930 500"
+    },
+    {
+      "title": "Torso bean",
+      "tip": "Connect shoulders to hips with a bean that squashes on one side and stretches on the other.",
+      "path": "M 690 285 C 696.7 258.3 725 254.2 760 260 C 795 265.8 866.7 293.3 900 320 C 933.3 346.7 955 390 960 420 C 965 450 950 476.7 930 500 C 910 523.3 868.3 553.3 840 560 C 811.7 566.7 780 563.3 760 540 C 740 516.7 731.7 462.5 720 420 C 708.3 377.5 683.3 311.7 690 285 Z"
+    },
+    {
+      "title": "Arms",
+      "tip": "Arms are long gesture curves; one reaching, one trailing.",
+      "path": "M 690 290 Q 590 400 560 540 M 900 320 Q 1040 260 1110 140"
+    },
+    {
+      "title": "Legs",
+      "tip": "The weight-bearing leg sits under the head; the free leg kicks out.",
+      "path": "M 775 545 Q 735 720 700 920 M 925 505 Q 1030 660 1140 760"
+    }
+  ]
+}

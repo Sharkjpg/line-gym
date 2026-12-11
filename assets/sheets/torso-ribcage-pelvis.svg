@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="100%" height="100%">
+  <title>Ribcage and pelvis masses</title>
+  <g data-layer="construction" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10 7" opacity="0.75">
+    <path d="M 800 100 L 800 900"/>
+    <path d="M 790 120 C 795 166.7 820 300 820 400 C 820 500 793.3 640 790 720 C 786.7 800 798.3 853.3 800 880"/>
+  </g>
+  <g data-layer="forms" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#f59e0b" stroke-width="2.6" opacity="0.9">
+    <path d="M 990 360 C 990 487 904.9 590 800 590 C 695.1 590 610 487 610 360 C 610 233 695.1 130 800 130 C 904.9 130 990 233 990 360 Z"/>
+    <path d="M 1010 720 C 1010 786.3 916 840 800 840 C 684 840 590 786.3 590 720 C 590 653.7 684 600 800 600 C 916 600 1010 653.7 1010 720 Z"/>
+    <path d="M 610 210 L 990 210"/>
+    <path d="M 560 640 L 1040 640"/>
+  </g>
+  <g data-layer="contour" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#e4e4e7" stroke-width="3.6">
+    <path d="M 800 150 C 746.7 150 673.3 165 640 200 C 606.7 235 600 306.7 600 360 C 600 413.3 620 485 640 520 C 660 555 693.3 566.7 720 570 C 746.7 573.3 773.3 540 800 540 C 826.7 540 853.3 573.3 880 570 C 906.7 566.7 940 555 960 520 C 980 485 1000 413.3 1000 360 C 1000 306.7 993.3 235 960 200 C 926.7 165 853.3 150 800 150 Z"/>
+    <path d="M 600 660 C 593.3 686.7 626.7 751.7 660 780 C 693.3 808.3 753.3 830 800 830 C 846.7 830 906.7 808.3 940 780 C 973.3 751.7 1006.7 686.7 1000 660 C 993.3 633.3 933.3 623.3 900 620 C 866.7 616.7 833.3 640 800 640 C 766.7 640 733.3 616.7 700 620 C 666.7 623.3 606.7 633.3 600 660 Z"/>
+    <path d="M 800 560 C 798.3 566.7 790 586.7 790 600 C 790 613.3 798.3 633.3 800 640"/>
+    <path d="M 560 210 C 553.3 225 523.3 265 520 300 C 516.7 335 536.7 400 540 420"/>
+    <path d="M 1040 210 C 1046.7 225 1076.7 265 1080 300 C 1083.3 335 1063.3 400 1060 420"/>
+  </g>
+  <text x="40" y="970" font-family="system-ui, sans-serif" font-size="22" fill="#71717a">Ribcage and pelvis masses · Line Gym construction sheet</text>
+</svg>

@@ -1,0 +1,644 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { BrushState, DrawingEngine } from './engine/DrawingEngine';
+import { LayerId, MAX_SIZE, MIN_SIZE, ToolId, TOOL_INFO } from './engine/types';
+import { LESSONS } from './lessons';
+import { LIBRARY, RefItem } from './library';
+import { useDrillRunner } from './modes/useDrillRunner';
+import { useLessonRunner } from './modes/useLessonRunner';
+import { db, newId, SavedSketch } from './store/db';
+import { liveStreak, loadProgress, Progress, saveProgress } from './store/progress';
+import { loadSettings, saveSettings, Settings } from './store/settings';
+import { DrillHud, LessonComplete, LessonHud } from './ui/Hud';
+import { Icon } from './ui/Icon';
+import { DrillPanel, LayersPanel, LessonList, LessonSteps, LibraryPanel, ReferencePanel, SketchbookPanel } from './ui/Panels';
+import { ActiveRef, Guides, RefView, SheetLayers, Stage } from './ui/Stage';
+import { Toolbar } from './ui/Toolbar';
+
+type Mode = 'lessons' | 'library' | 'drills' | 'free';
+
+const MODES: { id: Mode; label: string; icon: string }[] = [
+  { id: 'lessons', label: 'Lessons', icon: 'lesson' },
+  { id: 'library', label: 'Trace', icon: 'library' },
+  { id: 'drills', label: 'Warmup', icon: 'timer' },
+  { id: 'free', label: 'Sketch', icon: 'brush' },
+];
+
+const DEFAULT_VIEW: RefView = { opacity: 0.45, scale: 1, x: 0, y: 0, flip: false, gray: false, contrast: false, invert: false };
+
+function isTyping(t: EventTarget | null) {
+  const el = t as HTMLElement | null;
+  if (!el) return false;
+  if (el.isContentEditable) return true;
+  if (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return true;
+  if (el.tagName === 'INPUT') return (el as HTMLInputElement).type !== 'range' && (el as HTMLInputElement).type !== 'checkbox';
+  return false;
+}
+
+export default function App() {
+  const [settings, setSettings] = useState<Settings>(loadSettings);
+  const [progress, setProgressState] = useState<Progress>(loadProgress);
+  const [mode, setMode] = useState<Mode>('lessons');
+  const [tool, setToolState] = useState<ToolId>('liner');
+  const [layer, setLayer] = useState<LayerId>('ink');
+  const lastBrush = useRef<ToolId>('liner');
+  const lastEraser = useRef<ToolId>('hardEraser');
+
+  const [vis, setVis] = useState({ reference: true, construction: true, ink: true });
+  const [constructionOpacity, setConstructionOpacity] = useState(0.8);
+  const [activeRef, setActiveRef] = useState<RefItem | null>(null);
+  const [refView, setRefView] = useState<RefView>(DEFAULT_VIEW);
+  const [sheetLayers, setSheetLayers] = useState<SheetLayers>({ construction: true, forms: true, contour: true });
+  const [grid, setGrid] = useState(false);
+  const [split, setSplit] = useState(false);
+  const [moveRefBtn, setMoveRefBtn] = useState(false);
+  const [spaceHeld, setSpaceHeld] = useState(false);
+  const [guides, setGuides] = useState<Guides>({ done: [] });
+  const [guidesHidden, setGuidesHidden] = useState(false);
+  const [history, setHistory] = useState({ undo: false, redo: false });
+  const [pointer, setPointer] = useState<{ type: string; pressure: number; tilt: number } | null>(null);
+  const [libCategory, setLibCategory] = useState('All');
+  const [imports, setImports] = useState<RefItem[]>([]);
+  const [sketches, setSketches] = useState<SavedSketch[]>([]);
+  const [sketchUrls, setSketchUrls] = useState<Record<string, string>>({});
+  const [toast, setToast] = useState<string | null>(null);
+  const [wide, setWide] = useState(window.innerWidth);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const engineRef = useRef<DrawingEngine | null>(null);
+  const getEngine = useCallback(() => engineRef.current, []);
+  const onEngine = useCallback((e: DrawingEngine | null) => {
+    engineRef.current = e;
+  }, []);
+
+  const setProgress = useCallback((p: Progress) => {
+    setProgressState(p);
+    saveProgress(p);
+  }, []);
+
+  useEffect(() => saveSettings(settings), [settings]);
+  useEffect(() => {
+    const r = () => setWide(window.innerWidth);
+    window.addEventListener('resize', r);
+    return () => window.removeEventListener('resize', r);
+  }, []);
+
+  const flash = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 2200);
+  }, []);
+
+  // ───────── brush ─────────
+  const ts = settings.tools[tool];
+  const brush: BrushState = useMemo(
+    () => ({
+      tool,
+      layer,
+      color: ts.color,
+      size: ts.size,
+      opacity: ts.opacity,
+      pressureWidth: settings.pressureWidth,
+      pressureOpacity: settings.pressureOpacity,
+      smoothing: settings.smoothing,
+    }),
+    [tool, layer, ts.color, ts.size, ts.opacity, settings.pressureWidth, settings.pressureOpacity, settings.smoothing]
+  );
+
+  const setTool = useCallback((t: ToolId) => {
+    setToolState(t);
+    if (TOOL_INFO[t].eraser) lastEraser.current = t;
+    else lastBrush.current = t;
+    const dl = TOOL_INFO[t].defaultLayer;
+    if (dl) setLayer(dl);
+  }, []);
+
+  const patchTool = useCallback(
+    (patch: Partial<Settings['tools'][ToolId]>) => setSettings((s) => ({ ...s, tools: { ...s.tools, [tool]: { ...s.tools[tool], ...patch } } })),
+    [tool]
+  );
+
+  // ───────── references ─────────
+  const refreshImports = useCallback(async () => {
+    try {
+      const list = await db.listImports();
+      setImports((old) => {
+        old.forEach((o) => URL.revokeObjectURL(o.url));
+        return list.map((r) => ({ id: 'imp-' + r.id, title: r.name, category: 'My Imports', kind: 'import', url: URL.createObjectURL(r.blob) }));
+      });
+    } catch {
+      /* IndexedDB unavailable */
+    }
+  }, []);
+
+  const refreshSketches = useCallback(async () => {
+    try {
+      const list = await db.listSketches();
+      setSketches(list);
+      setSketchUrls((old) => {
+        Object.values(old).forEach((u) => URL.revokeObjectURL(u));
+        return Object.fromEntries(list.map((s) => [s.id, URL.createObjectURL(s.png)]));
+      });
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshImports();
+    refreshSketches();
+  }, [refreshImports, refreshSketches]);
+
+  const allRefs = useMemo(() => [...LIBRARY, ...imports], [imports]);
+
+  const loadRef = useCallback((r: RefItem | null, keepView = false) => {
+    setActiveRef(r);
+    if (!keepView) setRefView((v) => ({ ...DEFAULT_VIEW, opacity: v.opacity, gray: v.gray, contrast: v.contrast, invert: v.invert }));
+    if (r) setVis((v) => ({ ...v, reference: true }));
+  }, []);
+
+  const importFiles = useCallback(
+    async (files: File[] | Blob[], names?: string[]) => {
+      const images = files.filter((f) => f.type.startsWith('image/'));
+      if (!images.length) return;
+      let last: RefItem | null = null;
+      for (let i = 0; i < images.length; i++) {
+        const f = images[i];
+        const id = newId();
+        const name = names?.[i] ?? (f as File).name ?? 'Pasted image';
+        try {
+          await db.putImport({ id, name, blob: f, addedAt: Date.now() });
+        } catch {
+          /* keep it for this session at least */
+        }
+        last = { id: 'imp-' + id, title: name, category: 'My Imports', kind: 'import', url: URL.createObjectURL(f) };
+      }
+      await refreshImports();
+      if (last) {
+        loadRef(last);
+        flash('Image added to the reference layer');
+      }
+    },
+    [refreshImports, loadRef, flash]
+  );
+
+  // Drag & drop and clipboard paste go straight onto the reference layer.
+  useEffect(() => {
+    const over = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
+    };
+    const drop = (e: DragEvent) => {
+      if (!e.dataTransfer?.files.length) return;
+      e.preventDefault();
+      importFiles(Array.from(e.dataTransfer.files));
+    };
+    const paste = (e: ClipboardEvent) => {
+      if (isTyping(e.target)) return;
+      const items = Array.from(e.clipboardData?.items ?? []).filter((i) => i.type.startsWith('image/'));
+      const files = items.map((i) => i.getAsFile()).filter(Boolean) as File[];
+      if (files.length) {
+        e.preventDefault();
+        importFiles(files, files.map(() => 'Pasted image ' + new Date().toLocaleTimeString()));
+      }
+    };
+    window.addEventListener('dragover', over);
+    window.addEventListener('drop', drop);
+    window.addEventListener('paste', paste);
+    return () => {
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('drop', drop);
+      window.removeEventListener('paste', paste);
+    };
+  }, [importFiles]);
+
+  // ───────── modes ─────────
+  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides });
+  const drill = useDrillRunner({ engine: getEngine, refs: allRefs, setRef: (r) => loadRef(r), setGuides, progress, setProgress });
+
+  const switchMode = useCallback(
+    (m: Mode) => {
+      if (m === mode) return;
+      engineRef.current?.cancelActive();
+      if (mode === 'drills' && drill.running) drill.stop();
+      if (mode === 'lessons') lesson.exit();
+      setGuides({ done: [] });
+      if (m === 'lessons') loadRef(null);
+      setMode(m);
+    },
+    [mode, drill, lesson, loadRef]
+  );
+
+  const startLesson = useCallback(
+    (id: string) => {
+      loadRef(null);
+      setGuidesHidden(false);
+      lesson.start(id);
+    },
+    [lesson, loadRef]
+  );
+
+  const filteredRefs = useMemo(() => allRefs.filter((r) => libCategory === 'All' || r.category === libCategory), [allRefs, libCategory]);
+  const nextRef = useCallback(() => {
+    if (!filteredRefs.length) return;
+    const i = activeRef ? filteredRefs.findIndex((r) => r.id === activeRef.id) : -1;
+    loadRef(filteredRefs[(i + 1) % filteredRefs.length]);
+  }, [filteredRefs, activeRef, loadRef]);
+
+  // ───────── engine events ─────────
+  const events = useMemo(
+    () => ({
+      onStrokeEnd: () => {
+        if (mode === 'lessons') lesson.onStroke();
+        if (mode === 'drills') drill.onStroke();
+      },
+      onHistoryChange: (u: boolean, r: boolean) => {
+        setHistory({ undo: u, redo: r });
+        if (mode === 'lessons') lesson.onHistory();
+        if (mode === 'drills') drill.onStroke();
+      },
+      onPointerInfo: (i: { type: string; pressure: number; tilt: number }) => setPointer(i),
+    }),
+    [mode, lesson, drill]
+  );
+
+  // ───────── actions ─────────
+  const undo = useCallback(() => engineRef.current?.undo(), []);
+  const redo = useCallback(() => engineRef.current?.redo(), []);
+  const clearActive = useCallback(() => {
+    engineRef.current?.clearLayer(layer);
+    flash(`Cleared the ${layer === 'ink' ? 'ink' : 'construction'} layer (Ctrl+Z to undo)`);
+  }, [layer, flash]);
+
+  const exportPng = useCallback(() => {
+    const e = engineRef.current;
+    if (!e) return;
+    const c = e.exportCanvas({ scale: 2, background: '#16161a' });
+    c.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      a.download = `linegym-${stamp}.png`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+  }, []);
+
+  const saveSketch = useCallback(async () => {
+    const e = engineRef.current;
+    if (!e || e.isEmpty()) {
+      flash('Nothing to save yet');
+      return;
+    }
+    const c = e.exportCanvas({ scale: 1, background: '#16161a' });
+    const blob: Blob | null = await new Promise((r) => c.toBlob(r, 'image/png'));
+    if (!blob) return;
+    const title = mode === 'lessons' && lesson.run.lesson ? lesson.run.lesson.title : activeRef ? `Study: ${activeRef.title}` : 'Sketch';
+    try {
+      await db.putSketch({ id: newId(), name: `${title} · ${new Date().toLocaleDateString()}`, png: blob, createdAt: Date.now(), lessonId: lesson.run.lesson?.id });
+      await refreshSketches();
+      flash('Saved to your sketchbook');
+    } catch {
+      flash('Could not save (storage unavailable)');
+    }
+  }, [mode, lesson.run.lesson, activeRef, refreshSketches, flash]);
+
+  const sizeStep = (dir: 1 | -1) => {
+    const s = ts.size;
+    const step = s < 6 ? 0.5 : s < 20 ? 1 : s < 50 ? 2 : 5;
+    patchTool({ size: Math.max(MIN_SIZE, Math.min(MAX_SIZE, s + dir * step)) });
+  };
+
+  const rightArrow = () => {
+    if (mode === 'lessons') lesson.next();
+    else if (mode === 'library') nextRef();
+    else if (mode === 'drills') drill.running ? drill.skip() : drill.start();
+  };
+
+  // ───────── hotkeys ─────────
+  const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
+  keyRef.current = (e: KeyboardEvent) => {
+    if (isTyping(e.target)) return;
+    const k = e.key;
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (ctrl && (k === 'z' || k === 'Z')) {
+      e.preventDefault();
+      if (e.shiftKey) redo();
+      else undo();
+      return;
+    }
+    if (ctrl && (k === 'y' || k === 'Y')) {
+      e.preventDefault();
+      redo();
+      return;
+    }
+    if (ctrl || e.altKey) return;
+    switch (k) {
+      case 'b':
+      case 'B':
+        setTool(lastBrush.current);
+        break;
+      case 'e':
+      case 'E':
+        // Pressing E again flips between hard and soft eraser.
+        if (TOOL_INFO[tool].eraser) setTool(tool === 'hardEraser' ? 'softEraser' : 'hardEraser');
+        else setTool(lastEraser.current);
+        break;
+      case '[':
+        sizeStep(-1);
+        break;
+      case ']':
+        sizeStep(1);
+        break;
+      case 'h':
+      case 'H':
+        setVis((v) => ({ ...v, reference: !v.reference }));
+        break;
+      case 'g':
+      case 'G':
+        setGuidesHidden((g) => !g);
+        break;
+      case 'Tab':
+        e.preventDefault();
+        setSettings((s) => ({ ...s, sidebarOpen: !s.sidebarOpen }));
+        break;
+      case 'c':
+      case 'C':
+        clearActive();
+        break;
+      case 'ArrowRight':
+        if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+        e.preventDefault();
+        rightArrow();
+        break;
+      case ' ':
+        if (activeRef) {
+          e.preventDefault();
+          setSpaceHeld(true);
+        }
+        break;
+      case '1':
+        setLayer('construction');
+        break;
+      case '2':
+        setLayer('ink');
+        break;
+    }
+  };
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => keyRef.current(e);
+    const up = (e: KeyboardEvent) => {
+      if (e.key === ' ') setSpaceHeld(false);
+    };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', () => setSpaceHeld(false));
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+    };
+  }, []);
+
+  // ───────── layout ─────────
+  const compact = wide < 900;
+  const sidebarOpen = settings.sidebarOpen;
+  const streak = liveStreak(progress);
+  const run = lesson.run;
+  const lessonIdx = run.lesson ? LESSONS.findIndex((l) => l.id === run.lesson!.id) : -1;
+  const stageRef: ActiveRef | null = activeRef ? { id: activeRef.id, title: activeRef.title, url: activeRef.url, svg: activeRef.svg, credit: activeRef.credit } : null;
+  const hasGuides = !!guides.active || guides.done.length > 0;
+
+  let sidebar: React.ReactNode = null;
+  if (mode === 'lessons') {
+    sidebar = run.lesson ? (
+      <>
+        <LessonSteps lesson={run.lesson} stepIdx={run.stepIdx} stepScores={run.complete ? run.complete.stepScores : run.stepBest} complete={!!run.complete} onRestart={() => startLesson(run.lesson!.id)} onExit={() => lesson.exit()} />
+        <div className="px-3 py-3 border-b border-edge flex flex-col gap-2">
+          <label className="flex items-center gap-2 text-xs text-zinc-300">
+            <input type="checkbox" checked={settings.autoAdvance} onChange={(e) => setSettings((s) => ({ ...s, autoAdvance: e.target.checked }))} />
+            Auto-advance when a step passes
+          </label>
+          <p className="text-[11px] text-muted">Trace the dashed cyan guide. Steps pass at 75% accuracy. → checks the step and moves on, G peeks the guide away so you can draw from memory.</p>
+        </div>
+      </>
+    ) : (
+      <LessonList progress={progress} activeId={undefined} onStart={startLesson} />
+    );
+  } else if (mode === 'library') {
+    sidebar = (
+      <LibraryPanel
+        items={allRefs}
+        category={libCategory}
+        onCategory={setLibCategory}
+        activeId={activeRef?.id}
+        onPick={(r) => loadRef(r)}
+        onImport={() => fileInput.current?.click()}
+        onDeleteImport={async (id) => {
+          await db.deleteImport(id.replace(/^imp-/, ''));
+          if (activeRef?.id === id) loadRef(null);
+          refreshImports();
+        }}
+      />
+    );
+  } else if (mode === 'drills') {
+    sidebar = <DrillPanel config={drill.config} onConfig={drill.setConfig} running={drill.running} onStart={drill.start} onStop={drill.stop} rounds={drill.rounds} />;
+  } else {
+    sidebar = (
+      <SketchbookPanel
+        sketches={sketches}
+        urls={sketchUrls}
+        onNew={() => engineRef.current?.reset()}
+        onOpen={(s) => loadRef({ id: 'sk-' + s.id, title: s.name, category: 'My Imports', kind: 'import', url: sketchUrls[s.id] })}
+        onDelete={async (id) => {
+          await db.deleteSketch(id);
+          refreshSketches();
+        }}
+      />
+    );
+  }
+
+  const topOverlay =
+    mode === 'drills' ? (
+      <DrillHud
+        running={drill.running}
+        paused={drill.paused}
+        remaining={drill.remaining}
+        total={drill.config.seconds * 1000}
+        title={drill.roundTitle}
+        score={drill.lastScore}
+        onPause={drill.togglePause}
+        onSkip={drill.skip}
+        onStart={drill.start}
+      />
+    ) : null;
+
+  let bottomOverlay: React.ReactNode = null;
+  if (mode === 'lessons' && run.lesson) {
+    bottomOverlay = run.complete ? (
+      <LessonComplete
+        lesson={run.lesson}
+        score={run.complete.score}
+        grade={run.complete.grade}
+        stepScores={run.complete.stepScores}
+        newBest={run.complete.newBest}
+        hasNext={lessonIdx < LESSONS.length - 1}
+        onRetry={() => startLesson(run.lesson!.id)}
+        onNextLesson={() => startLesson(LESSONS[lessonIdx + 1].id)}
+        onSave={saveSketch}
+      />
+    ) : (
+      <LessonHud lesson={run.lesson} stepIdx={run.stepIdx} status={run.status} current={run.current} onNext={lesson.next} onRetry={lesson.retryStep} onSkip={lesson.skip} />
+    );
+  } else if (mode === 'lessons') {
+    bottomOverlay = (
+      <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+        <div className="pointer-events-auto max-w-sm rounded-xl border border-edge bg-panel/95 p-5 text-center">
+          <div className="mb-1 text-base font-medium text-zinc-100">Pick a lesson</div>
+          <p className="mb-3 text-xs text-muted">Fourteen guided drawings, each built in 6 steps. Trace the cyan guide and get an honest accuracy score.</p>
+          <button className="btn btn-primary" onClick={() => startLesson(LESSONS[0].id)}>
+            Start with {LESSONS[0].title} <Icon name="next" size={16} />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col bg-chrome text-ink">
+      {/* Top bar */}
+      <header className="flex h-11 shrink-0 items-center gap-2 border-b border-edge bg-chrome px-2">
+        <button className="btn !px-2" title="Toggle sidebar (Tab)" onClick={() => setSettings((s) => ({ ...s, sidebarOpen: !s.sidebarOpen }))}>
+          <Icon name="sidebar" />
+        </button>
+        <div className="mr-2 flex items-center gap-1.5 text-sm font-semibold tracking-tight">
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-cyan" />
+          {!compact && <span>Line Gym</span>}
+        </div>
+        <nav className="flex items-center rounded-lg bg-panel p-0.5">
+          {MODES.map((m) => (
+            <button key={m.id} className={'btn ' + (mode === m.id ? 'btn-on' : '')} onClick={() => switchMode(m.id)}>
+              <Icon name={m.icon} size={16} />
+              {!compact && m.label}
+            </button>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-3 text-xs text-muted">
+          {pointer && (
+            <span className="hidden sm:inline tabular-nums" title="Last input device">
+              {pointer.type === 'pen' ? `Pen · ${Math.round(pointer.pressure * 100)}% pressure${pointer.tilt ? ` · tilt ${Math.round(pointer.tilt)}°` : ''}` : pointer.type === 'mouse' ? 'Mouse' : pointer.type}
+            </span>
+          )}
+          <span className={'flex items-center gap-1 ' + (streak > 0 ? 'text-amber' : '')} title={`Best streak: ${progress.streak.best} days`}>
+            <Icon name="flame" size={16} /> {streak}
+            {!compact && <span className="text-muted">day streak</span>}
+          </span>
+        </div>
+      </header>
+
+      <Toolbar
+        compact={compact}
+        tool={tool}
+        onTool={setTool}
+        size={ts.size}
+        opacity={ts.opacity}
+        color={ts.color}
+        onSize={(n) => patchTool({ size: n })}
+        onOpacity={(n) => patchTool({ opacity: n })}
+        onColor={(c) => patchTool({ color: c })}
+        layer={layer}
+        onLayer={setLayer}
+        pressureWidth={settings.pressureWidth}
+        pressureOpacity={settings.pressureOpacity}
+        onPressureWidth={(b) => setSettings((s) => ({ ...s, pressureWidth: b }))}
+        onPressureOpacity={(b) => setSettings((s) => ({ ...s, pressureOpacity: b }))}
+        canUndo={history.undo}
+        canRedo={history.redo}
+        onUndo={undo}
+        onRedo={redo}
+        onClear={clearActive}
+        onExport={exportPng}
+        onSave={saveSketch}
+        hasRef={!!activeRef}
+        refVisible={vis.reference}
+        onToggleRef={() => setVis((v) => ({ ...v, reference: !v.reference }))}
+        grid={grid}
+        onGrid={() => setGrid((g) => !g)}
+        split={split}
+        onSplit={() => setSplit((s) => !s)}
+        moveRef={moveRefBtn || spaceHeld}
+        onMoveRef={() => setMoveRefBtn((m) => !m)}
+        guidesHidden={guidesHidden}
+        onToggleGuides={() => setGuidesHidden((g) => !g)}
+        hasGuides={hasGuides}
+      />
+
+      <div className="flex min-h-0 flex-1">
+        {sidebarOpen && (
+          <aside className={'flex shrink-0 flex-col overflow-y-auto border-r border-edge bg-panel ' + (compact ? 'w-60' : 'w-72')}>
+            <div className="flex-1">{sidebar}</div>
+            {activeRef && (
+              <ReferencePanel
+                title={activeRef.title}
+                credit={activeRef.credit}
+                view={refView}
+                onView={setRefView}
+                isSheet={!!activeRef.svg}
+                sheetLayers={sheetLayers}
+                onSheetLayers={setSheetLayers}
+                onClose={() => loadRef(null)}
+              />
+            )}
+            <LayersPanel vis={vis} onVis={setVis} constructionOpacity={constructionOpacity} onConstructionOpacity={setConstructionOpacity} hasRef={!!activeRef} active={layer} onActive={setLayer} />
+            <Section2 settings={settings} setSettings={setSettings} />
+          </aside>
+        )}
+        <Stage
+          brush={brush}
+          events={events}
+          onEngine={onEngine}
+          activeRef={stageRef}
+          refView={refView}
+          onRefView={setRefView}
+          refVisible={vis.reference}
+          sheetLayers={sheetLayers}
+          split={split}
+          grid={grid}
+          guides={guides}
+          guidesHidden={guidesHidden}
+          moveRef={(moveRefBtn || spaceHeld) && !!activeRef}
+          layerVisible={{ construction: vis.construction, ink: vis.ink }}
+          constructionOpacity={constructionOpacity}
+          topOverlay={topOverlay}
+          bottomOverlay={bottomOverlay}
+        />
+      </div>
+
+      {toast && <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs text-zinc-100 shadow-lg">{toast}</div>}
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          importFiles(Array.from(e.target.files ?? []));
+          e.target.value = '';
+        }}
+      />
+    </div>
+  );
+}
+
+function Section2({ settings, setSettings }: { settings: Settings; setSettings: React.Dispatch<React.SetStateAction<Settings>> }) {
+  return (
+    <section className="px-3 py-3">
+      <h3 className="label mb-2">Pen feel</h3>
+      <label className="flex items-center gap-2 text-xs text-zinc-300">
+        <span className="w-16 shrink-0">Smoothing</span>
+        <input type="range" className="flex-1" min={0} max={0.85} step={0.05} value={settings.smoothing} onChange={(e) => setSettings((s) => ({ ...s, smoothing: +e.target.value }))} />
+        <span className="w-10 text-right tabular-nums text-muted">{Math.round(settings.smoothing * 100)}%</span>
+      </label>
+      <p className="mt-2 text-[11px] leading-relaxed text-muted">
+        Hotkeys: B brush · E eraser · [ ] size · H reference · G guide · C clear · Tab sidebar · → next · Space move reference · 1/2 layer
+      </p>
+    </section>
+  );
+}

@@ -1,0 +1,476 @@
+// Tablet-first drawing engine.
+//
+// • Two raster layers (construction, ink) plus a live canvas for the stroke in
+//   progress, all sized to the device pixel ratio for crisp lines.
+// • Full PointerEvent support: pressure, tilt and getCoalescedEvents() so fast
+//   USB-tablet strokes keep every sample, plus light exponential smoothing on
+//   top of quadratic midpoint smoothing.
+// • Vector history: strokes are kept as data, so undo/redo replays exactly and
+//   the canvas stays sharp after resizing. Old history is baked into a bitmap
+//   once it falls past the undo limit.
+
+import { StrokeRenderer, renderStrokeFull } from './brushes';
+import { DOC_H, DOC_W, LayerId, Stroke, StrokePoint, ToolId, TOOL_INFO } from './types';
+
+export const UNDO_LIMIT = 100;
+const BAKE_SCALE = 2;
+
+type Op = { kind: 'stroke'; layer: LayerId; stroke: Stroke } | { kind: 'clear'; layer: LayerId; removed: Stroke[]; baked: HTMLCanvasElement | null };
+
+interface LayerState {
+  id: LayerId;
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  strokes: Stroke[];
+  baked: HTMLCanvasElement | null;
+  visible: boolean;
+}
+
+export interface BrushState {
+  tool: ToolId;
+  layer: LayerId;
+  color: string;
+  size: number;
+  opacity: number;
+  pressureWidth: boolean;
+  pressureOpacity: boolean;
+  smoothing: number; // 0–0.9
+}
+
+export interface EngineEvents {
+  onStrokeEnd?: (stroke: Stroke) => void;
+  onHistoryChange?: (canUndo: boolean, canRedo: boolean) => void;
+  onPointerInfo?: (info: { type: string; pressure: number; tilt: number }) => void;
+}
+
+let strokeSeq = 1;
+
+export class DrawingEngine {
+  readonly layers: Record<LayerId, LayerState>;
+  private live: HTMLCanvasElement;
+  private liveCtx: CanvasRenderingContext2D;
+  private host: HTMLElement;
+  private cssW = 1;
+  private cssH = 1;
+  private dpr = 1;
+  private ops: Op[] = [];
+  private redoStack: Op[] = [];
+  private brush: BrushState;
+  private events: EngineEvents;
+
+  // In-progress stroke state.
+  private active: { stroke: Stroke; renderer: StrokeRenderer; pointerId: number; rect: DOMRect; sx: number; sy: number; target: CanvasRenderingContext2D } | null = null;
+  enabled = true;
+
+  constructor(host: HTMLElement, brush: BrushState, events: EngineEvents = {}) {
+    this.host = host;
+    this.brush = brush;
+    this.events = events;
+    const make = (cls: string) => {
+      const c = document.createElement('canvas');
+      c.className = 'lg-layer ' + cls;
+      c.style.position = 'absolute';
+      c.style.inset = '0';
+      c.style.width = '100%';
+      c.style.height = '100%';
+      c.style.touchAction = 'none';
+      c.style.pointerEvents = 'none';
+      host.appendChild(c);
+      return c;
+    };
+    const mkLayer = (id: LayerId): LayerState => {
+      const canvas = make('lg-' + id);
+      return { id, canvas, ctx: canvas.getContext('2d')!, strokes: [], baked: null, visible: true };
+    };
+    this.layers = { construction: mkLayer('construction'), ink: mkLayer('ink') };
+    this.live = make('lg-live');
+    this.liveCtx = this.live.getContext('2d')!;
+    // Keep the live canvas above the layer it is drawing to.
+    this.live.style.zIndex = '5';
+    this.layers.ink.canvas.style.zIndex = '4';
+    this.layers.construction.canvas.style.zIndex = '2';
+
+    host.style.touchAction = 'none';
+    host.addEventListener('pointerdown', this.onDown);
+    host.addEventListener('pointermove', this.onMove);
+    host.addEventListener('pointerup', this.onUp);
+    host.addEventListener('pointercancel', this.onUp);
+    host.addEventListener('lostpointercapture', this.onUp);
+    host.addEventListener('contextmenu', this.preventDefault);
+  }
+
+  destroy() {
+    const h = this.host;
+    h.removeEventListener('pointerdown', this.onDown);
+    h.removeEventListener('pointermove', this.onMove);
+    h.removeEventListener('pointerup', this.onUp);
+    h.removeEventListener('pointercancel', this.onUp);
+    h.removeEventListener('lostpointercapture', this.onUp);
+    h.removeEventListener('contextmenu', this.preventDefault);
+    for (const l of Object.values(this.layers)) l.canvas.remove();
+    this.live.remove();
+  }
+
+  private preventDefault = (e: Event) => e.preventDefault();
+
+  setBrush(b: Partial<BrushState>) {
+    this.brush = { ...this.brush, ...b };
+  }
+
+  /** Called whenever the paper element changes CSS size. */
+  resize(cssW: number, cssH: number) {
+    const dpr = window.devicePixelRatio || 1;
+    if (cssW === this.cssW && cssH === this.cssH && dpr === this.dpr) return;
+    this.cssW = Math.max(1, cssW);
+    this.cssH = Math.max(1, cssH);
+    this.dpr = dpr;
+    const pw = Math.round(this.cssW * dpr);
+    const ph = Math.round(this.cssH * dpr);
+    for (const c of [this.layers.construction.canvas, this.layers.ink.canvas, this.live]) {
+      c.width = pw;
+      c.height = ph;
+    }
+    this.redrawAll();
+  }
+
+  private docTransform(ctx: CanvasRenderingContext2D) {
+    const s = (this.cssW / DOC_W) * this.dpr;
+    ctx.setTransform(s, 0, 0, (this.cssH / DOC_H) * this.dpr, 0, 0);
+  }
+
+  // ───────────── input ─────────────
+
+  private toDoc(e: PointerEvent, rect: DOMRect) {
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * DOC_W,
+      y: ((e.clientY - rect.top) / rect.height) * DOC_H,
+    };
+  }
+
+  private pointFrom(e: PointerEvent, rect: DOMRect): StrokePoint {
+    const { x, y } = this.toDoc(e, rect);
+    // Mouse (and pens that report nothing) fall back to full pressure.
+    let p = e.pointerType === 'pen' ? e.pressure : 1;
+    if (e.pointerType === 'pen' && p === 0) p = 0.05;
+    if (e.pointerType === 'touch') p = e.pressure > 0 && e.pressure !== 0.5 ? e.pressure : 1;
+    const tx = e.tiltX || 0;
+    const ty = e.tiltY || 0;
+    const tilt = Math.min(90, Math.hypot(tx, ty));
+    return { x, y, p, tilt };
+  }
+
+  private onDown = (e: PointerEvent) => {
+    if (!this.enabled) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (this.active) return;
+    const layer = this.layers[this.brush.layer];
+    if (!layer.visible) return;
+    e.preventDefault();
+    try {
+      this.host.setPointerCapture(e.pointerId);
+    } catch {
+      /* capture is best effort */
+    }
+    const rect = this.host.getBoundingClientRect();
+    const b = this.brush;
+    const info = TOOL_INFO[b.tool];
+    const stroke: Stroke = {
+      id: strokeSeq++,
+      tool: b.tool,
+      layer: b.layer,
+      color: b.color,
+      size: b.size,
+      opacity: b.opacity,
+      pressureWidth: b.pressureWidth,
+      pressureOpacity: b.pressureOpacity,
+      seed: (Math.random() * 2 ** 31) | 0,
+      points: [],
+    };
+    const p = this.pointFrom(e, rect);
+    stroke.points.push(p);
+    // Erasers act directly on the layer; pens draw to the live canvas first so
+    // their opacity is applied once, evenly, when the stroke is committed.
+    const target = info.eraser ? layer.ctx : this.liveCtx;
+    if (!info.eraser) {
+      this.live.style.opacity = String(b.opacity);
+      this.live.style.zIndex = b.layer === 'ink' ? '5' : '3';
+      this.live.style.display = '';
+      this.docTransform(this.liveCtx);
+      this.liveCtx.clearRect(0, 0, DOC_W, DOC_H);
+    } else {
+      this.docTransform(layer.ctx);
+    }
+    this.active = { stroke, renderer: new StrokeRenderer(stroke), pointerId: e.pointerId, rect, sx: p.x, sy: p.y, target };
+    this.active.renderer.render(target);
+    this.events.onPointerInfo?.({ type: e.pointerType, pressure: p.p, tilt: p.tilt });
+  };
+
+  private onMove = (e: PointerEvent) => {
+    const a = this.active;
+    if (!a || e.pointerId !== a.pointerId) return;
+    e.preventDefault();
+    const evs = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+    const list = evs.length ? evs : [e];
+    const k = this.brush.smoothing;
+    for (const ce of list) {
+      const raw = this.pointFrom(ce, a.rect);
+      // Exponential stabiliser: trails the pen slightly for silky lines.
+      a.sx += (raw.x - a.sx) * (1 - k);
+      a.sy += (raw.y - a.sy) * (1 - k);
+      const last = a.stroke.points[a.stroke.points.length - 1];
+      const pt = { x: a.sx, y: a.sy, p: raw.p, tilt: raw.tilt };
+      if (Math.hypot(pt.x - last.x, pt.y - last.y) < 0.35) {
+        last.p = Math.max(last.p, pt.p);
+        continue;
+      }
+      a.stroke.points.push(pt);
+    }
+    a.renderer.render(a.target);
+    const lp = a.stroke.points[a.stroke.points.length - 1];
+    this.events.onPointerInfo?.({ type: e.pointerType, pressure: lp.p, tilt: lp.tilt });
+  };
+
+  private onUp = (e: PointerEvent) => {
+    const a = this.active;
+    if (!a || e.pointerId !== a.pointerId) return;
+    this.active = null;
+    if (e.type === 'pointerup') {
+      // Catch the smoothed line up with the pen's final position.
+      const raw = this.pointFrom(e, a.rect);
+      const last = a.stroke.points[a.stroke.points.length - 1];
+      if (Math.hypot(raw.x - last.x, raw.y - last.y) > 0.5) a.stroke.points.push({ ...raw, p: last.p });
+    }
+    a.renderer.render(a.target, true);
+    const layer = this.layers[a.stroke.layer];
+    if (!TOOL_INFO[a.stroke.tool].eraser) {
+      // Commit the live canvas onto the layer at the stroke's opacity.
+      const ctx = layer.ctx;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = a.stroke.opacity;
+      ctx.drawImage(this.live, 0, 0);
+      ctx.restore();
+      this.liveCtx.setTransform(1, 0, 0, 1, 0, 0);
+      this.liveCtx.clearRect(0, 0, this.live.width, this.live.height);
+    }
+    layer.strokes.push(a.stroke);
+    this.pushOp({ kind: 'stroke', layer: layer.id, stroke: a.stroke });
+    this.events.onStrokeEnd?.(a.stroke);
+  };
+
+  /** Cancel the stroke in progress (e.g., when switching modes mid-stroke). */
+  cancelActive() {
+    if (!this.active) return;
+    const layerId = this.active.stroke.layer;
+    this.active = null;
+    this.liveCtx.setTransform(1, 0, 0, 1, 0, 0);
+    this.liveCtx.clearRect(0, 0, this.live.width, this.live.height);
+    this.redrawLayer(layerId);
+  }
+
+  // ───────────── history ─────────────
+
+  private pushOp(op: Op) {
+    this.ops.push(op);
+    this.redoStack = [];
+    while (this.ops.length > UNDO_LIMIT) this.commitOldest();
+    this.emitHistory();
+  }
+
+  private commitOldest() {
+    const op = this.ops.shift()!;
+    if (op.kind !== 'stroke') return; // an old clear simply can no longer be undone
+    const layer = this.layers[op.layer];
+    const idx = layer.strokes.indexOf(op.stroke);
+    if (idx !== 0) return; // already removed by a later clear
+    layer.strokes.shift();
+    if (!layer.baked) {
+      layer.baked = document.createElement('canvas');
+      layer.baked.width = DOC_W * BAKE_SCALE;
+      layer.baked.height = DOC_H * BAKE_SCALE;
+    }
+    const bctx = layer.baked.getContext('2d')!;
+    bctx.setTransform(BAKE_SCALE, 0, 0, BAKE_SCALE, 0, 0);
+    this.paintStroke(bctx, op.stroke);
+  }
+
+  private emitHistory() {
+    this.events.onHistoryChange?.(this.ops.length > 0, this.redoStack.length > 0);
+  }
+
+  canUndo() {
+    return this.ops.length > 0;
+  }
+  canRedo() {
+    return this.redoStack.length > 0;
+  }
+
+  undo() {
+    if (this.active) return;
+    const op = this.ops.pop();
+    if (!op) return;
+    const layer = this.layers[op.layer];
+    if (op.kind === 'stroke') {
+      const i = layer.strokes.lastIndexOf(op.stroke);
+      if (i >= 0) layer.strokes.splice(i, 1);
+    } else {
+      layer.strokes = op.removed.concat(layer.strokes);
+      layer.baked = op.baked;
+    }
+    this.redoStack.push(op);
+    this.redrawLayer(op.layer);
+    this.emitHistory();
+  }
+
+  redo() {
+    if (this.active) return;
+    const op = this.redoStack.pop();
+    if (!op) return;
+    const layer = this.layers[op.layer];
+    if (op.kind === 'stroke') {
+      layer.strokes.push(op.stroke);
+    } else {
+      op.removed = layer.strokes;
+      op.baked = layer.baked;
+      layer.strokes = [];
+      layer.baked = null;
+    }
+    this.ops.push(op);
+    this.redrawLayer(op.layer);
+    this.emitHistory();
+  }
+
+  clearLayer(id: LayerId) {
+    const layer = this.layers[id];
+    if (layer.strokes.length === 0 && !layer.baked) return;
+    const op: Op = { kind: 'clear', layer: id, removed: layer.strokes, baked: layer.baked };
+    layer.strokes = [];
+    layer.baked = null;
+    this.pushOp(op);
+    this.redrawLayer(id);
+  }
+
+  /** Wipe both layers and history (new sketch). */
+  reset() {
+    this.cancelActive();
+    for (const l of Object.values(this.layers)) {
+      l.strokes = [];
+      l.baked = null;
+    }
+    this.ops = [];
+    this.redoStack = [];
+    this.redrawAll();
+    this.emitHistory();
+  }
+
+  // ───────────── rendering ─────────────
+
+  /** Pens are rendered to a scratch canvas and composited at their opacity, as when drawn live. */
+  private scratch: HTMLCanvasElement | null = null;
+
+  private paintStroke(ctx: CanvasRenderingContext2D, stroke: Stroke) {
+    if (TOOL_INFO[stroke.tool].eraser) {
+      renderStrokeFull(ctx, stroke);
+      return;
+    }
+    const target = ctx.canvas;
+    if (!this.scratch) this.scratch = document.createElement('canvas');
+    const sc = this.scratch;
+    if (sc.width !== target.width || sc.height !== target.height) {
+      sc.width = target.width;
+      sc.height = target.height;
+    }
+    const sctx = sc.getContext('2d')!;
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.clearRect(0, 0, sc.width, sc.height);
+    sctx.setTransform(ctx.getTransform());
+    renderStrokeFull(sctx, stroke);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = stroke.opacity;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(sc, 0, 0);
+    ctx.restore();
+  }
+
+  private renderLayerInto(ctx: CanvasRenderingContext2D, layer: LayerState) {
+    if (layer.baked) {
+      ctx.save();
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(layer.baked, 0, 0, DOC_W, DOC_H);
+      ctx.restore();
+    }
+    for (const s of layer.strokes) this.paintStroke(ctx, s);
+  }
+
+  redrawLayer(id: LayerId) {
+    const layer = this.layers[id];
+    const ctx = layer.ctx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+    this.docTransform(ctx);
+    this.renderLayerInto(ctx, layer);
+  }
+
+  redrawAll() {
+    this.redrawLayer('construction');
+    this.redrawLayer('ink');
+  }
+
+  setLayerVisible(id: LayerId, visible: boolean) {
+    this.layers[id].visible = visible;
+    this.layers[id].canvas.style.display = visible ? '' : 'none';
+  }
+
+  setLayerOpacity(id: LayerId, opacity: number) {
+    this.layers[id].canvas.style.opacity = String(opacity);
+  }
+
+  // ───────────── queries ─────────────
+
+  /** Non-eraser strokes still on the paper with id >= since (used for scoring). */
+  strokesSince(since: number): Stroke[] {
+    const out: Stroke[] = [];
+    for (const l of Object.values(this.layers))
+      for (const s of l.strokes) if (s.id >= since && !TOOL_INFO[s.tool].eraser) out.push(s);
+    return out.sort((a, b) => a.id - b.id);
+  }
+
+  /** Id the next stroke will get. */
+  nextStrokeId() {
+    return strokeSeq;
+  }
+
+  isEmpty() {
+    return Object.values(this.layers).every((l) => l.strokes.length === 0 && !l.baked);
+  }
+
+  /**
+   * Render the drawing at `scale` × document size.
+   * Construction layer is included only if requested and visible.
+   */
+  exportCanvas(opts: { scale?: number; background?: string | null; includeConstruction?: boolean } = {}): HTMLCanvasElement {
+    const scale = opts.scale ?? 2;
+    const out = document.createElement('canvas');
+    out.width = DOC_W * scale;
+    out.height = DOC_H * scale;
+    const ctx = out.getContext('2d')!;
+    if (opts.background) {
+      ctx.fillStyle = opts.background;
+      ctx.fillRect(0, 0, out.width, out.height);
+    }
+    const order: LayerId[] = opts.includeConstruction === false ? ['ink'] : ['construction', 'ink'];
+    for (const id of order) {
+      const layer = this.layers[id];
+      if (!layer.visible) continue;
+      const tmp = document.createElement('canvas');
+      tmp.width = out.width;
+      tmp.height = out.height;
+      const tctx = tmp.getContext('2d')!;
+      tctx.setTransform(scale, 0, 0, scale, 0, 0);
+      this.renderLayerInto(tctx, layer);
+      ctx.drawImage(tmp, 0, 0);
+    }
+    return out;
+  }
+}

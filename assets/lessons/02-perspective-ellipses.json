@@ -1,0 +1,40 @@
+{
+  "order": 2,
+  "id": "perspective-ellipses",
+  "category": "Fundamentals",
+  "title": "Ellipses in Perspective",
+  "difficulty": 1,
+  "summary": "Stack ellipses on a minor axis and watch them open up as they drop below eye level.",
+  "steps": [
+    {
+      "title": "Minor axis",
+      "tip": "The minor axis runs straight through the middle of every ellipse in a cylinder.",
+      "path": "M 800 170 L 800 900"
+    },
+    {
+      "title": "Thin ellipse (near eye level)",
+      "tip": "Draw from the shoulder and go around twice; keep both ends round, never pointy.",
+      "path": "M 570 250 C 570 235.6 673 224 800 224 C 927 224 1030 235.6 1030 250 C 1030 264.4 927 276 800 276 C 673 276 570 264.4 570 250 Z"
+    },
+    {
+      "title": "Opening up",
+      "tip": "Lower ellipses are fuller because you see more of the top plane.",
+      "path": "M 570 410 C 570 375.8 673 348 800 348 C 927 348 1030 375.8 1030 410 C 1030 444.2 927 472 800 472 C 673 472 570 444.2 570 410 Z"
+    },
+    {
+      "title": "Wider still",
+      "tip": "Keep the width identical; only the minor-axis degree changes.",
+      "path": "M 570 570 C 570 515.9 673 472 800 472 C 927 472 1030 515.9 1030 570 C 1030 624.1 927 668 800 668 C 673 668 570 624.1 570 570 Z"
+    },
+    {
+      "title": "Fullest ellipse",
+      "tip": "The ellipse farthest from eye level shows the most of its circle.",
+      "path": "M 570 740 C 570 664.9 673 604 800 604 C 927 604 1030 664.9 1030 740 C 1030 815.1 927 876 800 876 C 673 876 570 815.1 570 740 Z"
+    },
+    {
+      "title": "Tangent sides",
+      "tip": "Connect the outer edges with straight sides to turn the stack into a cylinder.",
+      "path": "M 570 250 L 570 740 M 1030 250 L 1030 740"
+    }
+  ]
+}

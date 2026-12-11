@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  --color-chrome: #0d0d10;
+  --color-panel: #121216;
+  --color-canvas: #16161a;
+  --color-edge: #26262c;
+  --color-ink: #e4e4e7;
+  --color-muted: #8b8b94;
+  --color-cyan: #22d3ee;
+  --color-amber: #f59e0b;
+  --color-crimson: #dc2626;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+html, body, #root { height: 100%; margin: 0; background: #0d0d10; color: #e4e4e7; overflow: hidden; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; user-select: none; }
+* { scrollbar-width: thin; scrollbar-color: #2e2e35 transparent; }
+
+.lg-paper { background: #16161a; box-shadow: 0 0 0 1px #24242a, 0 10px 40px rgba(0,0,0,.45); touch-action: none; }
+.lg-paper canvas { touch-action: none; }
+
+input[type="range"] { accent-color: #22d3ee; height: 4px; }
+
+.guide-active { stroke-dasharray: 14 10; animation: dash 1.2s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -24; } }
+
+.sheet-host svg { width: 100%; height: 100%; display: block; }
+.sheet-host[data-hide-construction="true"] g[data-layer="construction"],
+.sheet-host[data-hide-forms="true"] g[data-layer="forms"],
+.sheet-host[data-hide-contour="true"] g[data-layer="contour"] { display: none; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; border-radius: .5rem; padding: .35rem .55rem; font-size: .8rem; color: #d4d4d8; transition: background .12s, color .12s; }
+.btn:hover { background: #1f1f25; color: #fff; }
+.btn:disabled { opacity: .35; pointer-events: none; }
+.btn-on { background: #0e3a44; color: #67e8f9; }
+.btn-on:hover { background: #12495a; color: #a5f3fc; }
+.btn-primary { background: #22d3ee; color: #05252c; font-weight: 600; }
+.btn-primary:hover { background: #67e8f9; color: #05252c; }
+.chip { border: 1px solid #2a2a31; border-radius: 999px; padding: .15rem .6rem; font-size: .72rem; color: #a1a1aa; }
+.chip-on { border-color: #22d3ee; color: #67e8f9; background: #0b2a31; }
+.label { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: #71717a; }

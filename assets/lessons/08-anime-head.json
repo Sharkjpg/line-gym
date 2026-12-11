@@ -1,0 +1,40 @@
+{
+  "order": 8,
+  "id": "anime-head",
+  "category": "Heads & Portraits",
+  "title": "Stylized Anime Head",
+  "difficulty": 2,
+  "summary": "Big cranium, small jaw and low, large eyes.",
+  "steps": [
+    {
+      "title": "Cranium",
+      "tip": "Start with a large circle; anime heads are mostly cranium.",
+      "path": "M 800 185 C 929.8 185 1035 290.2 1035 420 C 1035 549.8 929.8 655 800 655 C 670.2 655 565 549.8 565 420 C 565 290.2 670.2 185 800 185 Z"
+    },
+    {
+      "title": "Jaw and chin",
+      "tip": "A short, tapered jaw drops to a small pointed chin.",
+      "path": "M 570 470 C 575 498.3 578.3 588.3 600 640 C 621.7 691.7 666.7 746.7 700 780 C 733.3 813.3 766.7 840 800 840 C 833.3 840 866.7 813.3 900 780 C 933.3 746.7 978.3 691.7 1000 640 C 1021.7 588.3 1025 498.3 1030 470"
+    },
+    {
+      "title": "Center and eye line",
+      "tip": "The eye line sits low, about halfway between the crown and chin or lower.",
+      "path": "M 800 185 L 800 840 M 600 590 L 1000 590"
+    },
+    {
+      "title": "Eyes",
+      "tip": "Eyes are tall ovals sitting on the eye line, about one eye-width apart.",
+      "path": "M 690 506 C 726.5 506 756 543.6 756 590 C 756 636.4 726.5 674 690 674 C 653.5 674 624 636.4 624 590 C 624 543.6 653.5 506 690 506 Z M 910 506 C 946.5 506 976 543.6 976 590 C 976 636.4 946.5 674 910 674 C 873.5 674 844 636.4 844 590 C 844 543.6 873.5 506 910 506 Z"
+    },
+    {
+      "title": "Nose and mouth",
+      "tip": "Keep the nose a tiny tick and the mouth a short, soft curve.",
+      "path": "M 800 690 L 806 712 M 768 770 C 773.3 771.3 789.3 778 800 778 C 810.7 778 826.7 771.3 832 770"
+    },
+    {
+      "title": "Hair silhouette",
+      "tip": "Hair sits outside the skull; bangs fall in a few big clumps.",
+      "path": "M 530 600 C 528.3 560 505 431.7 520 360 C 535 288.3 573.3 210 620 170 C 666.7 130 740 120 800 120 C 860 120 933.3 130 980 170 C 1026.7 210 1065 288.3 1080 360 C 1095 431.7 1071.7 560 1070 600 M 560 440 L 640 360 L 680 470 L 760 330 L 800 450 L 860 340 L 920 470 L 960 370 L 1040 440"
+    }
+  ]
+}
