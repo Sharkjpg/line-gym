@@ -1,0 +1,45 @@
+{
+  "order": 21,
+  "id": "battleship-side",
+  "category": "Tanks, Planes & Ships",
+  "title": "Battleship: Side View",
+  "difficulty": 3,
+  "summary": "A long hull, stacked superstructure and turrets fore and aft.",
+  "steps": [
+    {
+      "title": "Waterline",
+      "tip": "The waterline is the base of everything; draw it long and level.",
+      "path": "M 120 650 L 1480 650"
+    },
+    {
+      "title": "Hull",
+      "tip": "The deck line rises gently toward the bow, which leans forward.",
+      "path": "M 200 650 L 205 586 M 205 586 C 287.5 585 534.2 583 700 580 C 865.8 577 1080 574.7 1200 568 C 1320 561.3 1383.3 544.7 1420 540 M 1420 540 L 1378 650"
+    },
+    {
+      "title": "Superstructure",
+      "tip": "Stack three boxes, each smaller than the one below.",
+      "path": "M 600 581 L 600 520 L 980 520 L 980 578 M 690 520 L 690 452 L 900 452 L 900 520 M 750 452 L 750 384 L 860 384 L 860 452"
+    },
+    {
+      "title": "Funnel and mast",
+      "tip": "A thick funnel behind the bridge and a tall mast with one yard.",
+      "path": "M 920 520 L 934 410 L 994 410 L 1002 520 M 805 384 L 805 200 M 765 240 L 845 240"
+    },
+    {
+      "title": "Main turrets",
+      "tip": "Three low turrets: two forward, one raised behind the other, and one aft.",
+      "path": "M 380 583 L 394 546 L 486 546 L 500 582 M 1050 572 L 1050 520 L 1170 520 L 1170 570 M 1060 520 L 1074 488 L 1158 488 L 1170 520 M 1205 568 L 1220 534 L 1306 534 L 1320 566"
+    },
+    {
+      "title": "Gun barrels",
+      "tip": "Each turret gets one long barrel aimed past the ends of the ship.",
+      "path": "M 394 562 L 250 556 M 1158 500 L 1310 490 M 1306 548 L 1450 538"
+    },
+    {
+      "title": "Bow wave and wake",
+      "tip": "A curl of water at the bow and a few dashes trailing from the stern.",
+      "path": "M 1378 650 C 1370 646 1351.3 626.7 1330 626 C 1308.7 625.3 1263.3 642.7 1250 646 M 150 664 L 300 664 M 110 684 L 260 684 M 360 680 L 520 680"
+    }
+  ]
+}

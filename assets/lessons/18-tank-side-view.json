@@ -1,0 +1,45 @@
+{
+  "order": 18,
+  "id": "tank-side-view",
+  "category": "Tanks, Planes & Ships",
+  "title": "Tank: Side View",
+  "difficulty": 2,
+  "summary": "A track loop, a row of wheels, a hull box and a turret: every tank starts here.",
+  "steps": [
+    {
+      "title": "Track loop",
+      "tip": "The track is one long rounded loop; keep the top and bottom runs parallel.",
+      "path": "M 440 798 L 1110 798 C 1147.6 798 1178 767.6 1178 730 C 1178 692.4 1147.6 662 1110 662 L 440 662 C 402.4 662 372 692.4 372 730 C 372 767.6 402.4 798 440 798 Z"
+    },
+    {
+      "title": "Road wheels",
+      "tip": "Space the wheels evenly along the bottom run, all the same size.",
+      "path": "M 520 696 C 545.4 696 566 716.6 566 742 C 566 767.4 545.4 788 520 788 C 494.6 788 474 767.4 474 742 C 474 716.6 494.6 696 520 696 Z M 640 696 C 665.4 696 686 716.6 686 742 C 686 767.4 665.4 788 640 788 C 614.6 788 594 767.4 594 742 C 594 716.6 614.6 696 640 696 Z M 760 696 C 785.4 696 806 716.6 806 742 C 806 767.4 785.4 788 760 788 C 734.6 788 714 767.4 714 742 C 714 716.6 734.6 696 760 696 Z M 880 696 C 905.4 696 926 716.6 926 742 C 926 767.4 905.4 788 880 788 C 854.6 788 834 767.4 834 742 C 834 716.6 854.6 696 880 696 Z M 1000 696 C 1025.4 696 1046 716.6 1046 742 C 1046 767.4 1025.4 788 1000 788 C 974.6 788 954 767.4 954 742 C 954 716.6 974.6 696 1000 696 Z"
+    },
+    {
+      "title": "Hull",
+      "tip": "The hull box sits on the tracks with a sloped plate at the front.",
+      "path": "M 390 662 L 390 568 L 1060 568 L 1200 662"
+    },
+    {
+      "title": "Turret",
+      "tip": "The turret is a low dome set slightly back from the center of the hull.",
+      "path": "M 560 568 C 564.2 553 561.7 499.7 585 478 C 608.3 456.3 654.2 443.3 700 438 C 745.8 432.7 820.8 435.7 860 446 C 899.2 456.3 920.8 479.7 935 500 C 949.2 520.3 943.3 556.7 945 568"
+    },
+    {
+      "title": "Gun barrel",
+      "tip": "Two long parallel lines; a short line closes the muzzle.",
+      "path": "M 940 500 L 1410 490 M 942 522 L 1410 512 M 1410 490 L 1410 512"
+    },
+    {
+      "title": "Hatch and antenna",
+      "tip": "A small box on top for the hatch and one long whip antenna.",
+      "path": "M 680 444 L 680 414 L 770 414 L 770 441 M 610 470 L 560 240"
+    },
+    {
+      "title": "Ground and shadow",
+      "tip": "Set the tank on the ground and hatch the dark shadow under the tracks.",
+      "path": "M 220 805 L 1420 805 M 405 810 L 1177 810 M 411 820 L 1183 820 M 417 830 L 1189 830"
+    }
+  ]
+}

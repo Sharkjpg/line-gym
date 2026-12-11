@@ -9,6 +9,7 @@ export const REF_CATEGORIES = [
   'Animals',
   'Vehicles & Mechanical',
   'Architecture & Perspective',
+  'Tanks, Warplanes & Warships',
 ] as const;
 
 export type RefCategory = (typeof REF_CATEGORIES)[number] | 'My Imports';

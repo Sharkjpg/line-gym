@@ -458,5 +458,67 @@ mannequin('gesture-running', 'Running stride', {
   sheet('horse-beans', 'Horse from beans', 'Animals', { construction, forms, contour });
 }
 
+// 17 ── Tank from boxes (two-point perspective)
+{
+  const VL = P(-900, 380);
+  const VR = P(2500, 380);
+  const hull = box2(P(820, 780), 130, VL, VR, 260, 1060);
+  const tb = mid(hull.pts.ft, hull.pts.lt, 0.3);
+  const tur = box2(tb, 80, VL, VR, towardAtX(tb, VL, 470)[0], 960);
+  const gunFrom = mid(mid(tur.pts.front, tur.pts.ft), mid(tur.pts.rb, tur.pts.rt));
+  const gunTo = towardAtX(gunFrom, VR, 1450);
+  const trA = mid(hull.pts.lb, hull.pts.front, 0.02);
+  const trB = mid(hull.pts.lb, hull.pts.front, 0.98);
+  const construction = [line(0, 380, 1600, 380), ...hull.guides, ...tur.guides.slice(0, 2), seg(gunFrom, towardAtX(gunFrom, VR, 1600))];
+  const wheels = [0.14, 0.32, 0.5, 0.68, 0.86].map((t) => mid(P(trA[0], trA[1] + 24), P(trB[0], trB[1] + 24), t));
+  const forms = [...hull.visible, ...hull.hidden, ...tur.visible, ...wheels.map(([x, y], i) => ellipse(x, y, 16 + i * 2, 26 + i * 2.5)), smooth([P(trA[0] - 20, trA[1] - 6), P(trB[0] + 10, trB[1] - 6), P(trB[0] + 34, trB[1] + 26), P(trB[0] - 4, trB[1] + 56), P(trA[0] + 6, trA[1] + 48), P(trA[0] - 28, trA[1] + 20)], true)];
+  const g1 = mid(hull.pts.ft, hull.pts.lt, 0.12);
+  const g2 = mid(hull.pts.ft, hull.pts.front, 0.45);
+  const g3 = mid(hull.pts.ft, hull.pts.rt, 0.2);
+  const contour = [
+    poly([hull.pts.lb, hull.pts.front, hull.pts.rb, hull.pts.rt, g3, g1, hull.pts.lt], true), poly([g1, g2, g3]), seg(g2, hull.pts.front),
+    ...tur.visible,
+    line(gunFrom[0], gunFrom[1] - 8, gunTo[0], gunTo[1] - 8), line(gunFrom[0], gunFrom[1] + 8, gunTo[0], gunTo[1] + 8), line(gunTo[0], gunTo[1] - 8, gunTo[0], gunTo[1] + 8),
+  ];
+  sheet('tank-boxes', 'Tank from boxes', 'Tanks, Warplanes & Warships', { construction, forms, contour, dots: [] });
+}
+
+// 18 ── Jet from a cylinder and triangles (top view)
+{
+  const m = (pts) => pts.map(([x, y]) => [1600 - x, y]);
+  const construction = [line(800, 60, 800, 950), line(300, 600, 1300, 600), line(560, 860, 1040, 860)];
+  const wing = [P(862, 430), P(1300, 690), P(1300, 730), P(866, 700)];
+  const tail = [P(858, 780), P(1050, 870), P(1050, 900), P(855, 885)];
+  const forms = [capsule(P(800, 200), P(800, 860), 62), poly(wing, true), poly(m(wing), true), poly(tail, true), poly(m(tail), true), ellipse(800, 270, 26, 72)];
+  const contour = [
+    smooth([P(800, 110), P(836, 250), P(858, 400), P(866, 650), P(852, 890), P(748, 890), P(734, 650), P(742, 400), P(764, 250)], true),
+    poly(wing), poly(m(wing)), poly(tail), poly(m(tail)), ellipse(800, 270, 24, 68),
+    poly([P(828, 690), P(846, 690), P(870, 890), P(850, 890)], true), poly(m([P(828, 690), P(846, 690), P(870, 890), P(850, 890)]), true),
+  ];
+  sheet('jet-construction', 'Fighter jet from simple shapes', 'Tanks, Warplanes & Warships', { construction, forms, contour, dots: [P(800, 600)] });
+}
+
+// 19 ── Warship from stacked boxes (side view)
+{
+  const construction = [line(80, 660, 1520, 660), line(80, 470, 1520, 470), line(805, 160, 805, 700)];
+  const forms = [
+    poly([P(200, 660), P(200, 585), P(1420, 545), P(1380, 660)], true),
+    poly([P(600, 585), P(600, 520), P(980, 520), P(980, 580)], true),
+    poly([P(690, 520), P(690, 452), P(900, 452), P(900, 520)], true),
+    poly([P(750, 452), P(750, 384), P(860, 384), P(860, 452)], true),
+    poly([P(380, 584), P(380, 546), P(500, 546), P(500, 584)], true),
+    poly([P(1050, 572), P(1050, 488), P(1170, 488), P(1170, 572)], true),
+    poly([P(1205, 568), P(1205, 534), P(1320, 534), P(1320, 568)], true),
+  ];
+  const contour = [
+    line(200, 660, 1380, 660), line(200, 660, 205, 586), smooth([P(205, 586), P(700, 580), P(1200, 568), P(1420, 540)]), line(1420, 540, 1378, 660),
+    poly([P(600, 581), P(600, 520), P(980, 520), P(980, 578)]), poly([P(690, 520), P(690, 452), P(900, 452), P(900, 520)]), poly([P(750, 452), P(750, 384), P(860, 384), P(860, 452)]),
+    poly([P(920, 520), P(934, 410), P(994, 410), P(1002, 520)]), line(805, 384, 805, 200), line(765, 240, 845, 240),
+    poly([P(380, 583), P(394, 546), P(486, 546), P(500, 582)]), poly([P(1060, 520), P(1074, 488), P(1158, 488), P(1170, 520)]), poly([P(1205, 568), P(1220, 534), P(1306, 534), P(1320, 566)]),
+    line(394, 562, 250, 556), line(1158, 500, 1310, 490), line(1306, 548, 1450, 538),
+  ];
+  sheet('warship-boxes', 'Battleship from stacked boxes', 'Tanks, Warplanes & Warships', { construction, forms, contour, dots: [] });
+}
+
 writeFileSync(pjoin(root, 'assets', 'sheets', 'sheets.json'), JSON.stringify(sheets, null, 2) + '\n');
 console.log(`wrote ${sheets.length} sheets`);

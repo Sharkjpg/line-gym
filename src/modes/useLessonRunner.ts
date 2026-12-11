@@ -29,6 +29,8 @@ export function useLessonRunner(opts: {
   setProgress: (p: Progress) => void;
   autoAdvance: boolean;
   setGuides: (g: Guides) => void;
+  /** Called when a step names a tool, so sketch steps start on the pencil and ink steps on the liner. */
+  onStepTool?: (tool: NonNullable<Lesson['steps'][number]['tool']>) => void;
 }) {
   const { engine, setGuides } = opts;
   const [run, setRun] = useState<LessonRun>({ lesson: null, stepIdx: 0, status: 'drawing', current: null, stepBest: [], complete: null });
@@ -53,6 +55,12 @@ export function useLessonRunner(opts: {
     if (run.complete) setGuides({ done: l.steps.map((s) => s.path) });
     else setGuides({ active: l.steps[run.stepIdx].path, done: l.steps.slice(0, run.stepIdx).map((s) => s.path) });
   }, [run.lesson, run.stepIdx, run.complete, setGuides]);
+
+  // Switch to the step's tool when a step names one.
+  useEffect(() => {
+    const t = run.lesson && !run.complete ? run.lesson.steps[run.stepIdx]?.tool : undefined;
+    if (t) optsRef.current.onStepTool?.(t);
+  }, [run.lesson, run.stepIdx, run.complete]);
 
   const start = useCallback(
     (id: string) => {

@@ -33,11 +33,14 @@ export function LessonHud({
             </span>
             <div className="flex gap-0.5">
               {lesson.steps.map((_, i) => (
-                <span key={i} className={'h-1 w-4 rounded-full ' + (i < stepIdx ? 'bg-zinc-500' : i === stepIdx ? 'bg-cyan' : 'bg-zinc-800')} />
+                <span key={i} className={'h-1 rounded-full ' + (lesson.steps.length > 8 ? 'w-2 ' : 'w-4 ') + (i < stepIdx ? 'bg-zinc-500' : i === stepIdx ? 'bg-cyan' : 'bg-zinc-800')} />
               ))}
             </div>
           </div>
-          <div className="text-sm font-medium text-zinc-100">{step.title}</div>
+          <div className="flex items-center gap-2 text-sm font-medium text-zinc-100">
+            {step.phase && <span className="rounded bg-cyan/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan">{step.phase}</span>}
+            <span>{step.title}</span>
+          </div>
           <div className="text-xs text-zinc-400">{step.tip}</div>
         </div>
         <div className={'w-24 text-center ' + tone} title={current ? `Average error ${current.avgError.toFixed(1)}px · coverage ${Math.round(current.coverage * 100)}%` : 'Trace the dashed cyan guide'}>

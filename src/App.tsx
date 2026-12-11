@@ -11,7 +11,7 @@ import { loadSettings, saveSettings, Settings } from './store/settings';
 import { DrillHud, LessonComplete, LessonHud } from './ui/Hud';
 import { Icon } from './ui/Icon';
 import { DrillPanel, LayersPanel, LessonList, LessonSteps, LibraryPanel, ReferencePanel, SketchbookPanel } from './ui/Panels';
-import { ActiveRef, Guides, RefView, SheetLayers, Stage } from './ui/Stage';
+import { ActiveRef, CanvasView, FIT_VIEW, Guides, RefView, SheetLayers, Stage, zoomAround } from './ui/Stage';
 import { Toolbar } from './ui/Toolbar';
 
 type Mode = 'lessons' | 'library' | 'drills' | 'free';
@@ -52,6 +52,7 @@ export default function App() {
   const [split, setSplit] = useState(false);
   const [moveRefBtn, setMoveRefBtn] = useState(false);
   const [spaceHeld, setSpaceHeld] = useState(false);
+  const [canvasView, setCanvasView] = useState<CanvasView>(FIT_VIEW);
   const [guides, setGuides] = useState<Guides>({ done: [] });
   const [guidesHidden, setGuidesHidden] = useState(false);
   const [history, setHistory] = useState({ undo: false, redo: false });
@@ -210,7 +211,7 @@ export default function App() {
   }, [importFiles]);
 
   // ───────── modes ─────────
-  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides });
+  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides, onStepTool: setTool });
   const drill = useDrillRunner({ engine: getEngine, refs: allRefs, setRef: (r) => loadRef(r), setGuides, progress, setProgress });
 
   const switchMode = useCallback(
@@ -370,10 +371,20 @@ export default function App() {
         rightArrow();
         break;
       case ' ':
-        if (activeRef) {
-          e.preventDefault();
-          setSpaceHeld(true);
-        }
+        // With a reference loaded Space moves it; otherwise Space-drag pans the zoomed page.
+        e.preventDefault();
+        setSpaceHeld(true);
+        break;
+      case '+':
+      case '=':
+        setCanvasView((v) => zoomAround(v, 1.25));
+        break;
+      case '-':
+      case '_':
+        setCanvasView((v) => zoomAround(v, 1 / 1.25));
+        break;
+      case '0':
+        setCanvasView(FIT_VIEW);
         break;
       case '1':
         setLayer('construction');
@@ -492,7 +503,7 @@ export default function App() {
       <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
         <div className="pointer-events-auto max-w-sm rounded-xl border border-edge bg-panel/95 p-5 text-center">
           <div className="mb-1 text-base font-medium text-zinc-100">Pick a lesson</div>
-          <p className="mb-3 text-xs text-muted">Fourteen guided drawings, each built in 6 steps. Trace the cyan guide and get an honest accuracy score.</p>
+          <p className="mb-3 text-xs text-muted">{LESSONS.length} guided drawings, each built step by step. Trace the cyan guide and get an honest accuracy score.</p>
           <button className="btn btn-primary" onClick={() => startLesson(LESSONS[0].id)}>
             Start with {LESSONS[0].title} <Icon name="next" size={16} />
           </button>
@@ -563,7 +574,7 @@ export default function App() {
         onGrid={() => setGrid((g) => !g)}
         split={split}
         onSplit={() => setSplit((s) => !s)}
-        moveRef={moveRefBtn || spaceHeld}
+        moveRef={moveRefBtn || (spaceHeld && !!activeRef)}
         onMoveRef={() => setMoveRefBtn((m) => !m)}
         guidesHidden={guidesHidden}
         onToggleGuides={() => setGuidesHidden((g) => !g)}
@@ -604,6 +615,9 @@ export default function App() {
           guides={guides}
           guidesHidden={guidesHidden}
           moveRef={(moveRefBtn || spaceHeld) && !!activeRef}
+          panMode={spaceHeld && !activeRef && canvasView.zoom > 1}
+          view={canvasView}
+          onView={setCanvasView}
           layerVisible={{ construction: vis.construction, ink: vis.ink }}
           constructionOpacity={constructionOpacity}
           topOverlay={topOverlay}
@@ -637,7 +651,7 @@ function Section2({ settings, setSettings }: { settings: Settings; setSettings: 
         <span className="w-10 text-right tabular-nums text-muted">{Math.round(settings.smoothing * 100)}%</span>
       </label>
       <p className="mt-2 text-[11px] leading-relaxed text-muted">
-        Hotkeys: B brush · E eraser · [ ] size · H reference · G guide · C clear · Tab sidebar · → next · Space move reference · 1/2 layer
+        Hotkeys: B brush · E eraser · [ ] size · + − zoom · 0 fit · H reference · G guide · C clear · Tab sidebar · → next · Space move reference (or pan when zoomed) · 1/2 layer. Scroll to zoom; drag with the middle or right button, or the pen's side button, to pan.
       </p>
     </section>
   );

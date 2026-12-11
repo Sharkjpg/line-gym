@@ -1,6 +1,6 @@
 # Line Gym
 
-A dark-mode desktop app for practising drawing with a screenless USB drawing tablet. It has guided lessons that score your accuracy, a tracing studio with 51 bundled references, and timed warm-up drills. Everything runs offline.
+A dark-mode desktop app for practising drawing with a screenless USB drawing tablet. It has guided lessons that score your accuracy, a tracing studio with 68 bundled references, and timed warm-up drills. Everything runs offline.
 
 Built with Electron, Vite, React, TypeScript and Tailwind CSS.
 
@@ -22,13 +22,18 @@ The installers are not code-signed, so Windows SmartScreen may warn on first lau
 - **Tools:** Fine Liner, Sketch Pencil (textured and buildable), Construction Blue Pen, Soft Eraser and Hard Eraser. Size and opacity sliders, and a palette of off-white, warm gray, construction cyan, amber and crimson.
 - **Layers:** Reference / Guide (locked, with opacity, scale and flip), Construction and Final Ink.
 - At least 100 undo steps, clear layer, export to PNG, and saved sketches.
+- **Zoom** up to 1600% for detail work: scroll to zoom at the cursor, + and − keys, or the zoom control in the corner. Pan with Shift+scroll, the middle or right mouse button, the pen's barrel button, or by holding Space while zoomed in.
+- The erasers show a circle at the pen position, sized to the eraser, so you can see exactly what will be erased.
 
 ### Mode A: guided lessons
-There are 14 lessons of 6 steps each in four groups:
+There are 23 lessons in seven groups:
 - **Fundamentals:** ghosted lines, perspective ellipses, two-point box, ribbons and cylinders.
 - **Heads & Portraits:** Loomis three-quarter, front proportions, realistic eye, anime head.
 - **Anatomy & Gesture:** hand block-in, line of action, ribcage and pelvis.
 - **Objects & Animals:** coffee mug, sitting cat, stylised skull.
+- **Shading:** hatching value scale, light and shadow on a sphere, form and cast shadows on a box and cylinder.
+- **Tanks, Planes & Ships:** tank side view, fighter jet top view, propeller fighter side view, battleship side view.
+- **Full Scenes:** two battle scenes (a tank assault and a naval engagement) of 13 to 14 steps that go from a pencil sketch, through block-in, to ink and shading. Each phase picks its tool for you: sketch and block-in steps use the pencil on the Construction layer, and ink and shading steps switch to the liner on Final Ink, so you ink over your own sketch.
 
 The active step shows as a dashed cyan guide and finished steps are dimmed. Each step has a one-sentence tip.
 
@@ -41,9 +46,9 @@ Each step is scored 0–100% from real accuracy. The guide path is sampled every
 A step passes at 75% or more. The lesson grade (S, A, B, C, D or F) and your daily streak are saved locally.
 
 ### Mode B: tracing studio
-- 35 public-domain photographs and drawings (Muybridge, Gray's Anatomy, Holbein, and the Historic American Buildings Survey and Engineering Record).
-- 16 original multi-layer SVG construction sheets. You can toggle their construction, forms and contour layers separately.
-- **Six categories:** Hands & Anatomy, Heads & Portraits, Full-Body Poses & Gesture, Animals, Vehicles & Mechanical, Architecture & Perspective.
+- 49 public-domain photographs and drawings (Muybridge, Gray's Anatomy, Holbein, the Historic American Buildings Survey and Engineering Record, and U.S. military photos of tanks, warplanes and warships).
+- 19 original multi-layer SVG construction sheets. You can toggle their construction, forms and contour layers separately.
+- **Seven categories:** Hands & Anatomy, Heads & Portraits, Full-Body Poses & Gesture, Animals, Vehicles & Mechanical, Architecture & Perspective, Tanks, Warplanes & Warships.
 - Trace over the reference, or use the split **Reference vs. Canvas** view.
 - Import your own reference by drag and drop, the Import button, or **Ctrl+V**.
 - **Reference controls:** opacity, scale, pan, flip, grayscale, high contrast, invert, a grid overlay, and peek or hide.
@@ -69,11 +74,16 @@ Sources and licenses for every image are listed in [CREDITS.md](CREDITS.md).
 | C | Clear the active layer |
 | → | Next lesson step, next drill, or next reference |
 | 1 / 2 | Draw on Construction / Final Ink |
-| Space (hold) | Move the reference with the pen |
+| Space (hold) | Move the reference with the pen, or pan the page when zoomed in |
+| Scroll / + and − | Zoom in and out |
+| 0 | Fit the page to the window |
+| Shift+scroll, middle or right drag | Pan the page |
 
 ## Your data
 
 Settings and progress (scores, streaks and drill stats) are kept as JSON in local storage. Imported references and saved sketches are kept in IndexedDB. Nothing leaves your computer, and the app makes no network requests.
+
+Updating keeps your data: it lives in the app's own data folder, not the install folder, and new versions keep the same storage keys and database, so scores, streaks and saved sketches carry over.
 
 ## Development
 

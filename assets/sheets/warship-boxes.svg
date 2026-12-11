@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="100%" height="100%">
+  <title>Battleship from stacked boxes</title>
+  <g data-layer="construction" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10 7" opacity="0.75">
+    <path d="M 80 660 L 1520 660"/>
+    <path d="M 80 470 L 1520 470"/>
+    <path d="M 805 160 L 805 700"/>
+  </g>
+  <g data-layer="forms" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#f59e0b" stroke-width="2.6" opacity="0.9">
+    <path d="M 200 660 L 200 585 L 1420 545 L 1380 660 Z"/>
+    <path d="M 600 585 L 600 520 L 980 520 L 980 580 Z"/>
+    <path d="M 690 520 L 690 452 L 900 452 L 900 520 Z"/>
+    <path d="M 750 452 L 750 384 L 860 384 L 860 452 Z"/>
+    <path d="M 380 584 L 380 546 L 500 546 L 500 584 Z"/>
+    <path d="M 1050 572 L 1050 488 L 1170 488 L 1170 572 Z"/>
+    <path d="M 1205 568 L 1205 534 L 1320 534 L 1320 568 Z"/>
+  </g>
+  <g data-layer="contour" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#e4e4e7" stroke-width="3.6">
+    <path d="M 200 660 L 1380 660"/>
+    <path d="M 200 660 L 205 586"/>
+    <path d="M 205 586 C 287.5 585 534.2 583 700 580 C 865.8 577 1080 574.7 1200 568 C 1320 561.3 1383.3 544.7 1420 540"/>
+    <path d="M 1420 540 L 1378 660"/>
+    <path d="M 600 581 L 600 520 L 980 520 L 980 578"/>
+    <path d="M 690 520 L 690 452 L 900 452 L 900 520"/>
+    <path d="M 750 452 L 750 384 L 860 384 L 860 452"/>
+    <path d="M 920 520 L 934 410 L 994 410 L 1002 520"/>
+    <path d="M 805 384 L 805 200"/>
+    <path d="M 765 240 L 845 240"/>
+    <path d="M 380 583 L 394 546 L 486 546 L 500 582"/>
+    <path d="M 1060 520 L 1074 488 L 1158 488 L 1170 520"/>
+    <path d="M 1205 568 L 1220 534 L 1306 534 L 1320 566"/>
+    <path d="M 394 562 L 250 556"/>
+    <path d="M 1158 500 L 1310 490"/>
+    <path d="M 1306 548 L 1450 538"/>
+  </g>
+  <text x="40" y="970" font-family="system-ui, sans-serif" font-size="22" fill="#71717a">Battleship from stacked boxes · Line Gym construction sheet</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="100%" height="100%">
+  <title>Fighter jet from simple shapes</title>
+  <g data-layer="construction" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10 7" opacity="0.75">
+    <path d="M 800 60 L 800 950"/>
+    <path d="M 300 600 L 1300 600"/>
+    <path d="M 560 860 L 1040 860"/>
+  </g>
+  <g data-layer="construction"><circle cx="800.0" cy="600.0" r="6" fill="#22d3ee"/></g>
+  <g data-layer="forms" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#f59e0b" stroke-width="2.6" opacity="0.9">
+    <path d="M 738 200 L 738 860 C 738 894.2 765.8 922 800 922 C 834.2 922 862 894.2 862 860 L 862 200 C 862 165.8 834.2 138 800 138 C 765.8 138 738 165.8 738 200 Z"/>
+    <path d="M 862 430 L 1300 690 L 1300 730 L 866 700 Z"/>
+    <path d="M 738 430 L 300 690 L 300 730 L 734 700 Z"/>
+    <path d="M 858 780 L 1050 870 L 1050 900 L 855 885 Z"/>
+    <path d="M 742 780 L 550 870 L 550 900 L 745 885 Z"/>
+    <path d="M 826 270 C 826 309.8 814.4 342 800 342 C 785.6 342 774 309.8 774 270 C 774 230.2 785.6 198 800 198 C 814.4 198 826 230.2 826 270 Z"/>
+  </g>
+  <g data-layer="contour" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="#e4e4e7" stroke-width="3.6">
+    <path d="M 800 110 C 812 110 826.3 201.7 836 250 C 845.7 298.3 853 333.3 858 400 C 863 466.7 867 568.3 866 650 C 865 731.7 871.7 850 852 890 C 832.3 930 767.7 930 748 890 C 728.3 850 735 731.7 734 650 C 733 568.3 737 466.7 742 400 C 747 333.3 754.3 298.3 764 250 C 773.7 201.7 788 110 800 110 Z"/>
+    <path d="M 862 430 L 1300 690 L 1300 730 L 866 700"/>
+    <path d="M 738 430 L 300 690 L 300 730 L 734 700"/>
+    <path d="M 858 780 L 1050 870 L 1050 900 L 855 885"/>
+    <path d="M 742 780 L 550 870 L 550 900 L 745 885"/>
+    <path d="M 824 270 C 824 307.6 813.3 338 800 338 C 786.7 338 776 307.6 776 270 C 776 232.4 786.7 202 800 202 C 813.3 202 824 232.4 824 270 Z"/>
+    <path d="M 828 690 L 846 690 L 870 890 L 850 890 Z"/>
+    <path d="M 772 690 L 754 690 L 730 890 L 750 890 Z"/>
+  </g>
+  <text x="40" y="970" font-family="system-ui, sans-serif" font-size="22" fill="#71717a">Fighter jet from simple shapes · Line Gym construction sheet</text>
+</svg>

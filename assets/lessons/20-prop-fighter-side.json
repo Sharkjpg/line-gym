@@ -1,0 +1,45 @@
+{
+  "order": 20,
+  "id": "prop-fighter-side",
+  "category": "Tanks, Planes & Ships",
+  "title": "Propeller Fighter: Side View",
+  "difficulty": 2,
+  "summary": "A WWII fighter is a long teardrop with a spinner, a bubble canopy and a tall tail.",
+  "steps": [
+    {
+      "title": "Fuselage",
+      "tip": "One long teardrop from the spinner back to a thin tail.",
+      "path": "M 300 500 C 300 488.7 323.3 476 360 468 C 396.7 460 453.3 455.3 520 452 C 586.7 448.7 680 445.3 760 448 C 840 450.7 918.3 461 1000 468 C 1081.7 475 1200 484.7 1250 490 C 1300 495.3 1300 496 1300 500 C 1300 504 1300 508.3 1250 514 C 1200 519.7 1081.7 526.3 1000 534 C 918.3 541.7 840 555.3 760 560 C 680 564.7 586.7 566 520 562 C 453.3 558 396.7 546.3 360 536 C 323.3 525.7 300 511.3 300 500 Z"
+    },
+    {
+      "title": "Propeller disc",
+      "tip": "A spinning propeller reads as a thin upright ellipse around the nose.",
+      "path": "M 318 270 C 332.4 270 344 373 344 500 C 344 627 332.4 730 318 730 C 303.6 730 292 627 292 500 C 292 373 303.6 270 318 270 Z"
+    },
+    {
+      "title": "Wing",
+      "tip": "Seen from the side the wing is a thin airfoil low on the body.",
+      "path": "M 560 556 C 560 549.7 646.7 541.3 700 540 C 753.3 538.7 846.7 544.3 880 548 C 913.3 551.7 930 557 900 562 C 870 567 756.7 579 700 578 C 643.3 577 560 562.3 560 556 Z"
+    },
+    {
+      "title": "Tail fin",
+      "tip": "The fin rises from the back with a straight leading edge.",
+      "path": "M 1150 484 L 1215 330 L 1288 330 L 1300 496"
+    },
+    {
+      "title": "Tailplane",
+      "tip": "A thin horizontal wing at the base of the fin.",
+      "path": "M 1140 506 C 1166.7 503 1279.7 499 1310 500 C 1340.3 501 1348.7 509 1322 512 C 1295.3 515 1180.3 519 1150 518 C 1119.7 517 1113.3 509 1140 506 Z"
+    },
+    {
+      "title": "Canopy",
+      "tip": "The bubble canopy sits a third of the way back along the top.",
+      "path": "M 640 452 C 646.7 443.3 660 410 680 400 C 700 390 736.3 388.7 760 392 C 783.7 395.3 808.3 410.3 822 420 C 835.7 429.7 838.7 445 842 450"
+    },
+    {
+      "title": "Belly scoop",
+      "tip": "The radiator scoop hangs under the body behind the wing.",
+      "path": "M 830 558 C 841.7 565 866.7 593.3 900 600 C 933.3 606.7 1003 608 1030 598 C 1057 588 1056.7 549.7 1062 540"
+    }
+  ]
+}

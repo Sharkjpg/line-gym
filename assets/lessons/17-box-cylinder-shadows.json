@@ -1,0 +1,45 @@
+{
+  "order": 17,
+  "id": "box-cylinder-shadows",
+  "category": "Shading",
+  "title": "Form Shadows on a Box and Cylinder",
+  "difficulty": 2,
+  "summary": "Flat planes take flat tone; round forms turn from light to core shadow to reflected light.",
+  "steps": [
+    {
+      "title": "Box",
+      "tip": "Block in a box below eye level with its back corner hidden.",
+      "path": "M 150 698.8 L 420 800 L 690 695 L 690 515 L 420 560 L 150 516.6 Z M 420 560 L 420 800 M 150 516.6 L 422.6 489 L 690 515"
+    },
+    {
+      "title": "Shadow plane",
+      "tip": "Light comes from the left, so the right plane turns away: give it one even layer.",
+      "path": "M 681 520 L 681 694 M 659 524 L 659 704 M 637 528 L 637 712 M 615 532 L 615 720 M 593 536 L 593 728 M 571 538 L 571 738 M 549 542 L 549 746 M 527 546 L 527 754 M 505 550 L 505 762 M 483 554 L 483 772 M 461 558 L 461 780 M 439 560 L 439 788"
+    },
+    {
+      "title": "Cast shadow",
+      "tip": "Push the top edge of the box onto the ground, away from the light.",
+      "path": "M 690 695 L 1020 701 L 752.6 640.4 L 690 639.3"
+    },
+    {
+      "title": "Cast shadow tone",
+      "tip": "The cast shadow is darker than the shadow plane, so cross it twice.",
+      "path": "M 941.4 684.3 L 965.7 698.3 M 882.2 670.9 L 929 697.9 M 823 657.5 L 890.5 696.5 M 763.8 644 L 853.8 696 M 723.6 641.6 L 817.1 695.6 M 693.8 645.2 L 778.7 694.2 M 693.5 665.8 L 742 693.8 M 693 665.6 L 732.8 642.6 M 693.3 686.2 L 764.3 645.2 M 716.1 693.8 L 788.9 651.8 M 751.1 694.3 L 815.2 657.3 M 786.1 694.9 L 841.5 662.9 M 821.1 695.5 L 866.1 669.5 M 856.1 696.1 L 892.4 675.1 M 891.1 696.7 L 918.8 680.7 M 926 697.3 L 945.1 686.3"
+    },
+    {
+      "title": "Cylinder",
+      "tip": "Two ellipses and straight sides; the bottom ellipse is fuller than the top.",
+      "path": "M 1100 330 C 1100 311.2 1162.7 296 1240 296 C 1317.3 296 1380 311.2 1380 330 C 1380 348.8 1317.3 364 1240 364 C 1162.7 364 1100 348.8 1100 330 Z M 1380 760 C 1380 788.7 1317.3 812 1240 812 C 1162.7 812 1100 788.7 1100 760 M 1100 330 L 1100 760 M 1380 330 L 1380 760"
+    },
+    {
+      "title": "Core shadow",
+      "tip": "Shade a vertical band on the right and stop short of the edge to keep reflected light.",
+      "path": "M 1359 355 L 1359 779 M 1345 361 L 1345 787 M 1331 363 L 1331 791 M 1317 367 L 1317 795 M 1303 369 L 1303 799 M 1289 369 L 1289 801 M 1275 371 L 1275 803"
+    },
+    {
+      "title": "Cylinder cast shadow",
+      "tip": "The cast shadow leaves the base at the shadow side and stretches right.",
+      "path": "M 1380 760 L 1500 754 L 1560 770 L 1550 804 L 1300 810 M 1423 758 L 1511 758 M 1367 770 L 1555 770 M 1349 782 L 1553 782 M 1329 794 L 1549 794 M 1311 806 L 1463 806"
+    }
+  ]
+}

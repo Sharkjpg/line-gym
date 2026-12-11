@@ -457,5 +457,158 @@
     "kind": "sheet",
     "author": "Line Gym (original)",
     "license": "MIT"
+  },
+  {
+    "id": "military-m1a2-abrams-firing",
+    "file": "military/m1a2-abrams-firing.jpg",
+    "title": "M1A2 Abrams tank firing, side view",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "Sgt. Joaquin Vasquez-Duran",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-m1a2-abrams-front",
+    "file": "military/m1a2-abrams-front.jpg",
+    "title": "M1A2 Abrams tank, front view",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "Staff Sgt. Aaron Allmon",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-sherman-korea",
+    "file": "military/sherman-korea.jpg",
+    "title": "M4 Sherman tank firing, rear three-quarter",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "Author not named on Commons (U.S. military photo, Korea)",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-sherman-side",
+    "file": "military/sherman-side.jpg",
+    "title": "M4A2 Sherman tank, side view with suspension",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "US Army Signal Corps",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-p51-mustang",
+    "file": "military/p51-mustang.jpg",
+    "title": "P-51 Mustang in flight, front three-quarter",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "Tech. Sgt. Ben Bloker, U.S. Air Force",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-f22-raptor",
+    "file": "military/f22-raptor.jpg",
+    "title": "F-22 Raptor jet, top three-quarter",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "Master Sgt. Andy Dunaway",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-a10-thunderbolt",
+    "file": "military/a10-thunderbolt.jpg",
+    "title": "A-10 Thunderbolt II, top three-quarter",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "SRA Greg L. Davis, USAF",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-f4u-corsair",
+    "file": "military/f4u-corsair.jpg",
+    "title": "F4U Corsair in flight, side view",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "USN",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-b17-bomber",
+    "file": "military/b17-bomber.jpg",
+    "title": "B-17 bomber, top three-quarter",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "Author not named on Commons (U.S. military photo)",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-f15-eagle",
+    "file": "military/f15-eagle.jpg",
+    "title": "F-15 Eagle jet, side view",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "Staff Sgt. Samuel Rogers, U.S. Air Force",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-uss-iowa-broadside",
+    "file": "military/uss-iowa-broadside.jpg",
+    "title": "Battleship USS Iowa firing a broadside, from above",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "PH1 Jeff Hilton, U.S. Navy",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-uss-iowa-overhead",
+    "file": "military/uss-iowa-overhead.jpg",
+    "title": "Battleship USS Iowa firing, straight overhead",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "PHAN J. Alan Elliott, U.S. Navy",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-destroyer-haynsworth",
+    "file": "military/destroyer-haynsworth.jpg",
+    "title": "Destroyer USS Haynsworth underway, bow three-quarter",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "U.S. Navy",
+    "license": "Public domain"
+  },
+  {
+    "id": "military-destroyer-mccook",
+    "file": "military/destroyer-mccook.jpg",
+    "title": "Destroyer USS McCook underway, side view from above",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "photo",
+    "author": "U.S. Navy",
+    "license": "Public domain"
+  },
+  {
+    "id": "sheet-tank-boxes",
+    "file": "sheets/tank-boxes.svg",
+    "title": "Tank from boxes",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-jet-construction",
+    "file": "sheets/jet-construction.svg",
+    "title": "Fighter jet from simple shapes",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-warship-boxes",
+    "file": "sheets/warship-boxes.svg",
+    "title": "Battleship from stacked boxes",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
   }
 ]

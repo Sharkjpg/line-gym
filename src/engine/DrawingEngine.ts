@@ -53,6 +53,8 @@ export class DrawingEngine {
   private cssW = 1;
   private cssH = 1;
   private dpr = 1;
+  /** Canvas view: zoom factor and the document point shown at the top-left corner. */
+  private view = { zoom: 1, ox: 0, oy: 0 };
   private ops: Op[] = [];
   private redoStack: Op[] = [];
   private brush: BrushState;
@@ -133,17 +135,36 @@ export class DrawingEngine {
     this.redrawAll();
   }
 
+  /** Zoom and pan the canvas. Strokes are vectors, so they redraw sharp at any zoom. */
+  setView(zoom: number, ox: number, oy: number) {
+    const v = this.view;
+    if (v.zoom === zoom && v.ox === ox && v.oy === oy) return;
+    this.view = { zoom, ox, oy };
+    if (!this.active) this.redrawAll();
+  }
+
   private docTransform(ctx: CanvasRenderingContext2D) {
-    const s = (this.cssW / DOC_W) * this.dpr;
-    ctx.setTransform(s, 0, 0, (this.cssH / DOC_H) * this.dpr, 0, 0);
+    const { zoom, ox, oy } = this.view;
+    const sx = (this.cssW / DOC_W) * this.dpr * zoom;
+    const sy = (this.cssH / DOC_H) * this.dpr * zoom;
+    ctx.setTransform(sx, 0, 0, sy, -ox * sx, -oy * sy);
+  }
+
+  /** Clear a whole canvas regardless of its current zoom transform. */
+  private clearAll(ctx: CanvasRenderingContext2D) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.restore();
   }
 
   // ───────────── input ─────────────
 
   private toDoc(e: PointerEvent, rect: DOMRect) {
+    const { zoom, ox, oy } = this.view;
     return {
-      x: ((e.clientX - rect.left) / rect.width) * DOC_W,
-      y: ((e.clientY - rect.top) / rect.height) * DOC_H,
+      x: ox + ((e.clientX - rect.left) / rect.width) * (DOC_W / zoom),
+      y: oy + ((e.clientY - rect.top) / rect.height) * (DOC_H / zoom),
     };
   }
 
@@ -161,7 +182,8 @@ export class DrawingEngine {
 
   private onDown = (e: PointerEvent) => {
     if (!this.enabled) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // Middle / right button (or a pen's barrel button) pans the view instead of drawing.
+    if (e.pointerType === 'mouse' ? e.button !== 0 : e.button === 1 || e.button === 2) return;
     if (this.active) return;
     const layer = this.layers[this.brush.layer];
     if (!layer.visible) return;
@@ -195,8 +217,8 @@ export class DrawingEngine {
       this.live.style.opacity = String(b.opacity);
       this.live.style.zIndex = b.layer === 'ink' ? '5' : '3';
       this.live.style.display = '';
+      this.clearAll(this.liveCtx);
       this.docTransform(this.liveCtx);
-      this.liveCtx.clearRect(0, 0, DOC_W, DOC_H);
     } else {
       this.docTransform(layer.ctx);
     }

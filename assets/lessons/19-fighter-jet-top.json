@@ -1,0 +1,45 @@
+{
+  "order": 19,
+  "id": "fighter-jet-top",
+  "category": "Tanks, Planes & Ships",
+  "title": "Fighter Jet: Top View",
+  "difficulty": 2,
+  "summary": "Build a jet from a center line, a long fuselage and mirrored wing shapes.",
+  "steps": [
+    {
+      "title": "Center line",
+      "tip": "Everything is mirrored across this line, so keep it straight and vertical.",
+      "path": "M 800 100 L 800 930"
+    },
+    {
+      "title": "Fuselage",
+      "tip": "A long pointed shape: sharp nose, widest at the middle, square at the tail.",
+      "path": "M 800 120 C 812 120 826.3 203.3 836 250 C 845.7 296.7 853 333.3 858 400 C 863 466.7 867 570 866 650 C 865 730 871.7 841.7 852 880 C 832.3 918.3 767.7 918.3 748 880 C 728.3 841.7 735 730 734 650 C 733 570 737 466.7 742 400 C 747 333.3 754.3 296.7 764 250 C 773.7 203.3 788 120 800 120 Z"
+    },
+    {
+      "title": "Main wings",
+      "tip": "Sweep both wings back at the same angle; measure the tips against each other.",
+      "path": "M 862 440 L 1290 700 L 1290 745 L 866 715 M 738 440 L 310 700 L 310 745 L 734 715"
+    },
+    {
+      "title": "Tailplanes",
+      "tip": "Small swept wings at the back repeat the angle of the main wings.",
+      "path": "M 858 790 L 1040 880 L 1040 908 L 855 888 M 742 790 L 560 880 L 560 908 L 745 888"
+    },
+    {
+      "title": "Twin fins",
+      "tip": "From above the fins are thin slanted strips beside the engines.",
+      "path": "M 828 690 L 846 690 L 870 885 L 850 885 Z M 772 690 L 754 690 L 730 885 L 750 885 Z"
+    },
+    {
+      "title": "Canopy",
+      "tip": "A long teardrop on the center line, just behind the nose.",
+      "path": "M 800 198 C 814.4 198 826 230.2 826 270 C 826 309.8 814.4 342 800 342 C 785.6 342 774 309.8 774 270 C 774 230.2 785.6 198 800 198 Z"
+    },
+    {
+      "title": "Air intakes",
+      "tip": "Two boxy intakes hug the fuselage in front of the wings.",
+      "path": "M 840 330 L 882 330 L 888 490 L 864 490 M 760 330 L 718 330 L 712 490 L 736 490"
+    }
+  ]
+}

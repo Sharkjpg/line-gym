@@ -142,5 +142,32 @@
     "kind": "sheet",
     "author": "Line Gym (original)",
     "license": "MIT"
+  },
+  {
+    "id": "sheet-tank-boxes",
+    "file": "sheets/tank-boxes.svg",
+    "title": "Tank from boxes",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-jet-construction",
+    "file": "sheets/jet-construction.svg",
+    "title": "Fighter jet from simple shapes",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
+  },
+  {
+    "id": "sheet-warship-boxes",
+    "file": "sheets/warship-boxes.svg",
+    "title": "Battleship from stacked boxes",
+    "category": "Tanks, Warplanes & Warships",
+    "kind": "sheet",
+    "author": "Line Gym (original)",
+    "license": "MIT"
   }
 ]

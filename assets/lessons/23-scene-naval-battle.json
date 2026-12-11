@@ -1,0 +1,101 @@
+{
+  "order": 23,
+  "id": "scene-naval-battle",
+  "category": "Full Scenes",
+  "title": "Battle Scene: Naval Engagement",
+  "difficulty": 3,
+  "summary": "Sketch, block in, ink and shade a battleship firing on a distant enemy under attack from the air.",
+  "steps": [
+    {
+      "title": "Horizon",
+      "tip": "Sketch the sea horizon a little above the middle of the page.",
+      "path": "M 40 470 L 1560 470",
+      "phase": "Sketch",
+      "tool": "pencil"
+    },
+    {
+      "title": "Hull mass",
+      "tip": "One long wedge for the hull: low at the stern, rising to a sharp bow.",
+      "path": "M 300 640 L 292 584 L 700 576 L 1150 562 L 1290 538 L 1250 640 Z",
+      "phase": "Sketch",
+      "tool": "pencil"
+    },
+    {
+      "title": "Superstructure stack",
+      "tip": "Stack the boxes of the superstructure in the middle third of the hull.",
+      "path": "M 620 578 L 620 522 L 930 522 L 930 572 M 690 522 L 690 460 L 870 460 L 870 522 M 740 460 L 740 400 L 830 400 L 830 460",
+      "phase": "Sketch",
+      "tool": "pencil"
+    },
+    {
+      "title": "Enemy ship and plane",
+      "tip": "A small wedge on the horizon and a cross in the sky set the scale of the scene.",
+      "path": "M 1360 470 L 1380 452 L 1500 452 L 1520 470 M 520 120 L 660 232 M 530 200 L 640 150",
+      "phase": "Sketch",
+      "tool": "pencil"
+    },
+    {
+      "title": "Flash and splash shapes",
+      "tip": "Mark the muzzle flash at the bow and the shell splashes falling short of the enemy.",
+      "path": "M 1274.2 505 C 1287.4 482.1 1327.6 470.3 1363.9 478.7 C 1400.3 487 1419 512.2 1405.8 535 C 1392.6 557.9 1352.4 569.7 1316.1 561.3 C 1279.7 553 1261 527.8 1274.2 505 Z M 1300 360 C 1318.8 360 1334 386.9 1334 420 C 1334 453.1 1318.8 480 1300 480 C 1281.2 480 1266 453.1 1266 420 C 1266 386.9 1281.2 360 1300 360 Z M 1430 344 C 1446.6 344 1460 373.5 1460 410 C 1460 446.5 1446.6 476 1430 476 C 1413.4 476 1400 446.5 1400 410 C 1400 373.5 1413.4 344 1430 344 Z",
+      "phase": "Sketch",
+      "tool": "pencil"
+    },
+    {
+      "title": "Turrets and guns",
+      "tip": "Build the turrets on the deck line and aim the forward guns at the enemy.",
+      "path": "M 1150 562 L 1162 530 L 1238 530 L 1250 552 M 1020 566 L 1032 530 L 1110 530 L 1122 564 M 390 582 L 402 548 L 478 548 L 490 580 M 1238 540 L 1300 524 M 1110 540 L 1170 528 M 402 562 L 300 556",
+      "phase": "Block-in",
+      "tool": "pencil"
+    },
+    {
+      "title": "Funnel and mast",
+      "tip": "Add the funnel behind the bridge and a tall mast with a yard.",
+      "path": "M 950 570 L 962 460 L 1016 460 L 1024 566 M 785 400 L 785 250 M 750 280 L 820 280",
+      "phase": "Block-in",
+      "tool": "pencil"
+    },
+    {
+      "title": "Ink the hull",
+      "tip": "Switch to the liner and ink the hull over the sketch with a smooth deck line.",
+      "path": "M 300 640 L 1250 640 M 300 640 L 292 584 M 292 584 C 360 582.7 557 579.7 700 576 C 843 572.3 1051.7 568.3 1150 562 C 1248.3 555.7 1266.7 542 1290 538 M 1290 538 L 1250 640",
+      "phase": "Ink",
+      "tool": "liner"
+    },
+    {
+      "title": "Ink the superstructure",
+      "tip": "Ink each box with crisp corners; the sketch lines underneath stay faint.",
+      "path": "M 620 578 L 620 522 L 930 522 L 930 572 M 690 522 L 690 460 L 870 460 L 870 522 M 740 460 L 740 400 L 830 400 L 830 460 M 950 570 L 962 460 L 1016 460 L 1024 566 M 785 400 L 785 250",
+      "phase": "Ink",
+      "tool": "liner"
+    },
+    {
+      "title": "Ink the flash and splashes",
+      "tip": "Spiky edges for the flash and ragged tops for the splash columns.",
+      "path": "M 1408 520 C 1408 522.6 1379.2 529.1 1377 533 C 1374.7 536.9 1388.1 557.2 1385.9 559 C 1383.8 560.9 1359.9 549 1355.3 551.4 C 1350.7 553.8 1343.1 582.8 1340 582.8 C 1336.9 582.8 1328.9 554.1 1324.7 551.4 C 1320.5 548.7 1300 557.7 1297.9 555.8 C 1295.7 554 1306.7 536.6 1303 533 C 1299.4 529.4 1261.7 522.6 1261.7 520 C 1261.7 517.4 1299.2 510.4 1303 507 C 1306.9 503.6 1297.9 487.9 1300.1 486.1 C 1302.2 484.2 1320.7 492 1324.7 488.6 C 1328.7 485.2 1336.9 452 1340 452 C 1343.1 452 1351.3 485.2 1355.3 488.6 C 1359.3 492 1377.7 484.3 1379.8 486.1 C 1382 488 1374.1 503.6 1377 507 C 1379.8 510.4 1408 517.4 1408 520 Z M 1266 470 C 1266.7 460 1267.3 426.7 1270 410 C 1272.7 393.3 1277.7 372.5 1282 370 C 1286.3 367.5 1291.7 395.8 1296 395 C 1300.3 394.2 1303.7 364.2 1308 365 C 1312.3 365.8 1318.3 382.5 1322 400 C 1325.7 417.5 1328.7 458.3 1330 470 M 1396 470 C 1396.7 458.8 1397.3 421.5 1400 402.8 C 1402.7 384.1 1407.7 360.8 1412 358 C 1416.3 355.2 1421.7 386.9 1426 386 C 1430.3 385.1 1433.7 351.5 1438 352.4 C 1442.3 353.3 1448.3 372 1452 391.6 C 1455.7 411.2 1458.7 456.9 1460 470",
+      "phase": "Ink",
+      "tool": "liner"
+    },
+    {
+      "title": "Ink the aircraft",
+      "tip": "Ink the diving plane over the gesture cross.",
+      "path": "M 520 120 C 522 117 540 135 560 150 C 580 165 623.3 196.3 640 210 C 656.7 223.7 661.7 230.3 660 232 C 658.3 233.7 648.7 230.7 630 220 C 611.3 209.3 566.3 184.7 548 168 C 529.7 151.3 518 123 520 120 Z M 530 200 L 600 170 L 640 150 L 580 192 Z",
+      "phase": "Ink",
+      "tool": "liner"
+    },
+    {
+      "title": "Hull shading",
+      "tip": "The flash lights the bow; hatch the lower band of the hull to make it heavy and wet.",
+      "path": "M 1253.7 600.1 L 1257.2 619.8 M 1239.6 600.5 L 1245.9 636 M 1225.5 601 L 1231.7 636.5 M 1211.3 601.5 L 1217.6 636.9 M 1197.2 601.9 L 1203.1 635.4 M 1182.7 600.4 L 1189 635.9 M 1168.6 600.9 L 1174.8 636.3 M 1154.5 601.3 L 1160.7 636.8 M 1140.3 601.8 L 1146.2 635.3 M 1126.2 602.3 L 1132.1 635.8 M 1112.1 602.7 L 1118 636.2 M 1097.9 603.2 L 1103.8 636.7 M 1083.8 603.7 L 1089.3 635.2 M 1069.7 604.1 L 1075.2 635.6 M 1055.2 602.6 L 1061.1 636.1 M 1041 603.1 L 1046.9 636.6 M 1026.9 603.5 L 1032.8 637 M 1012.8 604 L 1018.3 635.5 M 998.6 604.5 L 1004.2 636 M 984.5 604.9 L 990.1 636.4 M 970.4 605.4 L 975.9 636.9 M 956.2 605.8 L 961.4 635.4 M 942.1 606.3 L 947.3 635.8 M 927.6 604.8 L 933.2 636.3 M 913.5 605.3 L 919 636.8 M 899.3 605.7 L 904.6 635.3 M 885.2 606.2 L 890.4 635.7 M 871.1 606.6 L 876.3 636.2 M 856.9 607.1 L 862.1 636.6 M 842.8 607.6 L 847.7 635.1 M 828.7 608 L 833.5 635.6 M 814.2 606.5 L 819.4 636.1 M 800.1 607 L 805.3 636.5 M 785.9 607.4 L 791.1 637 M 771.8 607.9 L 776.6 635.5 M 757.6 608.4 L 762.5 635.9 M 743.5 608.8 L 748.4 636.4 M 729.4 609.3 L 734.2 636.9 M 715.2 609.7 L 719.8 635.3 M 701.1 610.2 L 705.6 635.8 M 686.6 608.7 L 691.5 636.3 M 672.5 609.2 L 677.4 636.7 M 658.4 609.6 L 662.9 635.2 M 644.2 610.1 L 648.7 635.7 M 630.1 610.5 L 634.6 636.1 M 616 611 L 620.5 636.6 M 601.8 611.5 L 606 635.1 M 587.7 611.9 L 591.9 635.6 M 573.2 610.4 L 577.7 636 M 559.1 610.9 L 563.6 636.5 M 544.9 611.3 L 549.5 636.9 M 530.8 611.8 L 535 635.4 M 516.7 612.3 L 520.8 635.9 M 502.5 612.7 L 506.7 636.4 M 488.4 613.2 L 492.6 636.8 M 474.3 613.6 L 478.1 635.3 M 460.1 614.1 L 463.9 635.8 M 445.6 612.6 L 449.8 636.2 M 431.5 613.1 L 435.7 636.7 M 417.4 613.5 L 421.2 635.2 M 403.2 614 L 407.1 635.7 M 389.1 614.4 L 392.9 636.1 M 375 614.9 L 378.8 636.6 M 360.8 615.4 L 364.7 637 M 346.7 615.8 L 350.2 635.5 M 332.6 616.3 L 336 636 M 318.1 614.8 L 321.9 636.5 M 304 615.2 L 307.8 636.9",
+      "phase": "Shading",
+      "tool": "liner"
+    },
+    {
+      "title": "Water and reflections",
+      "tip": "Short level dashes under the hull and across the sea make the water.",
+      "path": "M 320 660 L 520 660 M 600 662 L 820 662 M 900 660 L 1150 660 M 380 690 L 600 690 M 700 694 L 980 694 M 1060 690 L 1240 690 M 240 730 L 440 730 M 560 734 L 840 734 M 980 730 L 1300 730 M 1300 650 L 1460 650 M 1360 690 L 1520 690",
+      "phase": "Shading",
+      "tool": "liner"
+    }
+  ]
+}

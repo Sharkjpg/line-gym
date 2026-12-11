@@ -109,3 +109,67 @@ export function capsule(p0, p1, r) {
 }
 
 export const join = (...parts) => parts.filter(Boolean).join(' ');
+
+// ───────────────── shading helpers ─────────────────
+
+/** Even-odd point-in-polygon test. */
+export function inPoly(pts, x, y) {
+  let c = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i];
+    const [xj, yj] = pts[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+
+export const inEllipse = (cx, cy, rx, ry, x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+
+/** Points along an ellipse (rot in degrees), for building regions. */
+export function ellipsePts(cx, cy, rx, ry, rot = 0, a0 = 0, a1 = 360, n = 48) {
+  const r = (rot * Math.PI) / 180;
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180;
+    const u = Math.cos(a) * rx;
+    const v = Math.sin(a) * ry;
+    out.push([cx + u * Math.cos(r) - v * Math.sin(r), cy + u * Math.sin(r) + v * Math.cos(r)]);
+  }
+  return out;
+}
+
+/**
+ * Parallel hatching: lines at angleDeg, `spacing` apart, kept only where inside(x, y) is true.
+ * bbox = [x0, y0, x1, y1] bounds the search. Runs shorter than minLen are dropped.
+ */
+export function hatch(inside, angleDeg, spacing, bbox, { minLen = 14, offset = 0.5, inset = 3 } = {}) {
+  const a = (angleDeg * Math.PI) / 180;
+  const d = [Math.cos(a), Math.sin(a)];
+  const nrm = [-d[1], d[0]];
+  const [x0, y0, x1, y1] = bbox;
+  const corners = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  const proj = (v, p) => v[0] * p[0] + v[1] * p[1];
+  const ns = corners.map((p) => proj(nrm, p));
+  const ts = corners.map((p) => proj(d, p));
+  const [nMin, nMax, tMin, tMax] = [Math.min(...ns), Math.max(...ns), Math.min(...ts), Math.max(...ts)];
+  const out = [];
+  for (let s = nMin + spacing * offset; s <= nMax; s += spacing) {
+    let runStart = null;
+    let prev = null;
+    for (let t = tMin; t <= tMax + 2; t += 2) {
+      const p = [nrm[0] * s + d[0] * t, nrm[1] * s + d[1] * t];
+      const ok = t <= tMax && p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && inside(p[0], p[1]);
+      if (ok && runStart === null) runStart = p;
+      if (!ok && runStart !== null) {
+        const len = Math.hypot(prev[0] - runStart[0], prev[1] - runStart[1]);
+        if (len >= minLen + 2 * inset) {
+          const k = inset / len;
+          out.push(line(runStart[0] + (prev[0] - runStart[0]) * k, runStart[1] + (prev[1] - runStart[1]) * k, prev[0] - (prev[0] - runStart[0]) * k, prev[1] - (prev[1] - runStart[1]) * k));
+        }
+        runStart = null;
+      }
+      prev = p;
+    }
+  }
+  return out.join(' ');
+}

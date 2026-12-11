@@ -6,6 +6,7 @@ import {
   line, poly, ellipse, ellipseArc, circle, smooth, cubic, cubicAt, quad,
   towardAtX, intersect, capsule, join,
 } from './geometry.mjs';
+import { addExtraLessons } from './lessons-extra.mjs';
 
 const OUT = new URL('../assets/lessons/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
@@ -332,6 +333,8 @@ add({
     step('Teeth row', 'Treat the teeth as one band before you ever draw single teeth.', join(line(706, 722, 894, 722), line(712, 762, 888, 762), line(760, 722, 760, 762), line(800, 722, 800, 762), line(840, 722, 840, 762))),
   ],
 });
+
+addExtraLessons(add, step);
 
 // Write files (one per lesson, ordered).
 for (const f of readdirSync(OUT)) if (f.endsWith('.json')) unlinkSync(new URL(f, OUT));

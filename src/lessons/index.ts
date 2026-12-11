@@ -5,6 +5,10 @@ export interface LessonStep {
   /** SVG path in the 1600 × 1000 document space. */
   path: string;
   tolerance?: number;
+  /** Stage of a full drawing (sketch, block-in, ink, shading); shown on the lesson bar. */
+  phase?: string;
+  /** Tool picked automatically when the step starts (e.g. pencil to sketch, liner to ink). */
+  tool?: 'liner' | 'pencil' | 'bluepen';
 }
 
 export interface Lesson {

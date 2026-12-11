@@ -11,20 +11,35 @@ const lessons = readdirSync(lessonDir)
   .map((f) => JSON.parse(readFileSync(join(lessonDir, f), 'utf8')));
 
 describe('lesson curriculum', () => {
-  it('has at least 12 lessons covering the four groups', () => {
-    expect(lessons.length).toBeGreaterThanOrEqual(12);
+  it('has at least 20 lessons covering every group', () => {
+    expect(lessons.length).toBeGreaterThanOrEqual(20);
     const groups = new Set(lessons.map((l) => l.category));
-    for (const g of ['Fundamentals', 'Heads & Portraits', 'Anatomy & Gesture', 'Objects & Animals']) expect(groups).toContain(g);
+    for (const g of ['Fundamentals', 'Heads & Portraits', 'Anatomy & Gesture', 'Objects & Animals', 'Shading', 'Tanks, Planes & Ships', 'Full Scenes']) expect(groups).toContain(g);
+    expect(lessons.filter((l) => l.category === 'Shading').length).toBeGreaterThanOrEqual(3);
+    expect(lessons.filter((l) => l.category === 'Full Scenes').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('gives every lesson 5 to 7 steps with a title and one-sentence tip', () => {
+  it('gives every lesson 5 to 7 steps (full scenes 10 to 16) with a title and one-sentence tip', () => {
     for (const l of lessons) {
-      expect(l.steps.length, l.id).toBeGreaterThanOrEqual(5);
-      expect(l.steps.length, l.id).toBeLessThanOrEqual(7);
+      const full = l.category === 'Full Scenes';
+      expect(l.steps.length, l.id).toBeGreaterThanOrEqual(full ? 10 : 5);
+      expect(l.steps.length, l.id).toBeLessThanOrEqual(full ? 16 : 7);
       for (const s of l.steps) {
         expect(s.title.length).toBeGreaterThan(0);
         expect(s.tip.trim().endsWith('.'), `${l.id}: ${s.tip}`).toBe(true);
       }
+    }
+  });
+
+  it('takes every full scene from sketch through ink to shading, in that order', () => {
+    const order = ['Sketch', 'Block-in', 'Ink', 'Shading'];
+    for (const l of lessons.filter((x) => x.category === 'Full Scenes')) {
+      const phases = l.steps.map((s: { phase?: string }) => s.phase);
+      expect(phases[0], l.id).toBe('Sketch');
+      expect(phases.at(-1), l.id).toBe('Shading');
+      for (let i = 1; i < phases.length; i++) expect(order.indexOf(phases[i]), `${l.id} step ${i + 1}`).toBeGreaterThanOrEqual(order.indexOf(phases[i - 1]));
+      // Sketch on the pencil (construction layer), ink with the liner.
+      for (const s of l.steps) expect(s.tool, `${l.id}: ${s.title}`).toBe(s.phase === 'Sketch' || s.phase === 'Block-in' ? 'pencil' : 'liner');
     }
   });
 
@@ -62,9 +77,15 @@ describe('reference library', () => {
   const sources = JSON.parse(readFileSync(join(root, 'assets', 'references', 'sources.json'), 'utf8'));
   const credits = readFileSync(join(root, 'CREDITS.md'), 'utf8');
 
-  it('ships 40 or more references across all six categories', () => {
-    expect(manifest.length).toBeGreaterThanOrEqual(40);
-    expect(new Set(manifest.map((m: { category: string }) => m.category)).size).toBe(6);
+  it('ships 60 or more references across all seven categories', () => {
+    expect(manifest.length).toBeGreaterThanOrEqual(60);
+    expect(new Set(manifest.map((m: { category: string }) => m.category)).size).toBe(7);
+  });
+
+  it('has tank, warplane and warship photos', () => {
+    const mil = manifest.filter((m: { category: string; kind: string }) => m.category === 'Tanks, Warplanes & Warships' && m.kind === 'photo');
+    expect(mil.length).toBeGreaterThanOrEqual(12);
+    for (const word of ['Abrams', 'Sherman', 'Mustang', 'F-22', 'Battleship', 'Destroyer']) expect(mil.some((m: { title: string }) => m.title.includes(word)), word).toBe(true);
   });
 
   it('has a file on disk for every entry', () => {

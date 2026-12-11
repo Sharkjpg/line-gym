@@ -10,7 +10,7 @@ const read = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const photos = read('assets/references/sources.json');
 const sheets = read('assets/sheets/sheets.json');
 
-const CATEGORIES = ['Hands & Anatomy', 'Heads & Portraits', 'Full-Body Poses & Gesture', 'Animals', 'Vehicles & Mechanical', 'Architecture & Perspective'];
+const CATEGORIES = ['Hands & Anatomy', 'Heads & Portraits', 'Full-Body Poses & Gesture', 'Animals', 'Vehicles & Mechanical', 'Architecture & Perspective', 'Tanks, Warplanes & Warships'];
 
 const entries = [...photos, ...sheets].map(({ source, ...e }) => e);
 for (const e of entries) {
