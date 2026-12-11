@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import { LESSONS, LESSON_CATEGORIES, Lesson } from '../lessons';
+import { LESSONS, LESSON_CATEGORIES, Lesson, REVIEW_ID } from '../lessons';
 import { RefItem, REF_CATEGORIES } from '../library';
 import type { Progress } from '../store/progress';
+import type { PerspectiveSettings } from '../store/settings';
 import type { SavedSketch } from '../store/db';
 import type { DrillConfig } from '../modes/useDrillRunner';
 import type { DrillShape } from '../drills/generate';
@@ -50,9 +51,46 @@ const GuidePreview = ({ lesson, size = 64 }: { lesson: Lesson; size?: number }) 
 
 // ───────────── lessons ─────────────
 
-export function LessonList({ progress, activeId, onStart }: { progress: Progress; activeId?: string; onStart: (id: string) => void }) {
+export function LessonList({
+  progress,
+  activeId,
+  onStart,
+  weakCount,
+  reviewSize,
+  reviewToday,
+}: {
+  progress: Progress;
+  activeId?: string;
+  onStart: (id: string) => void;
+  weakCount: number;
+  reviewSize: number;
+  reviewToday?: Progress['review'];
+}) {
+  const setSize = reviewSize;
   return (
     <div>
+      <Section title="Daily review">
+        <button
+          className={'flex w-full items-center gap-2 rounded-lg p-2 text-left ring-1 transition ' + (setSize ? 'bg-[#16262b] ring-cyan/30 hover:ring-cyan/60' : 'ring-edge opacity-70')}
+          onClick={() => onStart(REVIEW_ID)}
+          disabled={!setSize}
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-cyan/15 text-cyan">
+            <Icon name={reviewToday?.done ? 'check' : 'review'} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[13px] text-zinc-100">Weak-spot review</div>
+            <div className="text-[11px] text-muted">
+              {!setSize
+                ? 'Finish a lesson and your lowest-scoring steps show up here.'
+                : reviewToday?.done
+                  ? `Done today · ${reviewToday.score ?? 0}% average. Go again any time.`
+                  : `${setSize} of your lowest-scoring steps · ${weakCount} under 85% in all`}
+            </div>
+          </div>
+          {setSize > 0 && <Icon name="next" size={16} className="text-cyan" />}
+        </button>
+      </Section>
       {LESSON_CATEGORIES.map((cat) => (
         <Section key={cat} title={cat}>
           <div className="flex flex-col gap-1">
@@ -389,7 +427,21 @@ export function DrillPanel({ config, onConfig, running, onStart, onStop, rounds 
 
 // ───────────── free draw / sketchbook ─────────────
 
-export function SketchbookPanel({ sketches, onOpen, onDelete, onNew, urls }: { sketches: SavedSketch[]; urls: Record<string, string>; onOpen: (s: SavedSketch) => void; onDelete: (id: string) => void; onNew: () => void }) {
+export function SketchbookPanel({
+  sketches,
+  onOpen,
+  onDelete,
+  onNew,
+  onReplay,
+  urls,
+}: {
+  sketches: SavedSketch[];
+  urls: Record<string, string>;
+  onOpen: (s: SavedSketch) => void;
+  onDelete: (id: string) => void;
+  onNew: () => void;
+  onReplay: (s: SavedSketch) => void;
+}) {
   return (
     <div>
       <Section
@@ -412,10 +464,70 @@ export function SketchbookPanel({ sketches, onOpen, onDelete, onNew, urls }: { s
             <button className="absolute right-1 top-1 hidden rounded bg-black/70 p-0.5 text-zinc-300 group-hover:block" title="Delete" onClick={() => onDelete(s.id)}>
               <Icon name="close" size={12} />
             </button>
+            {!!s.timelapse?.length && (
+              <button className="absolute left-1 top-1 rounded bg-black/70 p-0.5 text-cyan" title="Play timelapse" onClick={() => onReplay(s)}>
+                <Icon name="film" size={14} />
+              </button>
+            )}
           </div>
         ))}
         {sketches.length === 0 && <p className="col-span-2 text-xs text-muted">No saved sketches yet. Use the save button in the toolbar.</p>}
       </div>
     </div>
+  );
+}
+
+// ───────────── perspective ruler ─────────────
+
+export function PerspectivePanel({
+  value,
+  onChange,
+  onCount,
+  onReset,
+}: {
+  value: PerspectiveSettings;
+  onChange: (patch: Partial<PerspectiveSettings>) => void;
+  onCount: (n: 1 | 2 | 3) => void;
+  onReset: () => void;
+}) {
+  return (
+    <Section
+      title="Perspective ruler"
+      right={
+        <Toggle on={value.on} onClick={() => onChange({ on: !value.on })} title="Perspective ruler (P)">
+          {value.on ? 'On' : 'Off'}
+        </Toggle>
+      }
+    >
+      <div className="flex flex-wrap items-center gap-1">
+        {([1, 2, 3] as const).map((n) => (
+          <Toggle key={n} on={value.on && value.count === n} onClick={() => onCount(n)} title={`${n}-point perspective`}>
+            {n}-point
+          </Toggle>
+        ))}
+        <button className="chip" onClick={onReset} title="Put the vanishing points back in their starting places">
+          Reset points
+        </button>
+      </div>
+      {value.on && (
+        <>
+          <div className="mt-2 flex flex-wrap gap-1">
+            <Toggle on={!value.always} onClick={() => onChange({ always: false })} title="Lines snap only while you hold Shift">
+              Snap with Shift
+            </Toggle>
+            <Toggle on={value.always} onClick={() => onChange({ always: true })} title="Every pen stroke snaps">
+              Always snap
+            </Toggle>
+            <Toggle on={value.showGrid} onClick={() => onChange({ showGrid: !value.showGrid })}>
+              Guide lines
+            </Toggle>
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-muted">
+            Drag the numbered points to place them. {value.always ? 'Each stroke' : 'While Shift is held, a stroke'} locks to the line toward the vanishing point it heads for
+            {value.count === 1 ? ', or to a flat or upright line' : value.count === 2 ? ', or to an upright line' : ''}.
+          </p>
+        </>
+      )}
+    </Section>
   );
 }

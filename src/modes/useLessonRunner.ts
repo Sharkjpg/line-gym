@@ -3,7 +3,7 @@ import type { DrawingEngine } from '../engine/DrawingEngine';
 import { Lesson, lessonById } from '../lessons';
 import { gradeFor, lessonScore, scoreStrokes, StrokeScore } from '../scoring/accuracy';
 import { sampleSvgPathDom, Point } from '../scoring/path';
-import { Progress, recordLesson } from '../store/progress';
+import { Progress, recordLesson, recordReview } from '../store/progress';
 import type { Guides } from '../ui/Stage';
 
 export type StepStatus = 'drawing' | 'passed' | 'failed';
@@ -52,8 +52,9 @@ export function useLessonRunner(opts: {
   useEffect(() => {
     const l = run.lesson;
     if (!l) return;
-    if (run.complete) setGuides({ done: l.steps.map((s) => s.path) });
-    else setGuides({ active: l.steps[run.stepIdx].path, done: l.steps.slice(0, run.stepIdx).map((s) => s.path) });
+    const step = l.steps[run.stepIdx];
+    if (run.complete) setGuides({ done: l.review ? [] : l.steps.map((s) => s.path) });
+    else setGuides({ active: step.path, done: step.context ?? l.steps.slice(0, run.stepIdx).map((s) => s.path) });
   }, [run.lesson, run.stepIdx, run.complete, setGuides]);
 
   // Switch to the step's tool when a step names one.
@@ -63,10 +64,10 @@ export function useLessonRunner(opts: {
   }, [run.lesson, run.stepIdx, run.complete]);
 
   const start = useCallback(
-    (id: string) => {
+    (idOrLesson: string | Lesson) => {
       clearTimer();
-      const lesson = lessonById(id);
-      if (!lesson) return;
+      const lesson = typeof idOrLesson === 'string' ? lessonById(idOrLesson) : idOrLesson;
+      if (!lesson || lesson.steps.length === 0) return;
       const e = engine();
       e?.reset();
       stepStart.current = e?.nextStrokeId() ?? 0;
@@ -103,8 +104,15 @@ export function useLessonRunner(opts: {
     if (!r.lesson) return;
     const score = lessonScore(stepScores);
     const grade = gradeFor(score);
-    const prevBest = optsRef.current.progress.lessons[r.lesson.id]?.bestScore ?? -1;
-    optsRef.current.setProgress(recordLesson(optsRef.current.progress, r.lesson.id, score, grade, stepScores));
+    const o = optsRef.current;
+    if (r.lesson.review) {
+      // The review updates the lessons its steps came from, not a lesson of its own.
+      o.setProgress(recordReview(o.progress, r.lesson.review, stepScores));
+      setRun((prev) => ({ ...prev, stepBest: stepScores, complete: { score, grade, stepScores, newBest: false } }));
+      return;
+    }
+    const prevBest = o.progress.lessons[r.lesson.id]?.bestScore ?? -1;
+    o.setProgress(recordLesson(o.progress, r.lesson.id, score, grade, stepScores));
     setRun((prev) => ({ ...prev, stepBest: stepScores, complete: { score, grade, stepScores, newBest: score > prevBest } }));
   }, []);
 
@@ -119,7 +127,10 @@ export function useLessonRunner(opts: {
       finishLesson(scores);
       return;
     }
-    stepStart.current = engine()?.nextStrokeId() ?? 0;
+    const e = engine();
+    // Review steps come from different drawings, so each starts on a clean page.
+    if (r.lesson.review) e?.reset();
+    stepStart.current = e?.nextStrokeId() ?? 0;
     setRun((prev) => ({ ...prev, stepBest: scores, stepIdx: prev.stepIdx + 1, status: 'drawing', current: null }));
   }, [engine, finishLesson]);
 

@@ -36,6 +36,10 @@ interface Props {
   onToggleGuides: () => void;
   hasGuides: boolean;
   compact: boolean;
+  ruler: boolean;
+  onRuler: () => void;
+  canTimelapse: boolean;
+  onTimelapse: () => void;
 }
 
 const TOOLS: ToolId[] = ['liner', 'pencil', 'bluepen', 'softEraser', 'hardEraser'];
@@ -125,6 +129,12 @@ export function Toolbar(p: Props) {
         </button>
         <button className={'btn ' + (p.grid ? 'btn-on' : '')} title="Construction grid" onClick={p.onGrid}>
           <Icon name="grid" />
+        </button>
+        <button className={'btn ' + (p.ruler ? 'btn-on' : '')} title="Perspective ruler (P). Hold Shift while drawing to snap" onClick={p.onRuler}>
+          <Icon name="ruler" />
+        </button>
+        <button className="btn" title="Timelapse replay (T)" disabled={!p.canTimelapse} onClick={p.onTimelapse}>
+          <Icon name="film" />
         </button>
         <button className="btn" title="Save to sketchbook" onClick={p.onSave}>
           <Icon name="save" />

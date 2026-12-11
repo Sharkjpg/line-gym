@@ -24,6 +24,9 @@ The installers are not code-signed, so Windows SmartScreen may warn on first lau
 - At least 100 undo steps, clear layer, export to PNG, and saved sketches.
 - **Zoom** up to 1600% for detail work: scroll to zoom at the cursor, + and − keys, or the zoom control in the corner. Pan with Shift+scroll, the middle or right mouse button, the pen's barrel button, or by holding Space while zoomed in.
 - The erasers show a circle at the pen position, sized to the eraser, so you can see exactly what will be erased.
+- **Rotate the canvas** in 15° steps with R and Shift+R, or the arrows in the corner control. Click the angle to put it back to 0°. Strokes still land where the pen is.
+- **Perspective ruler:** 1, 2 or 3 vanishing points that you drag into place, with optional guide lines and horizon. Hold Shift (or turn on Always snap) and a stroke locks to the line toward the vanishing point it heads for, or to an upright line (and a level line in 1-point).
+- **Timelapse:** every page records how it was drawn. Press T or the film button to replay it at 10 s, 20 s, 40 s or real pace, scrub through it, and save it as a .webm video. Saved sketches keep their timelapse.
 
 ### Mode A: guided lessons
 There are 23 lessons in seven groups:
@@ -34,6 +37,8 @@ There are 23 lessons in seven groups:
 - **Shading:** hatching value scale, light and shadow on a sphere, form and cast shadows on a box and cylinder.
 - **Tanks, Planes & Ships:** tank side view, fighter jet top view, propeller fighter side view, battleship side view.
 - **Full Scenes:** two battle scenes (a tank assault and a naval engagement) of 13 to 14 steps that go from a pencil sketch, through block-in, to ink and shading. Each phase picks its tool for you: sketch and block-in steps use the pencil on the Construction layer, and ink and shading steps switch to the liner on Final Ink, so you ink over your own sketch.
+
+**Weak-spot review:** a daily set of up to 5 steps where your latest score was under 85%, taken from across the lessons you have done (at most 2 from one lesson in a full set). The set stays the same all day. Scores you get in the review count toward those steps and your streak.
 
 The active step shows as a dashed cyan guide and finished steps are dimmed. Each step has a one-sentence tip.
 
@@ -77,6 +82,10 @@ Sources and licenses for every image are listed in [CREDITS.md](CREDITS.md).
 | Space (hold) | Move the reference with the pen, or pan the page when zoomed in |
 | Scroll / + and − | Zoom in and out |
 | 0 | Fit the page to the window |
+| R / Shift+R | Rotate the canvas 15° right / left |
+| P | Turn the perspective ruler on or off |
+| Shift (hold while drawing) | Snap the stroke to the perspective ruler |
+| T | Replay the page as a timelapse |
 | Shift+scroll, middle or right drag | Pan the page |
 
 ## Your data

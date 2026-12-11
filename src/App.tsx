@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BrushState, DrawingEngine } from './engine/DrawingEngine';
-import { LayerId, MAX_SIZE, MIN_SIZE, ToolId, TOOL_INFO } from './engine/types';
-import { LESSONS } from './lessons';
+import { defaultVanishingPoints } from './engine/perspective';
+import { LayerId, LogEntry, MAX_SIZE, MIN_SIZE, ToolId, TOOL_INFO } from './engine/types';
+import { buildReviewLesson, LESSONS, REVIEW_ID } from './lessons';
 import { LIBRARY, RefItem } from './library';
 import { useDrillRunner } from './modes/useDrillRunner';
 import { useLessonRunner } from './modes/useLessonRunner';
 import { db, newId, SavedSketch } from './store/db';
-import { liveStreak, loadProgress, Progress, saveProgress } from './store/progress';
-import { loadSettings, saveSettings, Settings } from './store/settings';
+import { dailyReview, dayKey, liveStreak, loadProgress, pickReview, Progress, saveProgress, weakSpots } from './store/progress';
+import { loadSettings, PerspectiveSettings, saveSettings, Settings } from './store/settings';
 import { DrillHud, LessonComplete, LessonHud } from './ui/Hud';
 import { Icon } from './ui/Icon';
-import { DrillPanel, LayersPanel, LessonList, LessonSteps, LibraryPanel, ReferencePanel, SketchbookPanel } from './ui/Panels';
-import { ActiveRef, CanvasView, FIT_VIEW, Guides, RefView, SheetLayers, Stage, zoomAround } from './ui/Stage';
+import { DrillPanel, LayersPanel, LessonList, LessonSteps, LibraryPanel, PerspectivePanel, ReferencePanel, SketchbookPanel } from './ui/Panels';
+import { ActiveRef, CanvasView, FIT_VIEW, Guides, normAngle, RefView, SheetLayers, Stage, zoomAround } from './ui/Stage';
+import { TimelapsePlayer } from './ui/Timelapse';
 import { Toolbar } from './ui/Toolbar';
 
 type Mode = 'lessons' | 'library' | 'drills' | 'free';
@@ -53,6 +55,9 @@ export default function App() {
   const [moveRefBtn, setMoveRefBtn] = useState(false);
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [canvasView, setCanvasView] = useState<CanvasView>(FIT_VIEW);
+  const [rotation, setRotation] = useState(0);
+  const [timelapse, setTimelapse] = useState<{ log: LogEntry[]; title: string } | null>(null);
+  const [hasLog, setHasLog] = useState(false);
   const [guides, setGuides] = useState<Guides>({ done: [] });
   const [guidesHidden, setGuidesHidden] = useState(false);
   const [history, setHistory] = useState({ undo: false, redo: false });
@@ -111,6 +116,18 @@ export default function App() {
     const dl = TOOL_INFO[t].defaultLayer;
     if (dl) setLayer(dl);
   }, []);
+
+  const patchPersp = useCallback((patch: Partial<PerspectiveSettings>) => setSettings((s) => ({ ...s, perspective: { ...s.perspective, ...patch } })), []);
+  const setPerspCount = useCallback(
+    (count: 1 | 2 | 3) =>
+      setSettings((s) => {
+        // Changing the number of points puts them in a sensible starting place for that kind of perspective.
+        const d = defaultVanishingPoints(count);
+        const vps = s.perspective.vps.map((v, i) => d[i] ?? v);
+        return { ...s, perspective: { ...s.perspective, on: true, count, vps } };
+      }),
+    []
+  );
 
   const patchTool = useCallback(
     (patch: Partial<Settings['tools'][ToolId]>) => setSettings((s) => ({ ...s, tools: { ...s.tools, [tool]: { ...s.tools[tool], ...patch } } })),
@@ -231,10 +248,24 @@ export default function App() {
     (id: string) => {
       loadRef(null);
       setGuidesHidden(false);
+      if (id === REVIEW_ID) {
+        // The day's set is picked once and kept, so restarting gives the same steps.
+        const r = dailyReview(progress, LESSONS, dayKey());
+        if (!r.items.length) {
+          flash('No weak spots yet. Finish a few lessons first.');
+          return;
+        }
+        if (r.progress !== progress) setProgress(r.progress);
+        lesson.start(buildReviewLesson(r.items));
+        return;
+      }
       lesson.start(id);
     },
-    [lesson, loadRef]
+    [lesson, loadRef, progress, setProgress, flash]
   );
+  const weak = useMemo(() => weakSpots(progress, LESSONS), [progress]);
+  const reviewToday = progress.review?.day === dayKey() ? progress.review : undefined;
+  const reviewSize = reviewToday?.items.length || pickReview(weak).length;
 
   const filteredRefs = useMemo(() => allRefs.filter((r) => libCategory === 'All' || r.category === libCategory), [allRefs, libCategory]);
   const nextRef = useCallback(() => {
@@ -252,6 +283,7 @@ export default function App() {
       },
       onHistoryChange: (u: boolean, r: boolean) => {
         setHistory({ undo: u, redo: r });
+        setHasLog((engineRef.current?.timelapse().length ?? 0) > 0);
         if (mode === 'lessons') lesson.onHistory();
         if (mode === 'drills') drill.onStroke();
       },
@@ -294,13 +326,24 @@ export default function App() {
     if (!blob) return;
     const title = mode === 'lessons' && lesson.run.lesson ? lesson.run.lesson.title : activeRef ? `Study: ${activeRef.title}` : 'Sketch';
     try {
-      await db.putSketch({ id: newId(), name: `${title} · ${new Date().toLocaleDateString()}`, png: blob, createdAt: Date.now(), lessonId: lesson.run.lesson?.id });
+      await db.putSketch({ id: newId(), name: `${title} · ${new Date().toLocaleDateString()}`, png: blob, createdAt: Date.now(), lessonId: lesson.run.lesson?.id, timelapse: e.timelapse() });
       await refreshSketches();
       flash('Saved to your sketchbook');
     } catch {
       flash('Could not save (storage unavailable)');
     }
   }, [mode, lesson.run.lesson, activeRef, refreshSketches, flash]);
+
+  const openTimelapse = useCallback(() => {
+    const log = engineRef.current?.timelapse() ?? [];
+    if (!log.length) {
+      flash('Draw something first, then replay it here');
+      return;
+    }
+    engineRef.current?.cancelActive();
+    const title = mode === 'lessons' && lesson.run.lesson ? lesson.run.lesson.title : activeRef ? `Study: ${activeRef.title}` : 'This page';
+    setTimelapse({ log, title });
+  }, [flash, mode, lesson.run.lesson, activeRef]);
 
   const sizeStep = (dir: 1 | -1) => {
     const s = ts.size;
@@ -315,9 +358,12 @@ export default function App() {
   };
 
   // ───────── hotkeys ─────────
+  const timelapseOpen = useRef(false);
+  timelapseOpen.current = !!timelapse;
   const keyRef = useRef<(e: KeyboardEvent) => void>(() => {});
   keyRef.current = (e: KeyboardEvent) => {
     if (isTyping(e.target)) return;
+    if (timelapseOpen.current) return;
     const k = e.key;
     const ctrl = e.ctrlKey || e.metaKey;
     if (ctrl && (k === 'z' || k === 'Z')) {
@@ -386,6 +432,20 @@ export default function App() {
       case '0':
         setCanvasView(FIT_VIEW);
         break;
+      case 'r':
+        setRotation((r) => normAngle(r + 15));
+        break;
+      case 'R':
+        setRotation((r) => normAngle(r - 15));
+        break;
+      case 'p':
+      case 'P':
+        patchPersp({ on: !settings.perspective.on });
+        break;
+      case 't':
+      case 'T':
+        openTimelapse();
+        break;
       case '1':
         setLayer('construction');
         break;
@@ -431,7 +491,7 @@ export default function App() {
         </div>
       </>
     ) : (
-      <LessonList progress={progress} activeId={undefined} onStart={startLesson} />
+      <LessonList progress={progress} activeId={undefined} onStart={startLesson} weakCount={weak.length} reviewSize={reviewSize} reviewToday={reviewToday} />
     );
   } else if (mode === 'library') {
     sidebar = (
@@ -458,6 +518,7 @@ export default function App() {
         urls={sketchUrls}
         onNew={() => engineRef.current?.reset()}
         onOpen={(s) => loadRef({ id: 'sk-' + s.id, title: s.name, category: 'My Imports', kind: 'import', url: sketchUrls[s.id] })}
+        onReplay={(s) => s.timelapse?.length && setTimelapse({ log: s.timelapse, title: s.name })}
         onDelete={async (id) => {
           await db.deleteSketch(id);
           refreshSketches();
@@ -490,7 +551,7 @@ export default function App() {
         grade={run.complete.grade}
         stepScores={run.complete.stepScores}
         newBest={run.complete.newBest}
-        hasNext={lessonIdx < LESSONS.length - 1}
+        hasNext={!run.lesson.review && lessonIdx < LESSONS.length - 1}
         onRetry={() => startLesson(run.lesson!.id)}
         onNextLesson={() => startLesson(LESSONS[lessonIdx + 1].id)}
         onSave={saveSketch}
@@ -579,6 +640,10 @@ export default function App() {
         guidesHidden={guidesHidden}
         onToggleGuides={() => setGuidesHidden((g) => !g)}
         hasGuides={hasGuides}
+        ruler={settings.perspective.on}
+        onRuler={() => patchPersp({ on: !settings.perspective.on })}
+        canTimelapse={hasLog}
+        onTimelapse={openTimelapse}
       />
 
       <div className="flex min-h-0 flex-1">
@@ -597,6 +662,7 @@ export default function App() {
                 onClose={() => loadRef(null)}
               />
             )}
+            <PerspectivePanel value={settings.perspective} onChange={patchPersp} onCount={setPerspCount} onReset={() => setPerspCount(settings.perspective.count)} />
             <LayersPanel vis={vis} onVis={setVis} constructionOpacity={constructionOpacity} onConstructionOpacity={setConstructionOpacity} hasRef={!!activeRef} active={layer} onActive={setLayer} />
             <Section2 settings={settings} setSettings={setSettings} />
           </aside>
@@ -618,6 +684,10 @@ export default function App() {
           panMode={spaceHeld && !activeRef && canvasView.zoom > 1}
           view={canvasView}
           onView={setCanvasView}
+          rotation={rotation}
+          onRotation={setRotation}
+          perspective={settings.perspective}
+          onVanishingPoints={(vps) => patchPersp({ vps })}
           layerVisible={{ construction: vis.construction, ink: vis.ink }}
           constructionOpacity={constructionOpacity}
           topOverlay={topOverlay}
@@ -625,6 +695,7 @@ export default function App() {
         />
       </div>
 
+      {timelapse && <TimelapsePlayer log={timelapse.log} title={timelapse.title} constructionOpacity={constructionOpacity} onClose={() => setTimelapse(null)} />}
       {toast && <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs text-zinc-100 shadow-lg">{toast}</div>}
       <input
         ref={fileInput}
@@ -651,7 +722,7 @@ function Section2({ settings, setSettings }: { settings: Settings; setSettings: 
         <span className="w-10 text-right tabular-nums text-muted">{Math.round(settings.smoothing * 100)}%</span>
       </label>
       <p className="mt-2 text-[11px] leading-relaxed text-muted">
-        Hotkeys: B brush · E eraser · [ ] size · + − zoom · 0 fit · H reference · G guide · C clear · Tab sidebar · → next · Space move reference (or pan when zoomed) · 1/2 layer. Scroll to zoom; drag with the middle or right button, or the pen's side button, to pan.
+        Hotkeys: B brush · E eraser · [ ] size · + − zoom · 0 fit · R / Shift+R rotate · P perspective ruler (hold Shift to snap) · T timelapse · H reference · G guide · C clear · Tab sidebar · → next · Space move reference (or pan when zoomed) · 1/2 layer. Scroll to zoom; drag with the middle or right button, or the pen's side button, to pan.
       </p>
     </section>
   );

@@ -11,6 +11,8 @@ export interface StrokePoint {
   p: number;
   /** Tilt magnitude in degrees (0 when unsupported). */
   tilt: number;
+  /** Milliseconds since the stroke started (used by the timelapse; absent in older data). */
+  t?: number;
 }
 
 export interface Stroke {
@@ -24,6 +26,18 @@ export interface Stroke {
   pressureOpacity: boolean;
   seed: number;
   points: StrokePoint[];
+  /** Wall-clock time the stroke started (ms since epoch). */
+  at?: number;
+}
+
+/** One entry of a drawing's history as it is replayed by the timelapse. */
+export type LogEntry = { kind: 'stroke'; stroke: Stroke } | { kind: 'clear'; layer: LayerId; at: number };
+
+/** Perspective ruler: vanishing points in document space plus the straight directions that also snap. */
+export interface PerspectiveGuide {
+  vps: { x: number; y: number }[];
+  horizontal: boolean;
+  vertical: boolean;
 }
 
 export interface ToolSettings {

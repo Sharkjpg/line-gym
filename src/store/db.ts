@@ -1,3 +1,5 @@
+import type { LogEntry } from '../engine/types';
+
 // Minimal IndexedDB wrapper for binary data: imported references and saved sketches.
 
 export interface ImportedRef {
@@ -13,6 +15,8 @@ export interface SavedSketch {
   png: Blob;
   createdAt: number;
   lessonId?: string;
+  /** Stroke history for the timelapse (sketches saved from 1.2 on). */
+  timelapse?: LogEntry[];
 }
 
 const DB_NAME = 'linegym';

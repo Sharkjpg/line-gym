@@ -10,7 +10,8 @@
 //   once it falls past the undo limit.
 
 import { StrokeRenderer, renderStrokeFull } from './brushes';
-import { DOC_H, DOC_W, LayerId, Stroke, StrokePoint, ToolId, TOOL_INFO } from './types';
+import { pickDirection, projectOnLine, Pt, snapDirections } from './perspective';
+import { DOC_H, DOC_W, LayerId, LogEntry, PerspectiveGuide, Stroke, StrokePoint, ToolId, TOOL_INFO } from './types';
 
 export const UNDO_LIMIT = 100;
 const BAKE_SCALE = 2;
@@ -55,13 +56,30 @@ export class DrawingEngine {
   private dpr = 1;
   /** Canvas view: zoom factor and the document point shown at the top-left corner. */
   private view = { zoom: 1, ox: 0, oy: 0 };
+  /** Screen rotation (radians) and fit scale applied to the paper element with CSS. */
+  private screen = { rot: 0, scale: 1 };
+  /** Perspective ruler; snapping applies while Shift is held, or always when `snapAlways`. */
+  private persp: PerspectiveGuide | null = null;
+  private snapAlways = false;
+  /** Every committed change in order, for the timelapse (not capped like undo). */
+  private log: LogEntry[] = [];
   private ops: Op[] = [];
   private redoStack: Op[] = [];
   private brush: BrushState;
   private events: EngineEvents;
 
   // In-progress stroke state.
-  private active: { stroke: Stroke; renderer: StrokeRenderer; pointerId: number; rect: DOMRect; sx: number; sy: number; target: CanvasRenderingContext2D } | null = null;
+  private active: {
+    stroke: Stroke;
+    renderer: StrokeRenderer;
+    pointerId: number;
+    rect: DOMRect;
+    sx: number;
+    sy: number;
+    t0: number;
+    target: CanvasRenderingContext2D;
+    snap: Snap | null;
+  } | null = null;
   enabled = true;
 
   constructor(host: HTMLElement, brush: BrushState, events: EngineEvents = {}) {
@@ -143,6 +161,16 @@ export class DrawingEngine {
     if (!this.active) this.redrawAll();
   }
 
+  /** Rotation (degrees) and scale the paper element is drawn with, so pen input maps back correctly. */
+  setScreenTransform(rotDeg: number, scale: number) {
+    this.screen = { rot: (rotDeg * Math.PI) / 180, scale: scale || 1 };
+  }
+
+  setPerspective(g: PerspectiveGuide | null, snapAlways = false) {
+    this.persp = g && g.vps.length ? g : null;
+    this.snapAlways = snapAlways;
+  }
+
   private docTransform(ctx: CanvasRenderingContext2D) {
     const { zoom, ox, oy } = this.view;
     const sx = (this.cssW / DOC_W) * this.dpr * zoom;
@@ -162,9 +190,17 @@ export class DrawingEngine {
 
   private toDoc(e: PointerEvent, rect: DOMRect) {
     const { zoom, ox, oy } = this.view;
+    // Undo the paper's CSS rotation and scale around its centre.
+    const { rot, scale } = this.screen;
+    const dx = e.clientX - (rect.left + rect.width / 2);
+    const dy = e.clientY - (rect.top + rect.height / 2);
+    const c = Math.cos(rot);
+    const s = Math.sin(rot);
+    const lx = (dx * c + dy * s) / scale + this.cssW / 2;
+    const ly = (-dx * s + dy * c) / scale + this.cssH / 2;
     return {
-      x: ox + ((e.clientX - rect.left) / rect.width) * (DOC_W / zoom),
-      y: oy + ((e.clientY - rect.top) / rect.height) * (DOC_H / zoom),
+      x: ox + (lx / this.cssW) * (DOC_W / zoom),
+      y: oy + (ly / this.cssH) * (DOC_H / zoom),
     };
   }
 
@@ -185,6 +221,8 @@ export class DrawingEngine {
     // Middle / right button (or a pen's barrel button) pans the view instead of drawing.
     if (e.pointerType === 'mouse' ? e.button !== 0 : e.button === 1 || e.button === 2) return;
     if (this.active) return;
+    // Ruler handles and other on-paper controls are not drawing surfaces.
+    if ((e.target as Element | null)?.closest?.('[data-lg-nodraw]')) return;
     const layer = this.layers[this.brush.layer];
     if (!layer.visible) return;
     e.preventDefault();
@@ -207,8 +245,10 @@ export class DrawingEngine {
       pressureOpacity: b.pressureOpacity,
       seed: (Math.random() * 2 ** 31) | 0,
       points: [],
+      at: Date.now(),
     };
     const p = this.pointFrom(e, rect);
+    p.t = 0;
     stroke.points.push(p);
     // Erasers act directly on the layer; pens draw to the live canvas first so
     // their opacity is applied once, evenly, when the stroke is committed.
@@ -222,7 +262,9 @@ export class DrawingEngine {
     } else {
       this.docTransform(layer.ctx);
     }
-    this.active = { stroke, renderer: new StrokeRenderer(stroke), pointerId: e.pointerId, rect, sx: p.x, sy: p.y, target };
+    const snapping = !!this.persp && !info.eraser && (this.snapAlways || e.shiftKey);
+    const snap: Snap | null = snapping ? { s: { x: p.x, y: p.y }, dirs: snapDirections(this.persp!, p), dir: null, locked: false } : null;
+    this.active = { stroke, renderer: new StrokeRenderer(stroke), pointerId: e.pointerId, rect, sx: p.x, sy: p.y, t0: e.timeStamp, target, snap };
     this.active.renderer.render(target);
     this.events.onPointerInfo?.({ type: e.pointerType, pressure: p.p, tilt: p.tilt });
   };
@@ -234,18 +276,32 @@ export class DrawingEngine {
     const evs = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
     const list = evs.length ? evs : [e];
     const k = this.brush.smoothing;
+    let redirected = false;
     for (const ce of list) {
       const raw = this.pointFrom(ce, a.rect);
       // Exponential stabiliser: trails the pen slightly for silky lines.
       a.sx += (raw.x - a.sx) * (1 - k);
       a.sy += (raw.y - a.sy) * (1 - k);
       const last = a.stroke.points[a.stroke.points.length - 1];
-      const pt = { x: a.sx, y: a.sy, p: raw.p, tilt: raw.tilt };
+      const pt: StrokePoint = { x: a.sx, y: a.sy, p: raw.p, tilt: raw.tilt, t: Math.max(0, ce.timeStamp - a.t0) };
+      if (a.snap) {
+        const before = a.snap.dir;
+        if (!this.snapPoint(a.snap, pt, raw)) continue;
+        if (before && a.snap.dir !== before) redirected = true;
+      }
       if (Math.hypot(pt.x - last.x, pt.y - last.y) < 0.35) {
         last.p = Math.max(last.p, pt.p);
         continue;
       }
       a.stroke.points.push(pt);
+    }
+    if (redirected && a.snap?.dir) {
+      // The stroke changed which ruler line it follows: re-project what is drawn and repaint it.
+      const { s: s0, dir } = a.snap;
+      for (const q of a.stroke.points) Object.assign(q, projectOnLine(s0, dir, q));
+      this.clearAll(this.liveCtx);
+      this.docTransform(this.liveCtx);
+      a.renderer = new StrokeRenderer(a.stroke);
     }
     a.renderer.render(a.target);
     const lp = a.stroke.points[a.stroke.points.length - 1];
@@ -259,8 +315,11 @@ export class DrawingEngine {
     if (e.type === 'pointerup') {
       // Catch the smoothed line up with the pen's final position.
       const raw = this.pointFrom(e, a.rect);
+      raw.t = Math.max(last0(a.stroke).t ?? 0, e.timeStamp - a.t0);
       const last = a.stroke.points[a.stroke.points.length - 1];
-      if (Math.hypot(raw.x - last.x, raw.y - last.y) > 0.5) a.stroke.points.push({ ...raw, p: last.p });
+      if (a.snap?.dir) Object.assign(raw, projectOnLine(a.snap.s, a.snap.dir, raw));
+      const ok = !a.snap || !!a.snap.dir;
+      if (ok && Math.hypot(raw.x - last.x, raw.y - last.y) > 0.5) a.stroke.points.push({ ...raw, p: last.p });
     }
     a.renderer.render(a.target, true);
     const layer = this.layers[a.stroke.layer];
@@ -280,6 +339,27 @@ export class DrawingEngine {
     this.events.onStrokeEnd?.(a.stroke);
   };
 
+  /**
+   * Lock a snapping stroke to a ruler line once the pen shows a direction, then
+   * project `pt` onto it. Returns false while the direction is still undecided.
+   */
+  private snapPoint(snap: Snap, pt: StrokePoint, raw: StrokePoint): boolean {
+    if (!snap.locked) {
+      // Until the pen has travelled a little way, keep re-reading the direction so an
+      // early wobble doesn't pick the wrong line.
+      const move = { x: raw.x - snap.s.x, y: raw.y - snap.s.y };
+      const dist = Math.hypot(move.x, move.y);
+      if (dist < 10 / this.view.zoom && !snap.dir) return false;
+      if (dist >= 10 / this.view.zoom) snap.dir = pickDirection(snap.dirs, move);
+      if (dist > 70 / this.view.zoom) snap.locked = true;
+    }
+    if (!snap.dir) return true;
+    const q = projectOnLine(snap.s, snap.dir, pt);
+    pt.x = q.x;
+    pt.y = q.y;
+    return true;
+  }
+
   /** Cancel the stroke in progress (e.g., when switching modes mid-stroke). */
   cancelActive() {
     if (!this.active) return;
@@ -292,8 +372,18 @@ export class DrawingEngine {
 
   // ───────────── history ─────────────
 
+  private logFor(op: Op): LogEntry {
+    return op.kind === 'stroke' ? { kind: 'stroke', stroke: op.stroke } : { kind: 'clear', layer: op.layer, at: Date.now() };
+  }
+
+  /** The drawing's history so far, oldest first, for the timelapse. */
+  timelapse(): LogEntry[] {
+    return this.log.slice();
+  }
+
   private pushOp(op: Op) {
     this.ops.push(op);
+    this.log.push(this.logFor(op));
     this.redoStack = [];
     while (this.ops.length > UNDO_LIMIT) this.commitOldest();
     this.emitHistory();
@@ -340,6 +430,7 @@ export class DrawingEngine {
       layer.baked = op.baked;
     }
     this.redoStack.push(op);
+    this.log.pop();
     this.redrawLayer(op.layer);
     this.emitHistory();
   }
@@ -358,6 +449,7 @@ export class DrawingEngine {
       layer.baked = null;
     }
     this.ops.push(op);
+    this.log.push(this.logFor(op));
     this.redrawLayer(op.layer);
     this.emitHistory();
   }
@@ -381,6 +473,7 @@ export class DrawingEngine {
     }
     this.ops = [];
     this.redoStack = [];
+    this.log = [];
     this.redrawAll();
     this.emitHistory();
   }
@@ -495,4 +588,13 @@ export class DrawingEngine {
     }
     return out;
   }
+}
+
+const last0 = (s: Stroke) => s.points[s.points.length - 1];
+
+interface Snap {
+  s: Pt;
+  dirs: Pt[];
+  dir: Pt | null;
+  locked: boolean;
 }

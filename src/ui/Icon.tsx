@@ -37,6 +37,11 @@ const P: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   reset: 'M4 12a8 8 0 108-8H8M8 1L5 4l3 3',
+  rotL: 'M4 4v5h5M4.6 9A8 8 0 1112 20',
+  rotR: 'M20 4v5h-5M19.4 9A8 8 0 1012 20',
+  ruler: 'M3 20L12 5l9 15M12 5v15M7.5 12.5h9',
+  film: 'M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4',
+  review: 'M4 19h16M6 16V9M10 16V5M14 16v-4M18 16v-7',
 };
 
 export function Icon({ name, size = 18, className = '' }: { name: keyof typeof P | string; size?: number; className?: string }) {

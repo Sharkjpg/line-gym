@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DrawingEngine, BrushState, EngineEvents } from '../engine/DrawingEngine';
+import { guideFor } from '../engine/perspective';
 import { DOC_H, DOC_W, TOOL_INFO } from '../engine/types';
+import type { PerspectiveSettings } from '../store/settings';
 import { parsePath } from '../scoring/path';
+import { Icon } from './Icon';
 
 export interface RefView {
   opacity: number;
@@ -49,6 +52,19 @@ export function zoomAround(v: CanvasView, factor: number, fx = 0.5, fy = 0.5): C
   return clampView({ zoom, ox: dx - (fx * DOC_W) / zoom, oy: dy - (fy * DOC_H) / zoom });
 }
 
+/** Normalise an angle to -180…180 degrees. */
+export const normAngle = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
+
+/** Scale that keeps a w × h page rotated by `deg` inside an availW × availH box. */
+export function rotationFit(w: number, h: number, deg: number, availW: number, availH: number): number {
+  const r = (deg * Math.PI) / 180;
+  const c = Math.abs(Math.cos(r));
+  const sn = Math.abs(Math.sin(r));
+  return Math.min(1, availW / (w * c + h * sn), availH / (w * sn + h * c));
+}
+
+const VP_COLORS = ['#f59e0b', '#a78bfa', '#34d399'];
+
 export interface SheetLayers {
   construction: boolean;
   forms: boolean;
@@ -80,6 +96,11 @@ interface Props {
   panMode: boolean;
   view: CanvasView;
   onView: (v: CanvasView) => void;
+  /** Canvas rotation in degrees (view only; strokes keep their page coordinates). */
+  rotation: number;
+  onRotation: (deg: number) => void;
+  perspective: PerspectiveSettings;
+  onVanishingPoints: (vps: { x: number; y: number }[]) => void;
   layerVisible: { construction: boolean; ink: boolean };
   constructionOpacity: number;
   topOverlay?: React.ReactNode;
@@ -129,6 +150,7 @@ export function Stage(p: Props) {
   const engineRef = useRef<DrawingEngine | null>(null);
   const [box, setBox] = useState({ w: 800, h: 500 });
   const [paper, setPaper] = useState({ w: 800, h: 500 });
+  const [avail, setAvail] = useState({ w: 800, h: 500 });
 
   // Measure available space.
   useLayoutEffect(() => {
@@ -145,6 +167,7 @@ export function Stage(p: Props) {
     const availW = (splitActive ? box.w / 2 : box.w) - pad * 2;
     const availH = box.h - pad * 2;
     const s = Math.max(0.05, Math.min(availW / DOC_W, availH / DOC_H));
+    setAvail({ w: availW, h: availH });
     setPaper({ w: Math.floor(DOC_W * s), h: Math.floor(DOC_H * s) });
   }, [box, splitActive]);
 
@@ -185,6 +208,17 @@ export function Stage(p: Props) {
     if (engineRef.current) engineRef.current.enabled = !p.moveRef && !p.panMode;
   }, [p.moveRef, p.panMode]);
 
+  // Rotation: the paper element is rotated with CSS and shrunk just enough to stay fully visible.
+  const rot = p.rotation;
+  const rotScale = rot === 0 ? 1 : rotationFit(paper.w, paper.h, rot, avail.w, avail.h);
+  useEffect(() => engineRef.current?.setScreenTransform(rot, rotScale), [rot, rotScale]);
+
+  const persp = p.perspective;
+  const perspVps = useMemo(() => persp.vps.slice(0, persp.count), [persp.vps, persp.count]);
+  useEffect(() => {
+    engineRef.current?.setPerspective(persp.on ? guideFor(persp.count, persp.vps) : null, persp.always);
+  }, [persp.on, persp.count, persp.vps, persp.always]);
+
   // Push the zoom to the engine once per frame (strokes are re-rendered as vectors).
   const viewRef = useRef(p.view);
   viewRef.current = p.view;
@@ -203,6 +237,23 @@ export function Stage(p: Props) {
   const z = p.view.zoom;
   const kz = k * z;
 
+  /** Screen point → unrotated paper pixels. */
+  const toLocal = (cx: number, cy: number) => {
+    const r = paperRef.current!.getBoundingClientRect();
+    return deltaToLocal(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2), paper.w / 2, paper.h / 2);
+  };
+  /** Screen movement → paper-pixel movement (plus an optional origin). */
+  const deltaToLocal = (dx: number, dy: number, x0 = 0, y0 = 0) => {
+    const a = (rot * Math.PI) / 180;
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    return { x: (dx * c + dy * sn) / rotScale + x0, y: (-dx * sn + dy * c) / rotScale + y0 };
+  };
+  const toDoc = (cx: number, cy: number) => {
+    const l = toLocal(cx, cy);
+    return { x: p.view.ox + l.x / kz, y: p.view.oy + l.y / kz };
+  };
+
   // Reference pan / zoom while in move mode.
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
   const onMoveDown = (e: React.PointerEvent) => {
@@ -212,7 +263,8 @@ export function Stage(p: Props) {
   const onMoveMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d) return;
-    p.onRefView({ ...p.refView, x: d.vx + (e.clientX - d.x) / kz, y: d.vy + (e.clientY - d.y) / kz });
+    const m = deltaToLocal(e.clientX - d.x, e.clientY - d.y);
+    p.onRefView({ ...p.refView, x: d.vx + m.x / kz, y: d.vy + m.y / kz });
   };
   const onMoveUp = () => (drag.current = null);
 
@@ -234,7 +286,8 @@ export function Stage(p: Props) {
   const onPanMove = (e: React.PointerEvent) => {
     const d = pan.current;
     if (!d || e.pointerId !== d.id) return;
-    p.onView(clampView({ zoom: p.view.zoom, ox: d.ox - (e.clientX - d.x) / kz, oy: d.oy - (e.clientY - d.y) / kz }));
+    const m = deltaToLocal(e.clientX - d.x, e.clientY - d.y);
+    p.onView(clampView({ zoom: p.view.zoom, ox: d.ox - m.x / kz, oy: d.oy - m.y / kz }));
   };
   const endPan = (e: React.PointerEvent) => {
     if (pan.current && e.pointerId === pan.current.id) {
@@ -250,14 +303,14 @@ export function Stage(p: Props) {
       return;
     }
     // Scroll to zoom around the pointer; Shift-scroll pans sideways.
-    const r = paperRef.current!.getBoundingClientRect();
     if (e.shiftKey) {
       const dx = (e.deltaY || e.deltaX) / kz;
       p.onView(clampView({ ...p.view, ox: p.view.ox + dx }));
       return;
     }
     const factor = Math.pow(1.0015, -e.deltaY);
-    p.onView(zoomAround(p.view, factor, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height));
+    const l = toLocal(e.clientX, e.clientY);
+    p.onView(zoomAround(p.view, factor, l.x / paper.w, l.y / paper.h));
   };
 
   // Eraser circle: follows the pen (hovering or drawing) at the eraser's real size.
@@ -269,8 +322,8 @@ export function Stage(p: Props) {
     if (pan.current) return onPanMove(e);
     const c = cursorRef.current;
     if (!c) return;
-    const r = paperRef.current!.getBoundingClientRect();
-    c.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
+    const l = toLocal(e.clientX, e.clientY);
+    c.style.transform = `translate(${l.x}px, ${l.y}px)`;
     c.style.display = '';
   };
   const onPaperLeave = () => {
@@ -288,6 +341,47 @@ export function Stage(p: Props) {
   const viewTransform = `translate(${-p.view.ox * kz}px, ${-p.view.oy * kz}px) scale(${z})`;
   const setZoom = (factor: number) => p.onView(zoomAround(p.view, factor));
 
+  // Perspective ruler: drag a vanishing point's handle to move it.
+  const vpDrag = useRef<{ id: number; i: number } | null>(null);
+  const onVpDown = (i: number) => (e: React.PointerEvent) => {
+    e.stopPropagation();
+    try {
+      (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    } catch {
+      /* capture is best effort */
+    }
+    vpDrag.current = { id: e.pointerId, i };
+  };
+  const onVpMove = (e: React.PointerEvent) => {
+    const d = vpDrag.current;
+    if (!d || d.id !== e.pointerId) return;
+    e.stopPropagation();
+    const q = toDoc(e.clientX, e.clientY);
+    const vps = persp.vps.map((v, j) => (j === d.i ? { x: Math.round(Math.max(0, Math.min(DOC_W, q.x))), y: Math.round(Math.max(0, Math.min(DOC_H, q.y))) } : v));
+    p.onVanishingPoints(vps);
+  };
+  const onVpUp = (e: React.PointerEvent) => {
+    if (vpDrag.current?.id === e.pointerId) vpDrag.current = null;
+  };
+  const perspLines = useMemo(() => {
+    if (!persp.on || !persp.showGrid) return '';
+    let d = '';
+    const R = 4000;
+    for (const v of perspVps) {
+      for (let a = 0; a < 360; a += 7.5) {
+        const r = (a * Math.PI) / 180;
+        d += `M${v.x} ${v.y}L${(v.x + Math.cos(r) * R).toFixed(1)} ${(v.y + Math.sin(r) * R).toFixed(1)}`;
+      }
+    }
+    return d;
+  }, [persp.on, persp.showGrid, perspVps]);
+  const horizon = persp.count === 1 ? `M0 ${perspVps[0].y}H${DOC_W}` : (() => {
+    const [a, b] = perspVps;
+    const dx = b.x - a.x || 1e-6;
+    const m = (b.y - a.y) / dx;
+    return `M0 ${a.y - m * a.x}L${DOC_W} ${a.y + m * (DOC_W - a.x)}`;
+  })();
+
   return (
     <div ref={wrapRef} className="relative flex-1 min-w-0 min-h-0 flex items-center justify-center overflow-hidden bg-chrome">
       {p.topOverlay}
@@ -301,7 +395,7 @@ export function Stage(p: Props) {
         <div
           ref={paperRef}
           className="lg-paper relative rounded-md overflow-hidden"
-          style={{ width: paper.w, height: paper.h, cursor }}
+          style={{ width: paper.w, height: paper.h, cursor, transform: rot ? `rotate(${rot}deg) scale(${rotScale})` : undefined }}
           onWheel={onWheel}
           onPointerDownCapture={onPaperDownCapture}
           onPointerMove={onPaperMove}
@@ -345,6 +439,22 @@ export function Stage(p: Props) {
                 )}
               </svg>
             )}
+            {persp.on && (
+              <svg className="absolute inset-0" style={{ zIndex: 7, pointerEvents: 'none', overflow: 'visible' }} width="100%" height="100%" viewBox={`0 0 ${DOC_W} ${DOC_H}`} preserveAspectRatio="none">
+                {perspLines && <path d={perspLines} stroke="rgba(245,158,11,0.13)" strokeWidth={1 / kz} fill="none" />}
+                <path d={horizon} stroke="rgba(245,158,11,0.45)" strokeWidth={1.4 / kz} strokeDasharray={`${8 / kz} ${6 / kz}`} fill="none" />
+                {perspVps.map((v, i) => (
+                  <g key={i} data-lg-nodraw="" style={{ pointerEvents: 'auto', cursor: 'move' }} onPointerDown={onVpDown(i)} onPointerMove={onVpMove} onPointerUp={onVpUp} onPointerCancel={onVpUp}>
+                    <circle cx={v.x} cy={v.y} r={16 / kz} fill="transparent" />
+                    <circle cx={v.x} cy={v.y} r={8 / kz} fill="rgba(0,0,0,0.55)" stroke={VP_COLORS[i]} strokeWidth={2 / kz} />
+                    <circle cx={v.x} cy={v.y} r={2 / kz} fill={VP_COLORS[i]} />
+                    <text x={v.x + 11 / kz} y={v.y - 9 / kz} fontSize={12 / kz} fill={VP_COLORS[i]} style={{ userSelect: 'none' }}>
+                      {i + 1}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+            )}
           </div>
           {showCursor && (
             <div ref={cursorRef} className="lg-eraser-cursor pointer-events-none absolute left-0 top-0" style={{ zIndex: 9, display: 'none' }}>
@@ -371,7 +481,8 @@ export function Stage(p: Props) {
           {p.panMode && !p.moveRef && <div className="absolute left-2 top-2 chip bg-black/60 text-cyan" style={{ zIndex: 10 }}>Panning: drag to move around the page</div>}
         </div>
       </div>
-      <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-lg bg-black/55 p-1 ring-1 ring-edge" style={{ zIndex: 20 }}>
+      {/* View controls sit top-right, or bottom-right when a timer bar is using the top. */}
+      <div className={'absolute right-3 flex items-center gap-1 rounded-lg bg-black/55 p-1 ring-1 ring-edge ' + (p.topOverlay ? 'bottom-3' : 'top-3')} style={{ zIndex: 20 }}>
         <button className="btn px-2" title="Zoom out (-)" aria-label="Zoom out" onClick={() => setZoom(1 / 1.25)} disabled={z <= MIN_ZOOM}>
           −
         </button>
@@ -383,6 +494,16 @@ export function Stage(p: Props) {
         </button>
         <button className="btn px-2 text-xs" title="Fit the page (0)" onClick={() => p.onView(FIT_VIEW)} disabled={z === 1}>
           Fit
+        </button>
+        <span className="mx-0.5 h-4 w-px bg-edge" />
+        <button className="btn px-2" title="Rotate left 15° (Shift+R)" aria-label="Rotate left" onClick={() => p.onRotation(normAngle(rot - 15))}>
+          <Icon name="rotL" size={16} />
+        </button>
+        <button className="btn w-12 justify-center px-1 text-xs tabular-nums" title="Canvas rotation, click to straighten" onClick={() => p.onRotation(0)} disabled={rot === 0}>
+          {Math.round(rot)}°
+        </button>
+        <button className="btn px-2" title="Rotate right 15° (R)" aria-label="Rotate right" onClick={() => p.onRotation(normAngle(rot + 15))}>
+          <Icon name="rotR" size={16} />
         </button>
       </div>
       {p.bottomOverlay}
