@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { DrawingEngine, BrushState, EngineEvents } from '../engine/DrawingEngine';
+import { DrawingEngine, BrushState, EngineEvents, screenToLocal } from '../engine/DrawingEngine';
 import { guideFor } from '../engine/perspective';
 import { DOC_H, DOC_W, TOOL_INFO } from '../engine/types';
 import type { PerspectiveSettings } from '../store/settings';
@@ -98,6 +98,9 @@ interface Props {
   onView: (v: CanvasView) => void;
   /** Canvas rotation in degrees (view only; strokes keep their page coordinates). */
   rotation: number;
+  /** Mirror the canvas view horizontally (view only). */
+  flipped: boolean;
+  onFlip: () => void;
   onRotation: (deg: number) => void;
   perspective: PerspectiveSettings;
   onVanishingPoints: (vps: { x: number; y: number }[]) => void;
@@ -211,7 +214,9 @@ export function Stage(p: Props) {
   // Rotation: the paper element is rotated with CSS and shrunk just enough to stay fully visible.
   const rot = p.rotation;
   const rotScale = rot === 0 ? 1 : rotationFit(paper.w, paper.h, rot, avail.w, avail.h);
-  useEffect(() => engineRef.current?.setScreenTransform(rot, rotScale), [rot, rotScale]);
+  const flipped = p.flipped;
+  useEffect(() => engineRef.current?.setScreenTransform(rot, rotScale, flipped), [rot, rotScale, flipped]);
+  const paperTransform = rot || flipped ? `${rot ? `rotate(${rot}deg) scale(${rotScale}) ` : ''}${flipped ? 'scaleX(-1)' : ''}`.trim() : undefined;
 
   const persp = p.perspective;
   const perspVps = useMemo(() => persp.vps.slice(0, persp.count), [persp.vps, persp.count]);
@@ -244,10 +249,8 @@ export function Stage(p: Props) {
   };
   /** Screen movement → paper-pixel movement (plus an optional origin). */
   const deltaToLocal = (dx: number, dy: number, x0 = 0, y0 = 0) => {
-    const a = (rot * Math.PI) / 180;
-    const c = Math.cos(a);
-    const sn = Math.sin(a);
-    return { x: (dx * c + dy * sn) / rotScale + x0, y: (-dx * sn + dy * c) / rotScale + y0 };
+    const l = screenToLocal(dx, dy, { rot: (rot * Math.PI) / 180, scale: rotScale, flip: flipped });
+    return { x: l.lx + x0, y: l.ly + y0 };
   };
   const toDoc = (cx: number, cy: number) => {
     const l = toLocal(cx, cy);
@@ -388,14 +391,14 @@ export function Stage(p: Props) {
       <div className="flex items-center justify-center gap-3" style={{ width: '100%', height: '100%' }}>
         {splitActive && p.activeRef && (
           <div className="relative overflow-hidden rounded-md bg-[#101014] ring-1 ring-edge" style={{ width: paper.w, height: paper.h, opacity: p.refVisible ? 1 : 0.06 }}>
-            <RefContent r={p.activeRef} view={{ ...p.refView, opacity: 1 }} sheetLayers={p.sheetLayers} k={k} inPane />
+            <RefContent r={p.activeRef} view={{ ...p.refView, opacity: 1, flip: p.refView.flip !== p.flipped }} sheetLayers={p.sheetLayers} k={k} inPane />
             <div className="absolute left-2 top-2 chip bg-black/50">Reference</div>
           </div>
         )}
         <div
           ref={paperRef}
           className="lg-paper relative rounded-md overflow-hidden"
-          style={{ width: paper.w, height: paper.h, cursor, transform: rot ? `rotate(${rot}deg) scale(${rotScale})` : undefined }}
+          style={{ width: paper.w, height: paper.h, cursor, transform: paperTransform }}
           onWheel={onWheel}
           onPointerDownCapture={onPaperDownCapture}
           onPointerMove={onPaperMove}
@@ -448,7 +451,14 @@ export function Stage(p: Props) {
                     <circle cx={v.x} cy={v.y} r={16 / kz} fill="transparent" />
                     <circle cx={v.x} cy={v.y} r={8 / kz} fill="rgba(0,0,0,0.55)" stroke={VP_COLORS[i]} strokeWidth={2 / kz} />
                     <circle cx={v.x} cy={v.y} r={2 / kz} fill={VP_COLORS[i]} />
-                    <text x={v.x + 11 / kz} y={v.y - 9 / kz} fontSize={12 / kz} fill={VP_COLORS[i]} style={{ userSelect: 'none' }}>
+                    <text
+                      x={v.x + ((flipped ? -11 : 11) / kz)}
+                      y={v.y - 9 / kz}
+                      fontSize={12 / kz}
+                      fill={VP_COLORS[i]}
+                      style={{ userSelect: 'none' }}
+                      transform={flipped ? `translate(${2 * (v.x - 11 / kz)} 0) scale(-1 1)` : undefined}
+                    >
                       {i + 1}
                     </text>
                   </g>
@@ -504,6 +514,16 @@ export function Stage(p: Props) {
         </button>
         <button className="btn px-2" title="Rotate right 15° (R)" aria-label="Rotate right" onClick={() => p.onRotation(normAngle(rot + 15))}>
           <Icon name="rotR" size={16} />
+        </button>
+        <span className="mx-0.5 h-4 w-px bg-edge" />
+        <button
+          className={`btn px-2 ${flipped ? 'btn-on' : ''}`}
+          title={flipped ? 'Canvas is mirrored, click to unflip (F)' : 'Flip the canvas view (F)'}
+          aria-label="Flip canvas"
+          aria-pressed={flipped}
+          onClick={p.onFlip}
+        >
+          <Icon name="flip" size={16} />
         </button>
       </div>
       {p.bottomOverlay}

@@ -56,6 +56,7 @@ export default function App() {
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [canvasView, setCanvasView] = useState<CanvasView>(FIT_VIEW);
   const [rotation, setRotation] = useState(0);
+  const [flipped, setFlipped] = useState(false);
   const [timelapse, setTimelapse] = useState<{ log: LogEntry[]; title: string } | null>(null);
   const [hasLog, setHasLog] = useState(false);
   const [guides, setGuides] = useState<Guides>({ done: [] });
@@ -438,6 +439,10 @@ export default function App() {
       case 'R':
         setRotation((r) => normAngle(r - 15));
         break;
+      case 'f':
+      case 'F':
+        setFlipped((f) => !f);
+        break;
       case 'p':
       case 'P':
         patchPersp({ on: !settings.perspective.on });
@@ -686,6 +691,8 @@ export default function App() {
           onView={setCanvasView}
           rotation={rotation}
           onRotation={setRotation}
+          flipped={flipped}
+          onFlip={() => setFlipped((f) => !f)}
           perspective={settings.perspective}
           onVanishingPoints={(vps) => patchPersp({ vps })}
           layerVisible={{ construction: vis.construction, ink: vis.ink }}
@@ -722,7 +729,7 @@ function Section2({ settings, setSettings }: { settings: Settings; setSettings: 
         <span className="w-10 text-right tabular-nums text-muted">{Math.round(settings.smoothing * 100)}%</span>
       </label>
       <p className="mt-2 text-[11px] leading-relaxed text-muted">
-        Hotkeys: B brush · E eraser · [ ] size · + − zoom · 0 fit · R / Shift+R rotate · P perspective ruler (hold Shift to snap) · T timelapse · H reference · G guide · C clear · Tab sidebar · → next · Space move reference (or pan when zoomed) · 1/2 layer. Scroll to zoom; drag with the middle or right button, or the pen's side button, to pan.
+        Hotkeys: B brush · E eraser · [ ] size · + − zoom · 0 fit · R / Shift+R rotate · F flip · P perspective ruler (hold Shift to snap) · T timelapse · H reference · G guide · C clear · Tab sidebar · → next · Space move reference (or pan when zoomed) · 1/2 layer. Scroll to zoom; drag with the middle or right button, or the pen's side button, to pan.
       </p>
     </section>
   );

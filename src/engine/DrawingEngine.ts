@@ -57,7 +57,7 @@ export class DrawingEngine {
   /** Canvas view: zoom factor and the document point shown at the top-left corner. */
   private view = { zoom: 1, ox: 0, oy: 0 };
   /** Screen rotation (radians) and fit scale applied to the paper element with CSS. */
-  private screen = { rot: 0, scale: 1 };
+  private screen = { rot: 0, scale: 1, flip: false };
   /** Perspective ruler; snapping applies while Shift is held, or always when `snapAlways`. */
   private persp: PerspectiveGuide | null = null;
   private snapAlways = false;
@@ -161,9 +161,9 @@ export class DrawingEngine {
     if (!this.active) this.redrawAll();
   }
 
-  /** Rotation (degrees) and scale the paper element is drawn with, so pen input maps back correctly. */
-  setScreenTransform(rotDeg: number, scale: number) {
-    this.screen = { rot: (rotDeg * Math.PI) / 180, scale: scale || 1 };
+  /** Rotation (degrees), scale and horizontal mirror the paper element is drawn with, so pen input maps back correctly. */
+  setScreenTransform(rotDeg: number, scale: number, flip = false) {
+    this.screen = { rot: (rotDeg * Math.PI) / 180, scale: scale || 1, flip };
   }
 
   setPerspective(g: PerspectiveGuide | null, snapAlways = false) {
@@ -190,14 +190,10 @@ export class DrawingEngine {
 
   private toDoc(e: PointerEvent, rect: DOMRect) {
     const { zoom, ox, oy } = this.view;
-    // Undo the paper's CSS rotation and scale around its centre.
-    const { rot, scale } = this.screen;
-    const dx = e.clientX - (rect.left + rect.width / 2);
-    const dy = e.clientY - (rect.top + rect.height / 2);
-    const c = Math.cos(rot);
-    const s = Math.sin(rot);
-    const lx = (dx * c + dy * s) / scale + this.cssW / 2;
-    const ly = (-dx * s + dy * c) / scale + this.cssH / 2;
+    // Undo the paper's CSS rotation, scale and mirror around its centre.
+    const { lx: rx, ly: ry } = screenToLocal(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2), this.screen);
+    const lx = rx + this.cssW / 2;
+    const ly = ry + this.cssH / 2;
     return {
       x: ox + (lx / this.cssW) * (DOC_W / zoom),
       y: oy + (ly / this.cssH) * (DOC_H / zoom),
@@ -597,4 +593,16 @@ interface Snap {
   dirs: Pt[];
   dir: Pt | null;
   locked: boolean;
+}
+
+/**
+ * Inverse of the paper's CSS `rotate(rot) scale(scale) [scaleX(-1)]`: a screen offset from the paper's centre
+ * becomes an offset in unrotated, unmirrored paper pixels.
+ */
+export function screenToLocal(dx: number, dy: number, t: { rot: number; scale: number; flip: boolean }) {
+  const c = Math.cos(t.rot);
+  const s = Math.sin(t.rot);
+  const lx = (dx * c + dy * s) / t.scale;
+  const ly = (-dx * s + dy * c) / t.scale;
+  return { lx: t.flip ? -lx : lx, ly };
 }
