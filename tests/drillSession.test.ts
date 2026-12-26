@@ -5,13 +5,16 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { generateDrill } from '../src/drills/generate';
 import { useDrillRunner } from '../src/modes/useDrillRunner';
+import { missedHint } from '../src/scoring/missed';
+import { samplePath } from '../src/scoring/path';
 import { emptyProgress, Progress } from '../src/store/progress';
 import { DrillHud } from '../src/ui/Hud';
 import { DrillPanel } from '../src/ui/Panels';
 
 // Minimal hook store: state and refs persist by call order across manual renders.
-const hooks = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, on: false, next: null as number | null, ink: [] as { x: number; y: number }[], view: { rot: 0, flip: false } }));
+const hooks = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, on: false, next: null as number | null, ink: [] as { x: number; y: number }[], view: { rot: 0, flip: false }, shapes: [] as unknown[] }));
 
 // Replace the hooks only while a test renders the runner; DrillPanel uses real React.
 vi.mock('react', async (load) => {
@@ -39,9 +42,9 @@ vi.mock('react', async (load) => {
 // A level guide line; tests shift a copy of it to make drifting ink.
 const LINE = vi.hoisted(() => Array.from({ length: 20 }, (_, i) => ({ x: i * 4, y: 100 })));
 // The score of each round is whatever the test queued; path sampling needs a DOM.
-vi.mock('../src/scoring/path', () => ({ sampleSvgPathDom: () => [] }));
+vi.mock('../src/scoring/path', async (load) => ({ ...(await load<object>()), sampleSvgPathDom: () => hooks.shapes })); // `shapes`: guide subpaths; other samplers stay real
 vi.mock('../src/modes/useLessonRunner', () => ({
-  scoreEngineStrokes: () => (hooks.next == null ? null : { score: hooks.next, samples: { ink: hooks.ink, guide: LINE } }),
+  scoreEngineStrokes: () => (hooks.next == null ? null : { score: hooks.next, samples: { ink: hooks.ink, guide: hooks.shapes.length ? hooks.shapes.flat() : LINE } }), // joined shapes, else the line
 }));
 
 // Stands in for the app's saved progress; setProgress writes it and the hook reads it on the next render.
@@ -81,6 +84,7 @@ beforeEach(() => {
   hooks.slots = [];
   hooks.ink = [];
   hooks.view = { rot: 0, flip: false };
+  hooks.shapes = [];
   progress = emptyProgress();
   setProgress.mockClear();
 });
@@ -158,5 +162,58 @@ describe('drill drift hint', () => {
     const noop = () => {};
     const html = renderToStaticMarkup(createElement(DrillHud, { running: false, paused: false, remaining: 0, total: 1, title: '', score: null, hint: 'Your line sits about 6 px too low', lastRoundScore: 80, onPause: noop, onSkip: noop, onStart: noop }));
     expect(html).toContain('Last round 80%: Your line sits about 6 px too low');
+  });
+});
+
+// Without a drift hint the same line names the part of the guide that was left out.
+describe('drill missed-part hint', () => {
+  // Starts a session, plays one scored round with exactly this ink and returns the shown line.
+  const hintFor = (ink: { x: number; y: number }[]) => {
+    render().start();
+    hooks.next = 80;
+    hooks.ink = ink;
+    render().skip();
+    return render().hint;
+  };
+  const HALF = LINE.slice(0, 10); // ink that stops halfway, leaving the right end untraced
+
+  // Drift wins over the gap, and a full accurate trace says nothing.
+  it('names the missing side only when there is no drift', () => {
+    expect(hintFor(HALF)).toBe('You left out part of the guide on the right');
+    expect(hintFor(HALF.map((p) => ({ x: p.x, y: p.y + 6 })))).toBe('Your line sits about 6 px too low');
+    expect(hintFor(LINE)).toBeNull();
+  });
+
+  // The paper is upside down when scored; turning it back afterwards must not reword the line.
+  it('keeps the side seen at scoring time', () => {
+    hooks.view = { rot: Math.PI, flip: false };
+    expect(hintFor(HALF)).toBe('You left out part of the guide on the left');
+    hooks.view = { rot: 0, flip: false };
+    expect(render().hint).toBe('You left out part of the guide on the left');
+  });
+  // Samples a generated box for this seed: its 12 edges come back as one subpath each, so tests can drop whole edges.
+  const box = (seed: number) => samplePath(generateDrill('boxes', seed).path, 6);
+  // Without the three edges furthest right on the page, a turned view moves the named side around the screen.
+  it('names a one-sided box gap as seen in each view', () => {
+    // Averages an edge's x positions, which ranks the edges from left to right on the page.
+    const midX = (edge: { x: number }[]) => edge.reduce((sum, p) => sum + p.x, 0) / edge.length;
+    hooks.shapes = box(1);
+    const ink = box(1).sort((a, b) => midX(a) - midX(b)).slice(0, -3).flat();
+    // Scores the same ink unturned, half turned and quarter turned, expecting the side as each view shows it.
+    for (const [rot, side] of [[0, 'on the right'], [Math.PI, 'on the left'], [Math.PI / 2, 'at the bottom']] as const) {
+      hooks.view = { rot, flip: false };
+      expect(hintFor(ink)).toBe(`You left out part of the guide ${side}`);
+    }
+  });
+  // This box loses 9 edges, leaving gaps at both ends; it is checked flipped, then also turned a half turn.
+  it('stays silent when a box has gaps on opposite sides', () => {
+    hooks.shapes = box(12);
+    const ink = box(12).filter((_, i) => [6, 7, 11].includes(i)).flat();
+    for (const [rot, side] of [[0, 'at the top'], [Math.PI, 'at the bottom']] as const) {
+      hooks.view = { rot, flip: true };
+      // The unguarded line would name this side, so the silence below comes from the drill's box check.
+      expect(missedHint(ink, box(12).flat(), undefined, hooks.view)).toBe(`You left out part of the guide ${side}`);
+      expect(hintFor(ink)).toBeNull();
+    }
   });
 });

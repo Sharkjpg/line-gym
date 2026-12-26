@@ -51,7 +51,7 @@ Each step is scored 0–100% from real accuracy. The guide path is sampled every
 
 If your ink sits steadily to one side of the guide, a line next to the score says which way and by how much, for example "Your line sits about 6 px too low" (on a rotated or flipped canvas, the direction is the one you see when the step is scored).
 Without a drift hint, that line can instead say where you left out part of the guide, such as "on the right" (on a rotated or flipped canvas, the side is the one you see when the step is scored).
-Scored warm-up drill rounds (geometry drills) show the same drift line with that round's score until the next round ends. Reference drills are not scored, so they show none.
+Scored warm-up drill rounds (geometry drills) show the same drift line with that round's score until the next round ends, and without a drift hint it can say which part of the guide you left out (nothing for a box with gaps on opposite sides). Reference drills are not scored, so they show none.
 A step passes at 75% or more. The lesson grade (S, A, B, C, D or F) and your daily streak are saved locally.
 
 ### Mode B: tracing studio

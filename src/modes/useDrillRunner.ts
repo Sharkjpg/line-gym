@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DrawingEngine } from '../engine/DrawingEngine';
 import { DrillShape, DrillTarget, generateDrill } from '../drills/generate';
 import type { RefItem } from '../library';
-import { driftHint } from '../scoring/drift';
-import { sampleSvgPathDom } from '../scoring/path';
+import { driftHint, toScreenOffset } from '../scoring/drift';
+import { missedHint, shownHint } from '../scoring/missed';
+import { Point, sampleSvgPathDom } from '../scoring/path';
 import { Progress, recordDrillSession } from '../store/progress';
 import type { Guides } from '../ui/Stage';
 import { scoreEngineStrokes } from './useLessonRunner';
@@ -36,6 +37,28 @@ const EMPTY_TOTALS: DrillTotals = { count: 0, scored: 0, sum: 0 };
 /** Rounded mean over scored rounds only; null when nothing was scored. */
 export const drillAverage = (t: DrillTotals) => (t.scored ? Math.round(t.sum / t.scored) : null);
 
+// The side words that can end a missedHint line, in opposite pairs: left/right, then top/bottom (corners say upper/lower).
+const OPPOSITE_SIDES = [[/ left$/, / right$/], [/ (top|upper \w+)$/, / (bottom|lower \w+)$/]];
+/** missedHint for a drill round; null when a guide of several shapes (a box) also has a gap opposite the named side. */
+function drillMissedHint(ink: Point[], guide: Point[], view: { rot: number; flip: boolean }, shapes: number): string | null {
+  const line = missedHint(ink, guide, undefined, view);
+  // A single shape keeps the lesson step behaviour, and there is nothing to check without a line.
+  if (!line || shapes < 2) return line;
+  // Sides are judged as seen on screen, like the line itself.
+  const seen = guide.map((p) => toScreenOffset(p.x, p.y, view));
+  const misleading = OPPOSITE_SIDES.some(([low, high], axis) => {
+    // Only an axis the line names can mislead.
+    if (!low.test(line) && !high.test(line)) return false;
+    const values = seen.map((p) => (axis === 0 ? p.dx : p.dy));
+    const mid = (Math.min(...values) + Math.max(...values)) / 2;
+    // Counting one half as traced leaves only the other half's gaps (-1 low, 1 high) for missedHint to judge.
+    const gapsIn = (half: number) => missedHint([...ink, ...guide.filter((_, n) => half * (values[n] - mid) < 0)], guide, undefined, view) ?? '';
+    // Both halves earning their own side means naming one of them would tell only part of the round.
+    return low.test(gapsIn(-1)) && high.test(gapsIn(1));
+  });
+  return misleading ? null : line;
+}
+
 export function useDrillRunner(opts: {
   engine: () => DrawingEngine | null;
   refs: RefItem[];
@@ -55,7 +78,7 @@ export function useDrillRunner(opts: {
   const [roundTitle, setRoundTitle] = useState('');
   const [lastScore, setLastScore] = useState<number | null>(null);
 
-  // Drift line of the latest completed round (null: none). beginRound leaves it, so it outlasts a quick advance.
+  // Drift or missed-part line of the latest completed round (null: none). beginRound leaves it, so it outlasts a quick advance.
   const [hint, setHint] = useState<string | null>(null);
 
   const o = useRef(opts);
@@ -108,12 +131,18 @@ export function useDrillRunner(opts: {
     const e = o.current.engine();
     let score: number | null = null;
     // Stays null for unscored rounds (reference drills, no ink), which clears the previous line.
-    let drift: string | null = null;
+    let line: string | null = null;
     if (s.target && e) {
-      const res = scoreEngineStrokes(e, s.roundStart, sampleSvgPathDom(s.target.path, 6));
+      const target = sampleSvgPathDom(s.target.path, 6);
+      const res = scoreEngineStrokes(e, s.roundStart, target);
       score = res ? res.score : 0;
-      // Same samples the score used; the view is read now so the direction matches the screen at scoring time.
-      if (res) drift = driftHint(res.samples.ink, res.samples.guide, e.screenTransform());
+      // Same samples the score used; the view is read now so the words match the screen at scoring time.
+      if (res) {
+        const { ink, guide } = res.samples;
+        const view = e.screenTransform();
+        // Same order as a lesson step: drift first, the missed part second.
+        line = shownHint({ hint: driftHint(ink, guide, view), missed: drillMissedHint(ink, guide, view, target.length) });
+      }
     }
     let thumb: string | null = null;
     if (e && !e.isEmpty()) {
@@ -125,7 +154,7 @@ export function useDrillRunner(opts: {
     }
     setLastScore(score);
     // Every completed round replaces the line, including with nothing.
-    setHint(drift);
+    setHint(line);
     // Count the round in the ref right away so stop() can read it synchronously.
     // Unscored (null) rounds count as rounds but stay out of the average.
     const t = s.totals;
@@ -145,7 +174,7 @@ export function useDrillRunner(opts: {
     st.current.totals = EMPTY_TOTALS;
     setTotals(EMPTY_TOTALS);
     setRounds([]);
-    // A new session must not show the previous session's drift.
+    // A new session must not show the previous session's line.
     setHint(null);
     setRunning(true);
     setPaused(false);
