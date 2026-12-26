@@ -32,8 +32,6 @@ export function useLessonRunner(opts: {
   progress: Progress;
   setProgress: (p: Progress) => void;
   autoAdvance: boolean;
-  /** True when the canvas is neither rotated nor flipped, so canvas directions match the screen. */
-  upright: boolean;
   setGuides: (g: Guides) => void;
   /** Called when a step names a tool, so sketch steps start on the pencil and ink steps on the liner. */
   onStepTool?: (tool: NonNullable<Lesson['steps'][number]['tool']>) => void;
@@ -95,8 +93,8 @@ export function useLessonRunner(opts: {
       if (!r.lesson || r.complete || !e) return null;
       const step = r.lesson.steps[r.stepIdx];
       const scored = scoreEngineStrokes(e, stepStart.current, targets[r.stepIdx], step.tolerance);
-      // A turned or mirrored view would make the direction wrong on screen, so it gets no hint.
-      const s = scored && { ...scored, hint: optsRef.current.upright ? driftHint(scored.samples.ink, scored.samples.guide) : null };
+      // The view is read now and the finished text is stored, so turning the canvas later leaves this hint as it was.
+      const s = scored && { ...scored, hint: driftHint(scored.samples.ink, scored.samples.guide, e.screenTransform()) };
       setRun((prev) => {
         if (prev.lesson !== r.lesson || prev.stepIdx !== r.stepIdx) return prev;
         const status: StepStatus = s?.passed ? 'passed' : final && s ? 'failed' : 'drawing';
