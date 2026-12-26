@@ -168,6 +168,7 @@ describe('panning along screen axes', () => {
     expect(actual[1]).toBeCloseTo(y, 6);
   };
 
+  // At zero turn the axes match the page; a flip mirrors x, and quarter or half turns swap or reverse the axes.
   it('maps screen movement onto the page for turned and flipped views', () => {
     expectMove(moved(0, false), 20, 10);
     expectMove(moved(0, true), -20, 10);
@@ -175,10 +176,12 @@ describe('panning along screen axes', () => {
     expectMove(moved(180, true), 20, -10);
   });
 
+  // Paper drawn at half size covers twice as many document units for the same screen drag.
   it('allows for the paper being shrunk to fit', () => {
     expectMove(moved(0, false, 0.5), 40, 20);
   });
 
+  // Huge drags must be clamped so the zoomed view never leaves the page.
   it('stops at the edges of the page', () => {
     const screen = { rot: 0, scale: 1, flip: false };
     // Far past each corner: the view stops where the paper still covers it.
