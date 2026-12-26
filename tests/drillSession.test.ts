@@ -191,11 +191,12 @@ describe('drill missed-part hint', () => {
     hooks.view = { rot: 0, flip: false };
     expect(render().hint).toBe('You left out part of the guide on the left');
   });
-
-  const box = (seed: number) => samplePath(generateDrill('boxes', seed).path, 6); // a generated box: 12 edges, one subpath each
+  // Samples a generated box for this seed: its 12 edges come back as one subpath each, so tests can drop whole edges.
+  const box = (seed: number) => samplePath(generateDrill('boxes', seed).path, 6);
   // Without the three edges furthest right on the page, a turned view moves the named side around the screen.
   it('names a one-sided box gap as seen in each view', () => {
-    const midX = (edge: { x: number }[]) => edge.reduce((sum, p) => sum + p.x, 0) / edge.length; // average x ranks edges left to right
+    // Averages an edge's x positions, which ranks the edges from left to right on the page.
+    const midX = (edge: { x: number }[]) => edge.reduce((sum, p) => sum + p.x, 0) / edge.length;
     hooks.shapes = box(1);
     const ink = box(1).sort((a, b) => midX(a) - midX(b)).slice(0, -3).flat();
     // Scores the same ink unturned, half turned and quarter turned, expecting the side as each view shows it.
