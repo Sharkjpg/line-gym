@@ -543,6 +543,9 @@ export default function App() {
         total={drill.config.seconds * 1000}
         title={drill.roundTitle}
         score={drill.lastScore}
+        hint={drill.hint}
+        // The newest history entry is the round the drift line was measured on.
+        lastRoundScore={drill.rounds[drill.rounds.length - 1]?.score ?? null}
         onPause={drill.togglePause}
         onSkip={drill.skip}
         onStart={drill.start}

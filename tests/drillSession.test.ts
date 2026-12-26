@@ -7,10 +7,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDrillRunner } from '../src/modes/useDrillRunner';
 import { emptyProgress, Progress } from '../src/store/progress';
+import { DrillHud } from '../src/ui/Hud';
 import { DrillPanel } from '../src/ui/Panels';
 
 // Minimal hook store: state and refs persist by call order across manual renders.
-const hooks = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, on: false, next: null as number | null }));
+const hooks = vi.hoisted(() => ({ slots: [] as unknown[], i: 0, on: false, next: null as number | null, ink: [] as { x: number; y: number }[], view: { rot: 0, flip: false } }));
 
 // Replace the hooks only while a test renders the runner; DrillPanel uses real React.
 vi.mock('react', async (load) => {
@@ -35,17 +36,19 @@ vi.mock('react', async (load) => {
   };
 });
 
+// A level guide line; tests shift a copy of it to make drifting ink.
+const LINE = vi.hoisted(() => Array.from({ length: 20 }, (_, i) => ({ x: i * 4, y: 100 })));
 // The score of each round is whatever the test queued; path sampling needs a DOM.
 vi.mock('../src/scoring/path', () => ({ sampleSvgPathDom: () => [] }));
 vi.mock('../src/modes/useLessonRunner', () => ({
-  scoreEngineStrokes: () => (hooks.next == null ? null : { score: hooks.next }),
+  scoreEngineStrokes: () => (hooks.next == null ? null : { score: hooks.next, samples: { ink: hooks.ink, guide: LINE } }),
 }));
 
 // Stands in for the app's saved progress; setProgress writes it and the hook reads it on the next render.
 let progress: Progress;
 const setProgress = vi.fn((p: Progress) => void (progress = p));
 // No engine means an unscored round; `hooks.next` toggles between the two.
-const engine = { reset() {}, nextStrokeId: () => 0, isEmpty: () => true };
+const engine = { reset() {}, nextStrokeId: () => 0, isEmpty: () => true, screenTransform: () => hooks.view };
 
 // Re-runs the hook so callbacks and returned state are current.
 const render = () => {
@@ -76,6 +79,8 @@ const session = (scores: (number | null)[]) => {
 // Clear hook state, saved progress and call counts so no test inherits another's session.
 beforeEach(() => {
   hooks.slots = [];
+  hooks.ink = [];
+  hooks.view = { rot: 0, flip: false };
   progress = emptyProgress();
   setProgress.mockClear();
 });
@@ -110,5 +115,48 @@ describe('drill session totals', () => {
     expect(second.totals).toEqual({ count: 1, scored: 1, sum: 40 });
     expect(setProgress).toHaveBeenCalledTimes(2);
     expect(progress.drills).toEqual({ rounds: 3, sessions: 2, bestAvg: 90 });
+  });
+});
+
+// The drift line belongs to the latest completed round and never crosses sessions.
+describe('drill drift hint', () => {
+  // Plays one scored round whose ink sits `dy` px below the guide, leaving the session running.
+  const round = (dy: number) => {
+    hooks.next = 80;
+    hooks.ink = LINE.map((p) => ({ x: p.x, y: p.y + dy }));
+    render().skip();
+    return render();
+  };
+
+  // An accurate or unscored round removes the previous line.
+  it('names a steady offset and clears it when a round has none', () => {
+    render().start();
+    expect(round(6).hint).toBe('Your line sits about 6 px too low');
+    expect(round(0).hint).toBeNull();
+    round(6);
+    // No engine makes this round unscored.
+    hooks.next = null;
+    render().skip();
+    expect(render().hint).toBeNull();
+  });
+
+  // A half turn puts page-low ink on the upper side of the screen.
+  it('uses the view at scoring time and starts a new session with none', () => {
+    render().start();
+    hooks.view = { rot: Math.PI, flip: false };
+    expect(round(6).hint).toBe('Your line sits about 6 px too high');
+    // stop() records a final round with the same ink, so the line survives the session end.
+    render().stop();
+    expect(render().hint).not.toBeNull();
+    render().start();
+    expect(render().hint).toBeNull();
+  });
+
+  // The HUD prints the line with its round's score, also after the session has stopped.
+  it('shows the line in the drill HUD', () => {
+    // DrillHud requires its button handlers, but static markup never calls them.
+    const noop = () => {};
+    const html = renderToStaticMarkup(createElement(DrillHud, { running: false, paused: false, remaining: 0, total: 1, title: '', score: null, hint: 'Your line sits about 6 px too low', lastRoundScore: 80, onPause: noop, onSkip: noop, onStart: noop }));
+    expect(html).toContain('Last round 80%: Your line sits about 6 px too low');
   });
 });
