@@ -42,11 +42,9 @@ vi.mock('react', async (load) => {
 // A level guide line; tests shift a copy of it to make drifting ink.
 const LINE = vi.hoisted(() => Array.from({ length: 20 }, (_, i) => ({ x: i * 4, y: 100 })));
 // The score of each round is whatever the test queued; path sampling needs a DOM.
-// `hooks.shapes` stands for the separate subpaths of the round's guide; the DOM-free samplers stay real.
-vi.mock('../src/scoring/path', async (load) => ({ ...(await load<object>()), sampleSvgPathDom: () => hooks.shapes }));
+vi.mock('../src/scoring/path', async (load) => ({ ...(await load<object>()), sampleSvgPathDom: () => hooks.shapes })); // `shapes`: guide subpaths; other samplers stay real
 vi.mock('../src/modes/useLessonRunner', () => ({
-  // The guide samples are the joined shapes when a test sets them, else the level line.
-  scoreEngineStrokes: () => (hooks.next == null ? null : { score: hooks.next, samples: { ink: hooks.ink, guide: hooks.shapes.length ? hooks.shapes.flat() : LINE } }),
+  scoreEngineStrokes: () => (hooks.next == null ? null : { score: hooks.next, samples: { ink: hooks.ink, guide: hooks.shapes.length ? hooks.shapes.flat() : LINE } }), // joined shapes, else the line
 }));
 
 // Stands in for the app's saved progress; setProgress writes it and the hook reads it on the next render.
@@ -177,8 +175,7 @@ describe('drill missed-part hint', () => {
     render().skip();
     return render().hint;
   };
-  // Ink that stops halfway, leaving the right end of the guide untraced.
-  const HALF = LINE.slice(0, 10);
+  const HALF = LINE.slice(0, 10); // ink that stops halfway, leaving the right end untraced
 
   // Drift wins over the gap, and a full accurate trace says nothing.
   it('names the missing side only when there is no drift', () => {
@@ -195,16 +192,14 @@ describe('drill missed-part hint', () => {
     expect(render().hint).toBe('You left out part of the guide on the left');
   });
 
-  // The 12 edges of a generated box, each one a separate subpath.
-  const box = (seed: number) => samplePath(generateDrill('boxes', seed).path, 6);
+  const box = (seed: number) => samplePath(generateDrill('boxes', seed).path, 6); // a generated box: 12 edges, one subpath each
   // Without the three edges furthest right on the page, a turned view moves the named side around the screen.
   it('names a one-sided box gap as seen in each view', () => {
-    // An edge's average x says how far right on the page it sits, so edges can be ranked left to right.
-    const midX = (edge: { x: number }[]) => edge.reduce((sum, p) => sum + p.x, 0) / edge.length;
+    const midX = (edge: { x: number }[]) => edge.reduce((sum, p) => sum + p.x, 0) / edge.length; // average x ranks edges left to right
     hooks.shapes = box(1);
     const ink = box(1).sort((a, b) => midX(a) - midX(b)).slice(0, -3).flat();
     // Scores the same ink unturned, half turned and quarter turned, expecting the side as each view shows it.
-    for(const [rot, side] of [[0, 'on the right'], [Math.PI, 'on the left'], [Math.PI / 2, 'at the bottom']] as const) {
+    for (const [rot, side] of [[0, 'on the right'], [Math.PI, 'on the left'], [Math.PI / 2, 'at the bottom']] as const) {
       hooks.view = { rot, flip: false };
       expect(hintFor(ink)).toBe(`You left out part of the guide ${side}`);
     }
