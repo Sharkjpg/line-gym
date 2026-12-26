@@ -4,6 +4,8 @@ import { buildSchedule } from '../src/engine/timelapse';
 import type { LogEntry, Stroke } from '../src/engine/types';
 import { buildReviewLesson, LESSONS, REVIEW_ID } from '../src/lessons';
 import { dailyReview, emptyProgress, loadProgress, pickReview, recordLesson, recordReview, weakSpots, WEAK_BELOW } from '../src/store/progress';
+import { DOC_H, DOC_W } from '../src/engine/types';
+import { panViewByScreenDelta } from '../src/ui/Stage';
 
 const lessons = [
   { id: 'a', steps: [1, 2, 3] },
@@ -146,5 +148,41 @@ describe('timelapse', () => {
       [870, 80],
     ]);
     expect(total).toBe(870 + 80 + 140);
+  });
+});
+
+describe('panning along screen axes', () => {
+  // A zoomed view in the middle of the page, so there is room to move every way.
+  const view = { zoom: 4, ox: DOC_W * 0.375, oy: DOC_H * 0.375 };
+
+  // Pan 40 px right and 20 px down on screen at 2 paper px per document unit; report how far the view moved.
+  const moved = (deg: number, flip: boolean, scale = 1) => {
+    const v = panViewByScreenDelta(view, 40, 20, 2, { rot: (deg * Math.PI) / 180, scale, flip });
+    expect(v.zoom).toBe(view.zoom);
+    return [v.ox - view.ox, v.oy - view.oy];
+  };
+
+  // Compare both axes with a tolerance, because the trigonometry is not exact.
+  const expectMove = (actual: number[], x: number, y: number) => {
+    expect(actual[0]).toBeCloseTo(x, 6);
+    expect(actual[1]).toBeCloseTo(y, 6);
+  };
+
+  it('maps screen movement onto the page for turned and flipped views', () => {
+    expectMove(moved(0, false), 20, 10);
+    expectMove(moved(0, true), -20, 10);
+    expectMove(moved(90, false), 10, -20);
+    expectMove(moved(180, true), 20, -10);
+  });
+
+  it('allows for the paper being shrunk to fit', () => {
+    expectMove(moved(0, false, 0.5), 40, 20);
+  });
+
+  it('stops at the edges of the page', () => {
+    const screen = { rot: 0, scale: 1, flip: false };
+    // Far past each corner: the view stops where the paper still covers it.
+    expect(panViewByScreenDelta(view, -1e6, -1e6, 2, screen)).toEqual({ zoom: 4, ox: 0, oy: 0 });
+    expect(panViewByScreenDelta(view, 1e6, 1e6, 2, screen)).toEqual({ zoom: 4, ox: DOC_W * 0.75, oy: DOC_H * 0.75 });
   });
 });
