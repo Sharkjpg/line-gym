@@ -164,6 +164,29 @@ function RefContent({ r, view, sheetLayers, k, inPane }: { r: ActiveRef; view: R
   return <img src={r.url} alt={r.title} draggable={false} style={{ ...style, objectFit: 'contain' }} />;
 }
 
+/**
+ * Construction grid in document space: 100-unit squares, midlines, diagonals and thirds.
+ * `kz` is screen pixels per document unit (divides stroke widths); `patternId` must be unique per page,
+ * because `url(#id)` resolves against the whole document and the split view draws two grids.
+ */
+function GridOverlay({ kz, patternId }: { kz: number; patternId: string }) {
+  return (
+    <svg className="absolute inset-0 pointer-events-none" style={{ zIndex: 1 }} width="100%" height="100%" viewBox={`0 0 ${DOC_W} ${DOC_H}`} preserveAspectRatio="none">
+      <defs>
+        <pattern id={patternId} width="100" height="100" patternUnits="userSpaceOnUse">
+          <path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(34,211,238,0.16)" strokeWidth={1 / kz} />
+        </pattern>
+      </defs>
+      {/* Fill the page with the repeating 100-unit squares. */}
+      <rect width={DOC_W} height={DOC_H} fill={`url(#${patternId})`} />
+      {/* Midlines and corner-to-corner diagonals. */}
+      <path d={`M ${DOC_W / 2} 0 V ${DOC_H} M 0 ${DOC_H / 2} H ${DOC_W} M 0 0 L ${DOC_W} ${DOC_H} M ${DOC_W} 0 L 0 ${DOC_H}`} stroke="rgba(34,211,238,0.28)" strokeWidth={1.2 / kz} fill="none" />
+      {/* Rule-of-thirds lines. */}
+      <path d={`M ${DOC_W / 3} 0 V ${DOC_H} M ${(DOC_W * 2) / 3} 0 V ${DOC_H} M 0 ${DOC_H / 3} H ${DOC_W} M 0 ${(DOC_H * 2) / 3} H ${DOC_W}`} stroke="rgba(245,158,11,0.18)" strokeWidth={1 / kz} fill="none" />
+    </svg>
+  );
+}
+
 export function Stage(p: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
@@ -412,7 +435,12 @@ export function Stage(p: Props) {
         {splitActive && p.activeRef && (
           <div className="relative overflow-hidden rounded-md bg-[#101014] ring-1 ring-edge" style={{ width: paper.w, height: paper.h, opacity: p.refVisible ? 1 : 0.06 }}>
             <RefContent r={p.activeRef} view={{ ...p.refView, opacity: 1, flip: p.refView.flip !== p.flipped }} sheetLayers={p.sheetLayers} k={k} inPane />
-            <div className="absolute left-2 top-2 chip bg-black/50">Reference</div>
+            {
+              // Drawn only while the grid is on, to compare proportions with the canvas; the pane is never zoomed, so scale is k.
+              p.grid && <GridOverlay kz={k} patternId="lg-grid-ref" />
+            }
+            {/* zIndex 2 keeps the label above the grid. */}
+            <div className="absolute left-2 top-2 chip bg-black/50" style={{ zIndex: 2 }}>Reference</div>
           </div>
         )}
         <div
@@ -435,18 +463,10 @@ export function Stage(p: Props) {
                 <RefContent r={p.activeRef} view={p.refView} sheetLayers={p.sheetLayers} k={k} />
               </div>
             )}
-            {p.grid && (
-              <svg className="absolute inset-0 pointer-events-none" style={{ zIndex: 1 }} width="100%" height="100%" viewBox={`0 0 ${DOC_W} ${DOC_H}`} preserveAspectRatio="none">
-                <defs>
-                  <pattern id="lg-grid" width="100" height="100" patternUnits="userSpaceOnUse">
-                    <path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(34,211,238,0.16)" strokeWidth={1 / kz} />
-                  </pattern>
-                </defs>
-                <rect width={DOC_W} height={DOC_H} fill="url(#lg-grid)" />
-                <path d={`M ${DOC_W / 2} 0 V ${DOC_H} M 0 ${DOC_H / 2} H ${DOC_W} M 0 0 L ${DOC_W} ${DOC_H} M ${DOC_W} 0 L 0 ${DOC_H}`} stroke="rgba(34,211,238,0.28)" strokeWidth={1.2 / kz} fill="none" />
-                <path d={`M ${DOC_W / 3} 0 V ${DOC_H} M ${(DOC_W * 2) / 3} 0 V ${DOC_H} M 0 ${DOC_H / 3} H ${DOC_W} M 0 ${(DOC_H * 2) / 3} H ${DOC_W}`} stroke="rgba(245,158,11,0.18)" strokeWidth={1 / kz} fill="none" />
-              </svg>
-            )}
+            {
+              // Proportion grid on the canvas paper, with its own pattern ID; kz includes the zoom so line widths stay constant on screen.
+              p.grid && <GridOverlay kz={kz} patternId="lg-grid-paper" />
+            }
             {!p.guidesHidden && (p.guides.active || p.guides.done.length > 0 || p.guides.ghost) && (
               <svg className="absolute inset-0 pointer-events-none" style={{ zIndex: 6 }} width="100%" height="100%" viewBox={`0 0 ${DOC_W} ${DOC_H}`} preserveAspectRatio="none">
                 {p.guides.ghost && <path d={p.guides.ghost} fill="none" stroke="rgba(228,228,231,0.08)" strokeWidth={guideStroke} strokeLinecap="round" strokeLinejoin="round" />}
