@@ -29,6 +29,7 @@ const render = (split: boolean, grid: boolean) => {
 // A pattern counts only when it is both defined and used as a fill.
 const hasGrid = (html: string, id: string) => html.includes(`<pattern id="${id}"`) && html.includes(`fill="url(#${id})"`);
 
+// Covers the grid on the split reference pane and the paper, including the switches that hide it.
 describe('split reference grid', () => {
   it('draws distinct grids on both panes when split and grid are on', () => {
     const html = render(true, true);
@@ -36,12 +37,14 @@ describe('split reference grid', () => {
     expect(hasGrid(html, 'lg-grid-paper')).toBe(true);
   });
 
+  // With split off there is no reference pane, so only the paper pattern may appear.
   it('draws only the paper grid without split view', () => {
     const html = render(false, true);
     expect(html).not.toContain('lg-grid-ref');
     expect(hasGrid(html, 'lg-grid-paper')).toBe(true);
   });
 
+  // The grid switch must remove both overlays even while the split pane is showing.
   it('draws no grid when the grid is off', () => {
     const html = render(true, false);
     expect(html).not.toContain('lg-grid-ref');

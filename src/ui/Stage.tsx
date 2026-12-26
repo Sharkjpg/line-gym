@@ -435,8 +435,10 @@ export function Stage(p: Props) {
         {splitActive && p.activeRef && (
           <div className="relative overflow-hidden rounded-md bg-[#101014] ring-1 ring-edge" style={{ width: paper.w, height: paper.h, opacity: p.refVisible ? 1 : 0.06 }}>
             <RefContent r={p.activeRef} view={{ ...p.refView, opacity: 1, flip: p.refView.flip !== p.flipped }} sheetLayers={p.sheetLayers} k={k} inPane />
-            {/* Same grid as the canvas so proportions can be compared; the pane is never zoomed, so scale is k. */}
-            {p.grid && <GridOverlay kz={k} patternId="lg-grid-ref" />}
+            {
+              // Drawn only while the grid is on, to compare proportions with the canvas; the pane is never zoomed, so scale is k.
+              p.grid && <GridOverlay kz={k} patternId="lg-grid-ref" />
+            }
             {/* zIndex 2 keeps the label above the grid. */}
             <div className="absolute left-2 top-2 chip bg-black/50" style={{ zIndex: 2 }}>Reference</div>
           </div>
@@ -461,8 +463,10 @@ export function Stage(p: Props) {
                 <RefContent r={p.activeRef} view={p.refView} sheetLayers={p.sheetLayers} k={k} />
               </div>
             )}
-            {/* Proportion grid on the canvas paper; kz includes the zoom so line widths stay constant on screen. */}
-            {p.grid && <GridOverlay kz={kz} patternId="lg-grid-paper" />}
+            {
+              // Proportion grid on the canvas paper, with its own pattern ID; kz includes the zoom so line widths stay constant on screen.
+              p.grid && <GridOverlay kz={kz} patternId="lg-grid-paper" />
+            }
             {!p.guidesHidden && (p.guides.active || p.guides.done.length > 0 || p.guides.ghost) && (
               <svg className="absolute inset-0 pointer-events-none" style={{ zIndex: 6 }} width="100%" height="100%" viewBox={`0 0 ${DOC_W} ${DOC_H}`} preserveAspectRatio="none">
                 {p.guides.ghost && <path d={p.guides.ghost} fill="none" stroke="rgba(228,228,231,0.08)" strokeWidth={guideStroke} strokeLinecap="round" strokeLinejoin="round" />}
