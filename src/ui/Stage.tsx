@@ -44,6 +44,23 @@ export function clampView(v: CanvasView): CanvasView {
   return { zoom, ox: Math.max(0, Math.min(maxX, v.ox)), oy: Math.max(0, Math.min(maxY, v.oy)) };
 }
 
+/**
+ * Pan by a movement given in screen pixels, so it follows the screen axes even when the paper is rotated or flipped.
+ * A positive delta moves the view towards that side of the screen; `kz` is paper pixels per document unit.
+ */
+export function panViewByScreenDelta(
+  view: CanvasView,
+  screenDx: number,
+  screenDy: number,
+  kz: number,
+  screen: { rot: number; scale: number; flip: boolean },
+): CanvasView {
+  // Undo the paper's CSS transform to get the movement along the paper's own axes.
+  const { lx, ly } = screenToLocal(screenDx, screenDy, screen);
+  // Convert paper pixels to document units, then keep the paper covering the view.
+  return clampView({ ...view, ox: view.ox + lx / kz, oy: view.oy + ly / kz });
+}
+
 /** Zoom by `factor` keeping the document point under (fx, fy) — fractions of the paper — fixed. */
 export function zoomAround(v: CanvasView, factor: number, fx = 0.5, fy = 0.5): CanvasView {
   const zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, v.zoom * factor));
@@ -242,6 +259,9 @@ export function Stage(p: Props) {
   const z = p.view.zoom;
   const kz = k * z;
 
+  // The paper's current CSS transform (rotation in radians), shared by pointer mapping and panning.
+  const screen = { rot: (rot * Math.PI) / 180, scale: rotScale, flip: flipped };
+
   /** Screen point → unrotated paper pixels. */
   const toLocal = (cx: number, cy: number) => {
     const r = paperRef.current!.getBoundingClientRect();
@@ -249,7 +269,7 @@ export function Stage(p: Props) {
   };
   /** Screen movement → paper-pixel movement (plus an optional origin). */
   const deltaToLocal = (dx: number, dy: number, x0 = 0, y0 = 0) => {
-    const l = screenToLocal(dx, dy, { rot: (rot * Math.PI) / 180, scale: rotScale, flip: flipped });
+    const l = screenToLocal(dx, dy, screen);
     return { x: l.lx + x0, y: l.ly + y0 };
   };
   const toDoc = (cx: number, cy: number) => {
@@ -289,8 +309,8 @@ export function Stage(p: Props) {
   const onPanMove = (e: React.PointerEvent) => {
     const d = pan.current;
     if (!d || e.pointerId !== d.id) return;
-    const m = deltaToLocal(e.clientX - d.x, e.clientY - d.y);
-    p.onView(clampView({ zoom: p.view.zoom, ox: d.ox - m.x / kz, oy: d.oy - m.y / kz }));
+    // Measure from where the drag started; negate because the paper follows the pointer, so the view moves the other way.
+    p.onView(panViewByScreenDelta({ ...p.view, ox: d.ox, oy: d.oy }, d.x - e.clientX, d.y - e.clientY, kz, screen));
   };
   const endPan = (e: React.PointerEvent) => {
     if (pan.current && e.pointerId === pan.current.id) {
@@ -305,10 +325,10 @@ export function Stage(p: Props) {
       p.onRefView({ ...p.refView, scale: s });
       return;
     }
-    // Scroll to zoom around the pointer; Shift-scroll pans sideways.
+    // Scroll to zoom around the pointer; Shift-scroll pans sideways on screen.
     if (e.shiftKey) {
-      const dx = (e.deltaY || e.deltaX) / kz;
-      p.onView(clampView({ ...p.view, ox: p.view.ox + dx }));
+      // Some systems report a Shift-scroll as deltaX instead of deltaY, so accept either.
+      p.onView(panViewByScreenDelta(p.view, e.deltaY || e.deltaX, 0, kz, screen));
       return;
     }
     const factor = Math.pow(1.0015, -e.deltaY);
