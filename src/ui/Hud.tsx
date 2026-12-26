@@ -185,7 +185,10 @@ export function DrillHud({
             </button>
           )}
         </div>
-        {/* Shown only during a running session, so advice never lingers after the drill ends. The width cap wraps long tips. */}
+        {/*
+          * Coaching tip for the active drill: a second row under the timer controls, right-aligned by the parent column.
+          * Shown only during a running session, so advice never lingers after the drill ends. The width cap wraps long tips.
+          */}
         {running && tip && <div className="max-w-xs rounded-lg border border-edge bg-panel/90 px-3 py-1 text-right text-xs text-zinc-400 backdrop-blur">{tip}</div>}
         {/*
           * Renders only when a completed round left a hint line, as a row under the controls and any tip.
