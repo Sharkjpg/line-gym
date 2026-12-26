@@ -94,8 +94,9 @@ export function useLessonRunner(opts: {
       if (!r.lesson || r.complete || !e) return null;
       const step = r.lesson.steps[r.stepIdx];
       const scored = scoreEngineStrokes(e, stepStart.current, targets[r.stepIdx], step.tolerance);
-      // The view is read now and the drift text is stored. The missed-part text is kept apart, so the screen can hide it.
-      const s = scored && { ...scored, hint: driftHint(scored.samples.ink, scored.samples.guide, e.screenTransform()), missed: missedHint(scored.samples.ink, scored.samples.guide, step.tolerance) };
+      // The view is read once, at scoring time, and both texts are stored, so turning the canvas later leaves them as shown.
+      const view = e.screenTransform();
+      const s = scored && { ...scored, hint: driftHint(scored.samples.ink, scored.samples.guide, view), missed: missedHint(scored.samples.ink, scored.samples.guide, step.tolerance, view) };
       setRun((prev) => {
         if (prev.lesson !== r.lesson || prev.stepIdx !== r.stepIdx) return prev;
         const status: StepStatus = s?.passed ? 'passed' : final && s ? 'failed' : 'drawing';

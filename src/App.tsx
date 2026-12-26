@@ -567,7 +567,7 @@ export default function App() {
         onSave={saveSketch}
       />
     ) : (
-      <LessonHud lesson={run.lesson} stepIdx={run.stepIdx} status={run.status} current={run.current} hint={shownHint(run.current, rotation === 0 && !flipped)} onNext={lesson.next} onRetry={lesson.retryStep} onSkip={lesson.skip} />
+      <LessonHud lesson={run.lesson} stepIdx={run.stepIdx} status={run.status} current={run.current} hint={shownHint(run.current)} onNext={lesson.next} onRetry={lesson.retryStep} onSkip={lesson.skip} />
     );
   } else if (mode === 'lessons') {
     bottomOverlay = (
