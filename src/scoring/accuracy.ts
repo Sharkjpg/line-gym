@@ -114,6 +114,14 @@ export class PointGrid {
   }
 }
 
+/** The coverage rule: a guide sample counts as traced when ink lies within 1.5 × tolerance of it. */
+export function tracedBy(ink: Point[], tolerance = DEFAULT_TOLERANCE): (sample: Point) => boolean {
+  const reach = tolerance * 1.5;
+  // Cells as wide as the reach let the lookup check only the neighbouring cells.
+  const grid = new PointGrid(ink, reach);
+  return (sample) => grid.hasWithin(sample, reach);
+}
+
 /**
  * Score drawn strokes against a target.
  * @param target  Points sampled along the target path, one array per subpath.
@@ -146,9 +154,8 @@ export function scoreStrokes(target: Point[][], strokes: Point[][], opts: ScoreO
   const avgError = rawSum / drawn.length;
   const precision = Math.max(0, 1 - sum / drawn.length / cap);
 
-  // Coverage: share of target samples with ink within 1.5 × tolerance.
-  const reach = tol * 1.5;
-  const grid = new PointGrid(drawn, reach);
+  // Coverage: share of target samples that pass the shared traced rule.
+  const traced = tracedBy(drawn, tol);
   const guide: Point[] = [];
   let total = 0;
   let hit = 0;
@@ -158,7 +165,7 @@ export function scoreStrokes(target: Point[][], strokes: Point[][], opts: ScoreO
     for (const t of dense) {
       total++;
       guide.push(t);
-      if (grid.hasWithin(t, reach)) hit++;
+      if (traced(t)) hit++;
     }
   }
   const coverage = total === 0 ? 0 : hit / total;

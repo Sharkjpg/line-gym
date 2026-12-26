@@ -50,6 +50,7 @@ Each step is scored 0–100% from real accuracy. The guide path is sampled every
 - **Score** = `100 × precision × coverage^0.75`.
 
 If your ink sits steadily to one side of the guide, a line next to the score says which way and by how much, for example "Your line sits about 6 px too low" (not shown while the canvas is rotated or flipped).
+Without a drift hint, that line can instead say where you left out part of the guide, such as "on the right" (also hidden on a rotated or flipped canvas).
 A step passes at 75% or more. The lesson grade (S, A, B, C, D or F) and your daily streak are saved locally.
 
 ### Mode B: tracing studio

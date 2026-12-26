@@ -3,13 +3,14 @@ import type { DrawingEngine } from '../engine/DrawingEngine';
 import { Lesson, lessonById } from '../lessons';
 import { gradeFor, lessonScore, scoreStrokes, StrokeScore } from '../scoring/accuracy';
 import { driftHint } from '../scoring/drift';
+import { missedHint } from '../scoring/missed';
 import { sampleSvgPathDom, Point } from '../scoring/path';
 import { Progress, recordLesson, recordReview } from '../store/progress';
 import type { Guides } from '../ui/Stage';
 
 export type StepStatus = 'drawing' | 'passed' | 'failed';
 
-/** A step's score plus the way its ink drifts (null: no clear direction). One object, so clearing the score clears the hint. */
+/** A step's score plus its drift or missed-part hint (null: neither). One object, so clearing the score clears the hint. */
 export type StepScore = StrokeScore & { hint: string | null };
 
 export interface LessonRun {
@@ -96,7 +97,13 @@ export function useLessonRunner(opts: {
       const step = r.lesson.steps[r.stepIdx];
       const scored = scoreEngineStrokes(e, stepStart.current, targets[r.stepIdx], step.tolerance);
       // A turned or mirrored view would make the direction wrong on screen, so it gets no hint.
-      const s = scored && { ...scored, hint: optsRef.current.upright ? driftHint(scored.samples.ink, scored.samples.guide) : null };
+      // Drift wins when both apply; the missed-part hint is the fallback.
+      const s = scored && {
+        ...scored,
+        hint: optsRef.current.upright
+          ? driftHint(scored.samples.ink, scored.samples.guide) ?? missedHint(scored.samples.ink, scored.samples.guide, step.tolerance)
+          : null,
+      };
       setRun((prev) => {
         if (prev.lesson !== r.lesson || prev.stepIdx !== r.stepIdx) return prev;
         const status: StepStatus = s?.passed ? 'passed' : final && s ? 'failed' : 'drawing';
