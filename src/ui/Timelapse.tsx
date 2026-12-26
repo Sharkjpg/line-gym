@@ -33,7 +33,10 @@ const LENGTHS = [
   { id: 0, label: 'Real pace' },
 ];
 
-export function TimelapsePlayer({ log, title, constructionOpacity = 0.8, onClose }: { log: LogEntry[]; title: string; constructionOpacity?: number; onClose: () => void }) {
+// Replay and WebM share this canvas. Saved logs omit both layer opacities.
+export function TimelapsePlayer({ log, title, constructionOpacity, inkOpacity, onClose }: {
+  log: LogEntry[]; title: string; constructionOpacity?: number; inkOpacity?: number; onClose: () => void;
+}) {
   const { events, total } = useMemo(() => buildSchedule(log), [log]);
   const strokeCount = useMemo(() => log.filter((e) => e.kind === 'stroke').length, [log]);
   const [length, setLength] = useState(20);
@@ -118,13 +121,14 @@ export function TimelapsePlayer({ log, title, constructionOpacity = 0.8, onClose
           paint(S.tmp, live);
           src = S.tmp;
         }
-        out.globalAlpha = id === 'construction' ? constructionOpacity : 1;
+        // Fade the whole layer after erasing and blending strokes. Preserve an explicit zero.
+        out.globalAlpha = (id === 'construction' ? constructionOpacity : inkOpacity) ?? 1;
         out.drawImage(src, 0, 0);
       }
       out.globalAlpha = 1;
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [events, constructionOpacity]
+    [events, constructionOpacity, inkOpacity]
   );
 
   // Playback clock.
