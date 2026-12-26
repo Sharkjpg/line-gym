@@ -1,5 +1,5 @@
 // Missed-part hint: turns the untraced guide samples into one sentence that says where the gap is.
-// Pure geometry on page points. The caller must hide it on a rotated or flipped canvas, where directions differ on screen.
+// Pure geometry on page points, so shownHint hides it on a rotated or flipped canvas, where directions differ.
 
 import { tracedBy } from './accuracy';
 import type { Point } from './path';
@@ -10,6 +10,11 @@ const MIN_MISSED = 0.15;
 const MIN_OFFSET = 0.2;
 /** A box thinner than this many pixels has no meaningful sides on that axis. */
 const MIN_BOX = 20;
+
+/** The line beside the score: drift wins, and the missed-part hint fills in only on an upright canvas. */
+export function shownHint(score: { hint: string | null; missed: string | null } | null, upright: boolean): string | null {
+  return score?.hint ?? (upright ? score?.missed : null) ?? null;
+}
 
 /** One line such as "You left out part of the guide on the right", or null when no side stands out. */
 export function missedHint(ink: Point[], guide: Point[], tolerance?: number): string | null {

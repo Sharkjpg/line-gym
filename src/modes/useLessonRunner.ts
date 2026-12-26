@@ -10,8 +10,8 @@ import type { Guides } from '../ui/Stage';
 
 export type StepStatus = 'drawing' | 'passed' | 'failed';
 
-/** A step's score plus its drift or missed-part hint (null: neither). One object, so clearing the score clears the hint. */
-export type StepScore = StrokeScore & { hint: string | null };
+/** A step's score plus its drift and missed-part hints (null: none). One object, so clearing the score clears both. */
+export type StepScore = StrokeScore & { hint: string | null; missed: string | null };
 
 export interface LessonRun {
   lesson: Lesson | null;
@@ -33,8 +33,6 @@ export function useLessonRunner(opts: {
   progress: Progress;
   setProgress: (p: Progress) => void;
   autoAdvance: boolean;
-  /** True when the canvas is neither rotated nor flipped, so canvas directions match the screen. */
-  upright: boolean;
   setGuides: (g: Guides) => void;
   /** Called when a step names a tool, so sketch steps start on the pencil and ink steps on the liner. */
   onStepTool?: (tool: NonNullable<Lesson['steps'][number]['tool']>) => void;
@@ -96,14 +94,8 @@ export function useLessonRunner(opts: {
       if (!r.lesson || r.complete || !e) return null;
       const step = r.lesson.steps[r.stepIdx];
       const scored = scoreEngineStrokes(e, stepStart.current, targets[r.stepIdx], step.tolerance);
-      // A turned or mirrored view would make the direction wrong on screen, so it gets no hint.
-      // Drift wins when both apply; the missed-part hint is the fallback.
-      const s = scored && {
-        ...scored,
-        hint: optsRef.current.upright
-          ? driftHint(scored.samples.ink, scored.samples.guide) ?? missedHint(scored.samples.ink, scored.samples.guide, step.tolerance)
-          : null,
-      };
+      // The view is read now and the drift text is stored. The missed-part text is kept apart, so the screen can hide it.
+      const s = scored && { ...scored, hint: driftHint(scored.samples.ink, scored.samples.guide, e.screenTransform()), missed: missedHint(scored.samples.ink, scored.samples.guide, step.tolerance) };
       setRun((prev) => {
         if (prev.lesson !== r.lesson || prev.stepIdx !== r.stepIdx) return prev;
         const status: StepStatus = s?.passed ? 'passed' : final && s ? 'failed' : 'drawing';

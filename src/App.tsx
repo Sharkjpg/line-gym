@@ -5,6 +5,7 @@ import { LayerId, LogEntry, MAX_SIZE, MIN_SIZE, ToolId, TOOL_INFO } from './engi
 import { buildReviewLesson, LESSONS, REVIEW_ID } from './lessons';
 import { LIBRARY, RefItem } from './library';
 import { useDrillRunner } from './modes/useDrillRunner';
+import { shownHint } from './scoring/missed';
 import { useLessonRunner } from './modes/useLessonRunner';
 import { db, newId, SavedSketch } from './store/db';
 import { dailyReview, dayKey, liveStreak, loadProgress, pickReview, Progress, saveProgress, weakSpots } from './store/progress';
@@ -229,9 +230,9 @@ export default function App() {
   }, [importFiles]);
 
   // ───────── modes ─────────
-  // Drift and missed-part hints name canvas directions, which match the screen only in the plain view.
+  // Missed-part hints name page directions, which match the screen only in the plain view.
   const upright = rotation === 0 && !flipped;
-  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, upright, setGuides, onStepTool: setTool });
+  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides, onStepTool: setTool });
   const drill = useDrillRunner({ engine: getEngine, refs: allRefs, setRef: (r) => loadRef(r), setGuides, progress, setProgress });
 
   const switchMode = useCallback(
@@ -565,7 +566,7 @@ export default function App() {
         onSave={saveSketch}
       />
     ) : (
-      <LessonHud lesson={run.lesson} stepIdx={run.stepIdx} status={run.status} current={run.current} hint={upright ? run.current?.hint : null} onNext={lesson.next} onRetry={lesson.retryStep} onSkip={lesson.skip} />
+      <LessonHud lesson={run.lesson} stepIdx={run.stepIdx} status={run.status} current={run.current} hint={shownHint(run.current, upright)} onNext={lesson.next} onRetry={lesson.retryStep} onSkip={lesson.skip} />
     );
   } else if (mode === 'lessons') {
     bottomOverlay = (

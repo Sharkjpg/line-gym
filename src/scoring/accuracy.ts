@@ -165,7 +165,6 @@ export function scoreStrokes(target: Point[][], strokes: Point[][], opts: ScoreO
     for (const t of dense) {
       total++;
       guide.push(t);
-      // Only samples that pass the traced rule count towards coverage.
       if (traced(t)) hit++;
     }
   }

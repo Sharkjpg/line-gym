@@ -18,7 +18,7 @@ export function LessonHud({
   stepIdx: number;
   status: StepStatus;
   current: StrokeScore | null;
-  /** Direction to correct. Null hides the line: no clear drift, or a rotated or flipped canvas. */
+  /** Direction to correct. Null hides the line: no clear drift. */
   hint?: string | null;
   onNext: () => void;
   onRetry: () => void;
