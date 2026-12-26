@@ -9,7 +9,7 @@ const level = (off: (i: number) => number): Point[] => Array.from({ length: 50 }
 const upright = (off: (i: number) => number): Point[] => level(off).map((p) => ({ x: p.y, y: p.x }));
 /** Hint for level ink against a straight level guide. */
 const hint = (off: (i: number) => number) => driftHint(level(off), level(() => 0));
-
+// A steady 6 px shift on a level and an upright guide covers all four directions.
 it('names the side the ink sits on', () => {
   expect(hint(() => 6)).toBe('Your line sits about 6 px too low');
   expect(hint(() => -6)).toBe('Your line sits about 6 px too high');
