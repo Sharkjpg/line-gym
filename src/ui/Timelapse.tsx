@@ -33,6 +33,8 @@ const LENGTHS = [
   { id: 0, label: 'Real pace' },
 ];
 
+// Player dialog: replays the log on a canvas and records that same canvas for the video, so constructionOpacity
+// (the Layers panel value; 0.8 when omitted, matching the app default) applies to the construction layer in both.
 export function TimelapsePlayer({ log, title, constructionOpacity = 0.8, onClose }: { log: LogEntry[]; title: string; constructionOpacity?: number; onClose: () => void }) {
   const { events, total } = useMemo(() => buildSchedule(log), [log]);
   const strokeCount = useMemo(() => log.filter((e) => e.kind === 'stroke').length, [log]);
