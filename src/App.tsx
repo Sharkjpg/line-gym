@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { copyCanvasImage } from './engine/copyImage';
 import type { BrushState, DrawingEngine } from './engine/DrawingEngine';
 import { defaultVanishingPoints } from './engine/perspective';
 import { LayerId, LogEntry, MAX_SIZE, MIN_SIZE, ToolId, TOOL_INFO } from './engine/types';
@@ -27,6 +28,9 @@ const MODES: { id: Mode; label: string; icon: string }[] = [
 ];
 
 const DEFAULT_VIEW: RefView = { opacity: 0.45, scale: 1, x: 0, y: 0, flip: false, gray: false, contrast: false, invert: false };
+
+/** Flattening options shared by PNG export and Copy image, so both give the same picture. */
+const EXPORT_OPTS = { scale: 2, background: '#16161a' };
 
 function isTyping(t: EventTarget | null) {
   const el = t as HTMLElement | null;
@@ -305,7 +309,7 @@ export default function App() {
   const exportPng = useCallback(() => {
     const e = engineRef.current;
     if (!e) return;
-    const c = e.exportCanvas({ scale: 2, background: '#16161a' });
+    const c = e.exportCanvas(EXPORT_OPTS);
     c.toBlob((blob) => {
       if (!blob) return;
       const a = document.createElement('a');
@@ -316,6 +320,15 @@ export default function App() {
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }, 'image/png');
   }, []);
+
+  /** Copy the flattened page to the clipboard. It only reads the engine, so layers, undo and timelapse stay as they are. */
+  const copyImage = useCallback(async () => {
+    const e = engineRef.current;
+    // Match PNG export eligibility, including a page with only the background.
+    if (!e) return;
+    const ok = await copyCanvasImage(e.exportCanvas(EXPORT_OPTS));
+    flash(ok ? 'Image copied to the clipboard' : 'Could not copy the image');
+  }, [flash]);
 
   const saveSketch = useCallback(async () => {
     const e = engineRef.current;
@@ -377,6 +390,14 @@ export default function App() {
     if (ctrl && (k === 'y' || k === 'Y')) {
       e.preventDefault();
       redo();
+      return;
+    }
+    // Ctrl/Cmd+Shift+C copies the image. Plain Ctrl+C stays with the browser; lower-casing covers Caps Lock.
+    if (ctrl && e.shiftKey && !e.altKey && k.toLowerCase() === 'c') {
+      // Consume the shortcut before the renderer can apply its default action.
+      e.preventDefault();
+      // Holding the keys down must not queue a full-size render per repeat.
+      if (!e.repeat) copyImage();
       return;
     }
     if (ctrl || e.altKey) return;
@@ -639,6 +660,7 @@ export default function App() {
         onRedo={redo}
         onClear={clearActive}
         onExport={exportPng}
+        onCopy={copyImage}
         onSave={saveSketch}
         hasRef={!!activeRef}
         refVisible={vis.reference}

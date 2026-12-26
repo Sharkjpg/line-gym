@@ -22,6 +22,7 @@ The installers are not code-signed, so Windows SmartScreen may warn on first lau
 - **Tools:** Fine Liner, Sketch Pencil (textured and buildable), Construction Blue Pen, Soft Eraser and Hard Eraser. Size and opacity sliders, and a palette of off-white, warm gray, construction cyan, amber and crimson.
 - **Layers:** Reference / Guide (locked, with opacity, scale and flip), Construction and Final Ink.
 - At least 100 undo steps, clear layer, export to PNG, and saved sketches.
+- **Copy image:** press Ctrl+Shift+C (Cmd+Shift+C on macOS) or the Copy button to put the drawing on the clipboard as a PNG, identical to the exported one, ready to paste into a chat, document or image editor.
 - **Zoom** up to 1600% for detail work: scroll to zoom at the cursor, + and − keys, or the zoom control in the corner. Pan with Shift+scroll, the middle or right mouse button, the pen's barrel button, or by holding Space while zoomed in.
 - The erasers show a circle at the pen position, sized to the eraser, so you can see exactly what will be erased.
 - **Rotate the canvas** in 15° steps with R and Shift+R, or the arrows in the corner control. Click the angle to put it back to 0°. Strokes still land where the pen is.
