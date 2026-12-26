@@ -229,9 +229,7 @@ export default function App() {
   }, [importFiles]);
 
   // ───────── modes ─────────
-  // Drift hints name canvas directions, which match the screen only in the plain view.
-  const upright = rotation === 0 && !flipped;
-  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, upright, setGuides, onStepTool: setTool });
+  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides, onStepTool: setTool });
   const drill = useDrillRunner({ engine: getEngine, refs: allRefs, setRef: (r) => loadRef(r), setGuides, progress, setProgress });
 
   const switchMode = useCallback(
@@ -565,7 +563,7 @@ export default function App() {
         onSave={saveSketch}
       />
     ) : (
-      <LessonHud lesson={run.lesson} stepIdx={run.stepIdx} status={run.status} current={run.current} hint={upright ? run.current?.hint : null} onNext={lesson.next} onRetry={lesson.retryStep} onSkip={lesson.skip} />
+      <LessonHud lesson={run.lesson} stepIdx={run.stepIdx} status={run.status} current={run.current} hint={run.current?.hint} onNext={lesson.next} onRetry={lesson.retryStep} onSkip={lesson.skip} />
     );
   } else if (mode === 'lessons') {
     bottomOverlay = (

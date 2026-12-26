@@ -166,6 +166,11 @@ export class DrawingEngine {
     this.screen = { rot: (rotDeg * Math.PI) / 180, scale: scale || 1, flip };
   }
 
+  /** The rotation (radians), scale and mirror last set above: how the user currently sees the page. */
+  screenTransform() {
+    return this.screen;
+  }
+
   setPerspective(g: PerspectiveGuide | null, snapAlways = false) {
     this.persp = g && g.vps.length ? g : null;
     this.snapAlways = snapAlways;
