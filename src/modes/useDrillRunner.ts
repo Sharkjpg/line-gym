@@ -23,6 +23,18 @@ export interface DrillRound {
   thumb: string | null;
 }
 
+/** Whole-session aggregates, kept apart from the capped thumbnail history. */
+export interface DrillTotals {
+  count: number; // every completed round
+  scored: number; // rounds with a non-null score
+  sum: number; // sum of those scores
+}
+
+const EMPTY_TOTALS: DrillTotals = { count: 0, scored: 0, sum: 0 };
+
+/** Rounded mean over scored rounds only; null when nothing was scored. */
+export const drillAverage = (t: DrillTotals) => (t.scored ? Math.round(t.sum / t.scored) : null);
+
 export function useDrillRunner(opts: {
   engine: () => DrawingEngine | null;
   refs: RefItem[];
@@ -37,12 +49,14 @@ export function useDrillRunner(opts: {
   const [remaining, setRemaining] = useState(0);
   const [rounds, setRounds] = useState<DrillRound[]>([]);
   const [target, setTarget] = useState<DrillTarget | null>(null);
+  // Render copy of the session aggregates; the authoritative copy lives in `st`.
+  const [totals, setTotals] = useState<DrillTotals>(EMPTY_TOTALS);
   const [roundTitle, setRoundTitle] = useState('');
   const [lastScore, setLastScore] = useState<number | null>(null);
 
   const o = useRef(opts);
   o.current = opts;
-  const st = useRef({ start: 0, roundStart: 0, deadline: 0, pausedLeft: 0, idx: 0, deck: [] as RefItem[], target: null as DrillTarget | null, config });
+  const st = useRef({ start: 0, roundStart: 0, deadline: 0, pausedLeft: 0, idx: 0, deck: [] as RefItem[], target: null as DrillTarget | null, config, active: false, totals: EMPTY_TOTALS });
   st.current.config = config;
 
   const pickRefs = (cfg: DrillConfig) => {
@@ -85,6 +99,8 @@ export function useDrillRunner(opts: {
 
   const endRound = useCallback(() => {
     const s = st.current;
+    // A stopped session accepts no more rounds (e.g. a late timer tick).
+    if (!s.active) return;
     const e = o.current.engine();
     let score: number | null = null;
     if (s.target && e) {
@@ -100,12 +116,24 @@ export function useDrillRunner(opts: {
       }
     }
     setLastScore(score);
-    setRounds((r) => [...r, { index: s.idx++, title: s.target?.title ?? '', score, thumb }].slice(-24));
+    // Count the round in the ref right away so stop() can read it synchronously.
+    // Unscored (null) rounds count as rounds but stay out of the average.
+    const t = s.totals;
+    s.totals = { count: t.count + 1, scored: t.scored + (score == null ? 0 : 1), sum: t.sum + (score ?? 0) };
+    setTotals(s.totals);
+    // Built outside the updater: beginRound() may replace s.target before React runs it.
+    const round: DrillRound = { index: s.idx++, title: s.target?.title ?? '', score, thumb };
+    // Only the thumbnail history is capped.
+    setRounds((r) => [...r, round].slice(-24));
   }, []);
 
   const start = useCallback(() => {
     st.current.idx = 0;
     st.current.deck = [];
+    // Open a new session with fresh aggregates.
+    st.current.active = true;
+    st.current.totals = EMPTY_TOTALS;
+    setTotals(EMPTY_TOTALS);
     setRounds([]);
     setRunning(true);
     setPaused(false);
@@ -113,21 +141,18 @@ export function useDrillRunner(opts: {
   }, [beginRound]);
 
   const stop = useCallback(() => {
-    if (!running) return;
+    // The ref flips immediately, so a repeated stop() before re-render cannot save twice.
+    if (!st.current.active) return;
+    // Close the final round first so it is part of the saved totals.
     endRound();
+    st.current.active = false;
     setRunning(false);
     setPaused(false);
     o.current.setGuides({ done: [] });
-    // Record the session (rounds are appended asynchronously; compute from state on next tick).
-    setTimeout(() => {
-      setRounds((rs) => {
-        const scored = rs.filter((r) => r.score != null).map((r) => r.score as number);
-        const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
-        if (rs.length) o.current.setProgress(recordDrillSession(o.current.progress, rs.length, avg));
-        return rs;
-      });
-    }, 0);
-  }, [running, endRound]);
+    // Persist once, outside any React state updater (updaters may be re-run).
+    const t = st.current.totals;
+    o.current.setProgress(recordDrillSession(o.current.progress, t.count, drillAverage(t)));
+  }, [endRound]);
 
   const skip = useCallback(() => {
     if (!running) return;
@@ -177,5 +202,5 @@ export function useDrillRunner(opts: {
     setLastScore(res ? res.score : null);
   }, [running]);
 
-  return { config, setConfig, running, paused, remaining, rounds, target, roundTitle, lastScore, start, stop, skip, togglePause, onStroke };
+  return { config, setConfig, running, paused, remaining, rounds, totals, target, roundTitle, lastScore, start, stop, skip, togglePause, onStroke };
 }

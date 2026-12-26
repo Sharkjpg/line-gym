@@ -515,7 +515,8 @@ export default function App() {
       />
     );
   } else if (mode === 'drills') {
-    sidebar = <DrillPanel config={drill.config} onConfig={drill.setConfig} running={drill.running} onStart={drill.start} onStop={drill.stop} rounds={drill.rounds} />;
+    // `totals` covers the whole session; `rounds` is only the recent thumbnail history.
+    sidebar = <DrillPanel config={drill.config} onConfig={drill.setConfig} running={drill.running} onStart={drill.start} onStop={drill.stop} rounds={drill.rounds} totals={drill.totals} />;
   } else {
     sidebar = (
       <SketchbookPanel
