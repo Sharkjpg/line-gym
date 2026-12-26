@@ -14,7 +14,8 @@ let canvases: FakeCanvas[] = [];
 function fakeCanvas() {
   // Only the style matters to these tests, so every drawing call is a no-op.
   const noop = () => {};
-  const ctx = { save: noop, restore: noop, setTransform: noop, clearRect: noop, beginPath: noop, arc: noop, fill: noop };
+  // clearAll reads the size from ctx.canvas; zero is enough because nothing is rasterised.
+  const ctx = { canvas: { width: 0, height: 0 }, save: noop, restore: noop, setTransform: noop, clearRect: noop, beginPath: noop, arc: noop, fill: noop };
   const canvas = { style: {} as FakeCanvas['style'], getContext: () => ctx, remove: noop };
   canvases.push(canvas);
   return canvas;
