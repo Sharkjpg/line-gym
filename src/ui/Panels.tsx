@@ -4,7 +4,7 @@ import { RefItem, REF_CATEGORIES } from '../library';
 import type { Progress } from '../store/progress';
 import type { PerspectiveSettings } from '../store/settings';
 import type { SavedSketch } from '../store/db';
-import type { DrillConfig } from '../modes/useDrillRunner';
+import { DrillConfig, DrillTotals, drillAverage } from '../modes/useDrillRunner';
 import type { DrillShape } from '../drills/generate';
 import type { RefView, SheetLayers } from './Stage';
 import { Icon } from './Icon';
@@ -343,9 +343,10 @@ const SHAPES: { id: DrillShape; label: string }[] = [
   { id: 'boxes', label: 'Rotating boxes' },
 ];
 
-export function DrillPanel({ config, onConfig, running, onStart, onStop, rounds }: { config: DrillConfig; onConfig: (c: DrillConfig) => void; running: boolean; onStart: () => void; onStop: () => void; rounds: { title: string; score: number | null; thumb: string | null }[] }) {
-  const scored = rounds.filter((r) => r.score != null).map((r) => r.score as number);
-  const avg = scored.length ? Math.round(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
+// Drill setup controls plus the session summary: round count, average and recent thumbnails.
+export function DrillPanel({ config, onConfig, running, onStart, onStop, rounds, totals }: { config: DrillConfig; onConfig: (c: DrillConfig) => void; running: boolean; onStart: () => void; onStop: () => void; rounds: { title: string; score: number | null; thumb: string | null }[]; totals: DrillTotals }) {
+  // Heading figures cover the whole session; `rounds` holds only the latest thumbnails.
+  const avg = drillAverage(totals);
   return (
     <div>
       <Section title="Timed warmup">
@@ -410,7 +411,7 @@ export function DrillPanel({ config, onConfig, running, onStart, onStop, rounds 
         )}
       </Section>
       {rounds.length > 0 && (
-        <Section title={`This session · ${rounds.length} rounds`} right={avg != null ? <span className="text-xs text-cyan">avg {avg}%</span> : undefined}>
+        <Section title={`This session · ${totals.count} rounds`} right={avg != null ? <span className="text-xs text-cyan">avg {avg}%</span> : undefined}>
           <div className="grid grid-cols-3 gap-1.5">
             {rounds.map((r, i) => (
               <div key={i} className="relative overflow-hidden rounded bg-canvas ring-1 ring-edge">
