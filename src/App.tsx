@@ -229,7 +229,6 @@ export default function App() {
   }, [importFiles]);
 
   // ───────── modes ─────────
-  // Drift hints name canvas directions, which match the screen only in the plain view.
   const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides, onStepTool: setTool });
   const drill = useDrillRunner({ engine: getEngine, refs: allRefs, setRef: (r) => loadRef(r), setGuides, progress, setProgress });
 
