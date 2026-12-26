@@ -33,7 +33,8 @@ const LENGTHS = [
   { id: 0, label: 'Real pace' },
 ];
 
-export function TimelapsePlayer({ log, title, constructionOpacity = 0.8, onClose }: { log: LogEntry[]; title: string; constructionOpacity?: number; onClose: () => void }) {
+// `constructionOpacity` is the layer's current alpha, applied once per frame in `draw`; without it the layer replays at 1.
+export function TimelapsePlayer({ log, title, constructionOpacity = 1, onClose }: { log: LogEntry[]; title: string; constructionOpacity?: number; onClose: () => void }) {
   const { events, total } = useMemo(() => buildSchedule(log), [log]);
   const strokeCount = useMemo(() => log.filter((e) => e.kind === 'stroke').length, [log]);
   const [length, setLength] = useState(20);
