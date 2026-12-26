@@ -343,6 +343,7 @@ const SHAPES: { id: DrillShape; label: string }[] = [
   { id: 'boxes', label: 'Rotating boxes' },
 ];
 
+// Drill setup controls plus the session summary: round count, average and recent thumbnails.
 export function DrillPanel({ config, onConfig, running, onStart, onStop, rounds, totals }: { config: DrillConfig; onConfig: (c: DrillConfig) => void; running: boolean; onStart: () => void; onStop: () => void; rounds: { title: string; score: number | null; thumb: string | null }[]; totals: DrillTotals }) {
   // Heading figures cover the whole session; `rounds` holds only the latest thumbnails.
   const avg = drillAverage(totals);

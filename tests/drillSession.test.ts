@@ -41,6 +41,7 @@ vi.mock('../src/modes/useLessonRunner', () => ({
   scoreEngineStrokes: () => (hooks.next == null ? null : { score: hooks.next }),
 }));
 
+// Stands in for the app's saved progress; setProgress writes it and the hook reads it on the next render.
 let progress: Progress;
 const setProgress = vi.fn((p: Progress) => void (progress = p));
 // No engine means an unscored round; `hooks.next` toggles between the two.
@@ -64,18 +65,22 @@ const session = (scores: (number | null)[]) => {
   render().start();
   scores.forEach((score, i) => {
     hooks.next = score;
+    // Every round but the last ends with skip(), which records it and advances the session.
     if (i < scores.length - 1) render().skip();
+    // The last round ends with stop(), which records it and saves the session to progress.
     else render().stop();
   });
   return render();
 };
 
+// Clear hook state, saved progress and call counts so no test inherits another's session.
 beforeEach(() => {
   hooks.slots = [];
   progress = emptyProgress();
   setProgress.mockClear();
 });
 
+// Session totals must stay complete even though the thumbnail history is capped.
 describe('drill session totals', () => {
   it('keeps all 25 rounds while capping thumbnails at 24', () => {
     // The first round is the one that falls out of the history.
@@ -90,11 +95,13 @@ describe('drill session totals', () => {
     expect(html).toContain('avg 52%');
   });
 
+  // A round with no score adds to the round count but must not drag the average down.
   it('excludes unscored rounds from the average but counts them', () => {
     session([80, null, 90, null]);
     expect(progress.drills).toEqual({ rounds: 4, sessions: 1, bestAvg: 85 });
   });
 
+  // Totals belong to one session, while saved progress accumulates across sessions.
   it('resets between sessions and saves each exactly once', () => {
     session([90, 90]);
     // A repeated stop on an ended session must not save again.
