@@ -25,6 +25,8 @@ interface LayerState {
   strokes: Stroke[];
   baked: HTMLCanvasElement | null;
   visible: boolean;
+  /** Layer alpha in [0, 1], used on screen (CSS) and again when exporting. */
+  opacity: number;
 }
 
 export interface BrushState {
@@ -100,7 +102,7 @@ export class DrawingEngine {
     };
     const mkLayer = (id: LayerId): LayerState => {
       const canvas = make('lg-' + id);
-      return { id, canvas, ctx: canvas.getContext('2d')!, strokes: [], baked: null, visible: true };
+      return { id, canvas, ctx: canvas.getContext('2d')!, strokes: [], baked: null, visible: true, opacity: 1 };
     };
     this.layers = { construction: mkLayer('construction'), ink: mkLayer('ink') };
     this.live = make('lg-live');
@@ -539,7 +541,11 @@ export class DrawingEngine {
   }
 
   setLayerOpacity(id: LayerId, opacity: number) {
-    this.layers[id].canvas.style.opacity = String(opacity);
+    // Clamp first: canvas globalAlpha silently ignores out-of-range values, which would break export.
+    const clamped = Math.min(1, Math.max(0, opacity));
+    // Remember it for exportCanvas, which draws the bitmaps and never sees CSS.
+    this.layers[id].opacity = clamped;
+    this.layers[id].canvas.style.opacity = String(clamped);
   }
 
   // ───────────── queries ─────────────
@@ -585,7 +591,11 @@ export class DrawingEngine {
       const tctx = tmp.getContext('2d')!;
       tctx.setTransform(scale, 0, 0, scale, 0, 0);
       this.renderLayerInto(tctx, layer);
+      // Composite at the layer's on-screen alpha; save/restore keeps it off the next layer.
+      ctx.save();
+      ctx.globalAlpha = layer.opacity;
       ctx.drawImage(tmp, 0, 0);
+      ctx.restore();
     }
     return out;
   }
