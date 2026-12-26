@@ -4,15 +4,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DrawingEngine, type BrushState } from '../src/engine/DrawingEngine';
 import type { LayerId } from '../src/engine/types';
 
+/** The only canvas property these tests read. */
+type FakeCanvas = { style: Record<string, string> };
+
 /** Canvases in creation order; the engine makes construction, ink, then live. */
-let canvases: ReturnType<typeof fakeCanvas>[] = [];
+let canvases: FakeCanvas[] = [];
 
 /** Minimal canvas: its context accepts the drawing calls of a single-dot liner stroke. */
 function fakeCanvas() {
   // Only the style matters to these tests, so every drawing call is a no-op.
   const noop = () => {};
   const ctx = { save: noop, restore: noop, setTransform: noop, clearRect: noop, beginPath: noop, arc: noop, fill: noop };
-  const canvas = { style: {} as Record<string, string>, getContext: () => ctx, remove: noop };
+  const canvas = { style: {} as FakeCanvas['style'], getContext: () => ctx, remove: noop };
   canvases.push(canvas);
   return canvas;
 }
