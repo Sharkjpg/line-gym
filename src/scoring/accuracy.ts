@@ -97,6 +97,11 @@ class PointGrid {
   }
 }
 
+/** Resample strokes evenly so fast (sparse) and slow (dense) ones weigh the same. Shared by the score and the drift hint. */
+export function sampleInk(strokes: Point[][], spacing = 4): Point[] {
+  return strokes.flatMap((s) => resample(s, spacing));
+}
+
 /**
  * Score drawn strokes against a target.
  * @param target  Points sampled along the target path, one array per subpath.
@@ -109,12 +114,7 @@ export function scoreStrokes(target: Point[][], strokes: Point[][], opts: ScoreO
   const empty: StrokeScore = { score: 0, avgError: Infinity, coverage: 0, precision: 0, drawnPoints: 0, passed: false };
   if (targets.length === 0) return empty;
 
-  // Resample drawn strokes so fast (sparse) and slow (dense) strokes weigh the same.
-  const drawn: Point[] = [];
-  for (const s of strokes) {
-    if (s.length === 0) continue;
-    for (const p of resample(s, spacing)) drawn.push(p);
-  }
+  const drawn = sampleInk(strokes, spacing);
   if (drawn.length < 2) return { ...empty, drawnPoints: drawn.length };
 
   // Precision: mean capped distance from ink to target.
