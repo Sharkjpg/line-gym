@@ -544,6 +544,8 @@ export default function App() {
         title={drill.roundTitle}
         score={drill.lastScore}
         hint={drill.hint}
+        // Only geometry rounds have a target; reference rounds pass null and show no tip.
+        tip={drill.target?.tip ?? null}
         // The newest history entry is the round the drift line was measured on.
         lastRoundScore={drill.rounds[drill.rounds.length - 1]?.score ?? null}
         onPause={drill.togglePause}

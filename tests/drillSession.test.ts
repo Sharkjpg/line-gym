@@ -165,6 +165,31 @@ describe('drill drift hint', () => {
   });
 });
 
+// The coaching tip of the active shape is visible only while a session runs.
+describe('drill coaching tip', () => {
+  // Renders the HUD with a previous round's hint, so the tip's position relative to it can be checked.
+  const hud = (running: boolean, tip?: string | null) => {
+    // DrillHud requires its button handlers, but static markup never calls them.
+    const noop = () => {};
+    return renderToStaticMarkup(createElement(DrillHud, { running, paused: false, remaining: 0, total: 1, title: '', score: null, hint: 'Too low', lastRoundScore: 80, tip, onPause: noop, onSkip: noop, onStart: noop }));
+  };
+  const TIP = generateDrill('lines', 1).tip;
+
+  // The tip sits above the last-round line while running and is gone when stopped.
+  it('shows the tip only while running', () => {
+    const html = hud(true, TIP);
+    expect(html).toContain(TIP);
+    expect(html.indexOf(TIP)).toBeLessThan(html.indexOf('Last round'));
+    expect(hud(false, TIP)).not.toContain(TIP);
+  });
+
+  // A null or omitted tip adds no markup, matching what callers without the prop render.
+  it('renders nothing extra without a tip', () => {
+    expect(hud(true, null)).toBe(hud(true));
+    expect(hud(true, null)).not.toContain('max-w-xs');
+  });
+});
+
 // Without a drift hint the same line names the part of the guide that was left out.
 describe('drill missed-part hint', () => {
   // Starts a session, plays one scored round with exactly this ink and returns the shown line.
