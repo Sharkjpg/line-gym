@@ -35,6 +35,8 @@ export interface StrokeScore {
   precision: number;
   /** Number of drawn sample points used. */
   drawnPoints: number;
+  /** The ink and guide samples this score was measured on, so the drift hint reads the same points. */
+  samples: { ink: Point[]; guide: Point[] };
   passed: boolean;
 }
 
@@ -69,7 +71,7 @@ export function distanceToPolylines(p: Point, polylines: Point[][]): number {
 }
 
 /** Simple uniform grid for fast nearest-ink lookups when computing coverage. */
-class PointGrid {
+export class PointGrid {
   private cells = new Map<string, Point[]>();
   constructor(points: Point[], private cell: number) {
     for (const p of points) {
@@ -95,11 +97,21 @@ class PointGrid {
       }
     return false;
   }
-}
-
-/** Resample strokes evenly so fast (sparse) and slow (dense) ones weigh the same. Shared by the score and the drift hint. */
-export function sampleInk(strokes: Point[][], spacing = 4): Point[] {
-  return strokes.flatMap((s) => resample(s, spacing));
+  /** Exact nearest stored point. `best` is any stored point as first guess; a close one rules out most cells at once. */
+  nearest(p: Point, best: Point): Point {
+    let bestSq = (best.x - p.x) ** 2 + (best.y - p.y) ** 2;
+    // Gap along one axis between v and the cell that holds w (0 inside it).
+    const gap = (v: number, w: number) => Math.max(0, Math.abs(v - (Math.floor(w / this.cell) + 0.5) * this.cell) - this.cell / 2);
+    for (const points of this.cells.values()) {
+      // A cell no closer than `best` cannot hold a closer point.
+      if (gap(p.x, points[0].x) ** 2 + gap(p.y, points[0].y) ** 2 >= bestSq) continue;
+      for (const q of points) {
+        const sq = (q.x - p.x) ** 2 + (q.y - p.y) ** 2;
+        if (sq < bestSq) [best, bestSq] = [q, sq];
+      }
+    }
+    return best;
+  }
 }
 
 /**
@@ -111,10 +123,15 @@ export function scoreStrokes(target: Point[][], strokes: Point[][], opts: ScoreO
   const tol = opts.tolerance ?? DEFAULT_TOLERANCE;
   const spacing = opts.spacing ?? 4;
   const targets = target.filter((t) => t.length > 0);
-  const empty: StrokeScore = { score: 0, avgError: Infinity, coverage: 0, precision: 0, drawnPoints: 0, passed: false };
+  const empty: StrokeScore = { score: 0, avgError: Infinity, coverage: 0, precision: 0, drawnPoints: 0, samples: { ink: [], guide: [] }, passed: false };
   if (targets.length === 0) return empty;
 
-  const drawn = sampleInk(strokes, spacing);
+  // Resample drawn strokes so fast (sparse) and slow (dense) strokes weigh the same.
+  const drawn: Point[] = [];
+  for (const s of strokes) {
+    if (s.length === 0) continue;
+    for (const p of resample(s, spacing)) drawn.push(p);
+  }
   if (drawn.length < 2) return { ...empty, drawnPoints: drawn.length };
 
   // Precision: mean capped distance from ink to target.
@@ -132,6 +149,7 @@ export function scoreStrokes(target: Point[][], strokes: Point[][], opts: ScoreO
   // Coverage: share of target samples with ink within 1.5 × tolerance.
   const reach = tol * 1.5;
   const grid = new PointGrid(drawn, reach);
+  const guide: Point[] = [];
   let total = 0;
   let hit = 0;
   for (const pl of targets) {
@@ -139,6 +157,7 @@ export function scoreStrokes(target: Point[][], strokes: Point[][], opts: ScoreO
     const dense = resample(pl, Math.min(spacing * 1.5, tol / 2));
     for (const t of dense) {
       total++;
+      guide.push(t);
       if (grid.hasWithin(t, reach)) hit++;
     }
   }
@@ -151,6 +170,7 @@ export function scoreStrokes(target: Point[][], strokes: Point[][], opts: ScoreO
     coverage,
     precision,
     drawnPoints: drawn.length,
+    samples: { ink: drawn, guide },
     passed: score >= PASS_THRESHOLD,
   };
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DrawingEngine } from '../engine/DrawingEngine';
 import { Lesson, lessonById } from '../lessons';
-import { gradeFor, lessonScore, sampleInk, scoreStrokes, StrokeScore } from '../scoring/accuracy';
+import { gradeFor, lessonScore, scoreStrokes, StrokeScore } from '../scoring/accuracy';
 import { driftHint } from '../scoring/drift';
 import { sampleSvgPathDom, Point } from '../scoring/path';
 import { Progress, recordLesson, recordReview } from '../store/progress';
@@ -95,9 +95,8 @@ export function useLessonRunner(opts: {
       if (!r.lesson || r.complete || !e) return null;
       const step = r.lesson.steps[r.stepIdx];
       const scored = scoreEngineStrokes(e, stepStart.current, targets[r.stepIdx], step.tolerance);
-      // Same ink and guide samples as the score. A turned or mirrored view would make the direction wrong, so skip it.
-      const hint = scored && optsRef.current.upright ? driftHint(sampleInk(e.strokesSince(stepStart.current).map((k) => k.points)), targets[r.stepIdx].flat()) : null;
-      const s = scored && { ...scored, hint };
+      // A turned or mirrored view would make the direction wrong on screen, so it gets no hint.
+      const s = scored && { ...scored, hint: optsRef.current.upright ? driftHint(scored.samples.ink, scored.samples.guide) : null };
       setRun((prev) => {
         if (prev.lesson !== r.lesson || prev.stepIdx !== r.stepIdx) return prev;
         const status: StepStatus = s?.passed ? 'passed' : final && s ? 'failed' : 'drawing';

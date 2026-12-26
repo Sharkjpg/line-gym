@@ -18,7 +18,7 @@ export function LessonHud({
   stepIdx: number;
   status: StepStatus;
   current: StrokeScore | null;
-  /** Direction to correct, or null to show nothing. */
+  /** Direction to correct. Null hides the line: no clear drift, or a rotated or flipped canvas. */
   hint?: string | null;
   onNext: () => void;
   onRetry: () => void;
@@ -45,11 +45,7 @@ export function LessonHud({
             <span>{step.title}</span>
           </div>
           <div className="text-xs text-zinc-400">{step.tip}</div>
-          {
-            // One-line correction, shown only when the scored ink leans clearly to one side.
-            // The caller passes null while the canvas is rotated or flipped, because the direction would be wrong on screen.
-            hint && <div className="text-xs text-amber">{hint}</div>
-          }
+          {hint && <div className="text-xs text-amber">{hint}</div>}
         </div>
         <div className={'w-24 text-center ' + tone} title={current ? `Average error ${current.avgError.toFixed(1)}px · coverage ${Math.round(current.coverage * 100)}%` : 'Trace the dashed cyan guide'}>
           <div className="text-2xl font-semibold tabular-nums">{current ? `${current.score}%` : '--'}</div>
