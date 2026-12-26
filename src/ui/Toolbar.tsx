@@ -22,6 +22,8 @@ interface Props {
   onRedo: () => void;
   onClear: () => void;
   onExport: () => void;
+  /** Copy the flattened drawing to the clipboard as a PNG. */
+  onCopy: () => void;
   onSave: () => void;
   hasRef: boolean;
   refVisible: boolean;
@@ -141,6 +143,11 @@ export function Toolbar(p: Props) {
         </button>
         <button className="btn" title="Export PNG" onClick={p.onExport}>
           <Icon name="download" />
+        </button>
+        {/* The image icon also marks the reference toggle, so this button always shows its label. */}
+        <button className="btn" title="Copy image (Ctrl+Shift+C, or Cmd+Shift+C on macOS)" onClick={p.onCopy}>
+          <Icon name="image" />
+          <span>Copy</span>
         </button>
       </div>
     </div>
