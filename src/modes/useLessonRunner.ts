@@ -3,14 +3,15 @@ import type { DrawingEngine } from '../engine/DrawingEngine';
 import { Lesson, lessonById } from '../lessons';
 import { gradeFor, lessonScore, scoreStrokes, StrokeScore } from '../scoring/accuracy';
 import { driftHint } from '../scoring/drift';
+import { missedHint } from '../scoring/missed';
 import { sampleSvgPathDom, Point } from '../scoring/path';
 import { Progress, recordLesson, recordReview } from '../store/progress';
 import type { Guides } from '../ui/Stage';
 
 export type StepStatus = 'drawing' | 'passed' | 'failed';
 
-/** A step's score plus the way its ink drifts (null: no clear direction). One object, so clearing the score clears the hint. */
-export type StepScore = StrokeScore & { hint: string | null };
+/** A step's score plus its drift and missed-part hints (null: none). One object, so clearing the score clears both. */
+export type StepScore = StrokeScore & { hint: string | null; missed: string | null };
 
 export interface LessonRun {
   lesson: Lesson | null;
@@ -93,8 +94,8 @@ export function useLessonRunner(opts: {
       if (!r.lesson || r.complete || !e) return null;
       const step = r.lesson.steps[r.stepIdx];
       const scored = scoreEngineStrokes(e, stepStart.current, targets[r.stepIdx], step.tolerance);
-      // The view is read now and the finished text is stored, so turning the canvas later leaves this hint as it was.
-      const s = scored && { ...scored, hint: driftHint(scored.samples.ink, scored.samples.guide, e.screenTransform()) };
+      // The view is read now and the drift text is stored. The missed-part text is kept apart, so the screen can hide it.
+      const s = scored && { ...scored, hint: driftHint(scored.samples.ink, scored.samples.guide, e.screenTransform()), missed: missedHint(scored.samples.ink, scored.samples.guide, step.tolerance) };
       setRun((prev) => {
         if (prev.lesson !== r.lesson || prev.stepIdx !== r.stepIdx) return prev;
         const status: StepStatus = s?.passed ? 'passed' : final && s ? 'failed' : 'drawing';
