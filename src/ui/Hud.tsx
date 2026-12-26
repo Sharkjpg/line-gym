@@ -134,6 +134,8 @@ export function DrillHud({
   // The hint line (drift or missed part) and its round's score are passed separately from the live `score` above.
   hint,
   lastRoundScore,
+  // Coaching advice for the shape being drawn; optional so callers may leave it out.
+  tip,
   onPause,
   onSkip,
   onStart,
@@ -148,6 +150,8 @@ export function DrillHud({
   hint: string | null;
   /** Score of that round, shown with the line since `score` belongs to the round in progress. */
   lastRoundScore: number | null;
+  /** Coaching tip of the active geometry shape; absent or null hides it. */
+  tip?: string | null;
   onPause: () => void;
   onSkip: () => void;
   onStart: () => void;
@@ -181,8 +185,10 @@ export function DrillHud({
             </button>
           )}
         </div>
+        {/* Shown only during a running session, so advice never lingers after the drill ends. The width cap wraps long tips. */}
+        {running && tip && <div className="max-w-xs rounded-lg border border-edge bg-panel/90 px-3 py-1 text-right text-xs text-zinc-400 backdrop-blur">{tip}</div>}
         {/*
-          * Renders only when a completed round left a hint line, as a second row under the controls.
+          * Renders only when a completed round left a hint line, as a row under the controls and any tip.
           * Outlasts the round it describes (and the session), in the lesson hint's text style.
           */}
         {hint && (
