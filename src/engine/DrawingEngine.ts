@@ -257,7 +257,9 @@ export class DrawingEngine {
     // their opacity is applied once, evenly, when the stroke is committed.
     const target = info.eraser ? layer.ctx : this.liveCtx;
     if (!info.eraser) {
-      this.live.style.opacity = String(b.opacity);
+      // The live canvas is not inside the layer canvas, so fold the layer alpha in here
+      // to make the stroke look the same while drawing as after it is committed.
+      this.live.style.opacity = String(b.opacity * layer.opacity);
       this.live.style.zIndex = b.layer === 'ink' ? '5' : '3';
       this.live.style.display = '';
       this.clearAll(this.liveCtx);
@@ -546,6 +548,13 @@ export class DrawingEngine {
     // Remember it for exportCanvas, which draws the bitmaps and never sees CSS.
     this.layers[id].opacity = clamped;
     this.layers[id].canvas.style.opacity = String(clamped);
+    // A pen stroke in progress on this layer previews on the live canvas, so update it too.
+    // Erasers are skipped: they draw straight onto the layer canvas and never use the live one.
+    const a = this.active;
+    if (a && a.stroke.layer === id && !TOOL_INFO[a.stroke.tool].eraser) {
+      // Use the stroke's own opacity: the brush may have changed since the pen went down.
+      this.live.style.opacity = String(a.stroke.opacity * clamped);
+    }
   }
 
   // ───────────── queries ─────────────
