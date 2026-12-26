@@ -41,7 +41,8 @@ export function missedHint(ink: Point[], guide: Point[], tolerance?: number, vie
     for (const p of seenGuide) [min, max] = [Math.min(min, p[axis]), Math.max(max, p[axis])];
     const size = max - min;
     const offset = seenMissed.reduce((sum, p) => sum + p[axis], 0) / seenMissed.length - (min + max) / 2;
-    if (size < MIN_BOX || Math.abs(offset) < MIN_OFFSET * size) return 0;
+    // Name no side when the box is too thin on this axis or the gap sits too close to its centre.
+    if (size < MIN_BOX ||Math.abs(offset) < MIN_OFFSET * size) return 0;
     const sign = Math.sign(offset);
     // Separate shapes can leave gaps on both sides, and the average would then name only the larger one.
     // Count missed samples as far out on the other side; enough of them make one named side misleading.

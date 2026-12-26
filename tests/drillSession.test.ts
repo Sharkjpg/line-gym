@@ -194,7 +194,8 @@ describe('drill missed-part hint', () => {
 
   // Three level bars stacked left, middle and right stand for a guide made of separate shapes.
   it('stays silent when separate shapes leave gaps on opposite sides', () => {
-    const bar = (x: number, n: number) => Array.from({ length: n }, (_, i) => ({ x: x + i * 4, y: 100 }));
+    // Builds a level run of n samples, 4 px apart, starting at x.
+    const bar =(x: number, n: number) => Array.from({ length: n }, (_, i) => ({ x: x + i * 4, y: 100 }));
     const [left, middle, right] = [bar(0, 10), bar(200, 20), bar(400, 20)];
     hooks.shapes = [left, middle, right];
     // Only the right bar is missing: its side holds for the whole round.
