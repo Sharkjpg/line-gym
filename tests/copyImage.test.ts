@@ -32,12 +32,21 @@ describe('copyCanvasImage', () => {
     expect(await copyCanvasImage(fakeCanvas(), () => Promise.reject(new Error('denied')))).toBe(false);
   });
 
-  // The default writer must wrap the blob in a ClipboardItem keyed by image/png.
-  it('uses navigator.clipboard with an image/png item by default', async () => {
-    const write = vi.fn(async (_items: { data: Record<string, Blob> }[]) => {});
+  // The browser must receive the write before the gesture ends, even with a pending encode.
+  it('starts the native write synchronously with a promised PNG', async () => {
+    type Data = Record<string, Promise<Blob>>;
+    const write = vi.fn(async ([item]: { data: Data }[]) => { await item.data['image/png']; });
     vi.stubGlobal('navigator', { clipboard: { write } });
-    vi.stubGlobal('ClipboardItem', class { constructor(public data: Record<string, Blob>) {} });
-    expect(await copyCanvasImage(fakeCanvas())).toBe(true);
-    expect(Object.keys(write.mock.calls[0][0][0].data)).toEqual(['image/png']);
+    vi.stubGlobal('ClipboardItem', class { constructor(public data: Data) {} });
+    // Hold the encoder callback until the clipboard has received the item.
+    let finish!: BlobCallback;
+    const result = copyCanvasImage({ toBlob: (cb) => { finish = cb; } });
+    expect(write).toHaveBeenCalledTimes(1);
+    const png = write.mock.calls[0][0][0].data['image/png'];
+    expect(png).toBeInstanceOf(Promise);
+    const blob = new Blob(['png'], { type: 'image/png' });
+    finish(blob);
+    expect(await result).toBe(true);
+    expect(await png).toBe(blob);
   });
 });

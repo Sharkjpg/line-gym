@@ -324,11 +324,8 @@ export default function App() {
   /** Copy the flattened page to the clipboard. It only reads the engine, so layers, undo and timelapse stay as they are. */
   const copyImage = useCallback(async () => {
     const e = engineRef.current;
-    // Keep whatever is on the clipboard rather than replacing it with a blank page.
-    if (!e || e.isEmpty()) {
-      flash('Nothing to copy yet');
-      return;
-    }
+    // Match PNG export eligibility, including a page with only the background.
+    if (!e) return;
     const ok = await copyCanvasImage(e.exportCanvas(EXPORT_OPTS));
     flash(ok ? 'Image copied to the clipboard' : 'Could not copy the image');
   }, [flash]);
@@ -397,7 +394,7 @@ export default function App() {
     }
     // Ctrl/Cmd+Shift+C copies the image. Plain Ctrl+C stays with the browser; lower-casing covers Caps Lock.
     if (ctrl && e.shiftKey && !e.altKey && k.toLowerCase() === 'c') {
-      // Browsers open their element inspector on this shortcut.
+      // Consume the shortcut before the renderer can apply its default action.
       e.preventDefault();
       // Holding the keys down must not queue a full-size render per repeat.
       if (!e.repeat) copyImage();
