@@ -58,7 +58,7 @@ export default function App() {
   const [canvasView, setCanvasView] = useState<CanvasView>(FIT_VIEW);
   const [rotation, setRotation] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [timelapse, setTimelapse] = useState<{ log: LogEntry[]; title: string } | null>(null);
+  const [timelapse, setTimelapse] = useState<{ log: LogEntry[]; title: string; constructionOpacity?: number; inkOpacity?: number } | null>(null);
   const [hasLog, setHasLog] = useState(false);
   const [guides, setGuides] = useState<Guides>({ done: [] });
   const [guidesHidden, setGuidesHidden] = useState(false);
@@ -337,14 +337,16 @@ export default function App() {
   }, [mode, lesson.run.lesson, activeRef, refreshSketches, flash]);
 
   const openTimelapse = useCallback(() => {
-    const log = engineRef.current?.timelapse() ?? [];
+    const engine = engineRef.current;
+    const log = engine?.timelapse() ?? [];
     if (!log.length) {
       flash('Draw something first, then replay it here');
       return;
     }
     engineRef.current?.cancelActive();
     const title = mode === 'lessons' && lesson.run.lesson ? lesson.run.lesson.title : activeRef ? `Study: ${activeRef.title}` : 'This page';
-    setTimelapse({ log, title });
+    // Snapshot only the active drawing. Saved sketches supply no layer values and replay at full opacity.
+    setTimelapse({ log, title, constructionOpacity: engine?.layers.construction.opacity, inkOpacity: engine?.layers.ink.opacity });
   }, [flash, mode, lesson.run.lesson, activeRef]);
 
   const sizeStep = (dir: 1 | -1) => {
@@ -709,7 +711,7 @@ export default function App() {
         />
       </div>
 
-      {timelapse && <TimelapsePlayer log={timelapse.log} title={timelapse.title} constructionOpacity={constructionOpacity} onClose={() => setTimelapse(null)} />}
+      {timelapse && <TimelapsePlayer {...timelapse} onClose={() => setTimelapse(null)} />}
       {toast && <div className="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-zinc-800 px-3 py-1.5 text-xs text-zinc-100 shadow-lg">{toast}</div>}
       <input
         ref={fileInput}
