@@ -199,10 +199,12 @@ describe('drill missed-part hint', () => {
   const box = (seed: number) => samplePath(generateDrill('boxes', seed).path, 6);
   // Without the three edges furthest right on the page, a turned view moves the named side around the screen.
   it('names a one-sided box gap as seen in each view', () => {
+    // An edge's average x says how far right on the page it sits, so edges can be ranked left to right.
     const midX = (edge: { x: number }[]) => edge.reduce((sum, p) => sum + p.x, 0) / edge.length;
     hooks.shapes = box(1);
     const ink = box(1).sort((a, b) => midX(a) - midX(b)).slice(0, -3).flat();
-    for (const [rot, side] of [[0, 'on the right'], [Math.PI, 'on the left'], [Math.PI / 2, 'at the bottom']] as const) {
+    // Scores the same ink unturned, half turned and quarter turned, expecting the side as each view shows it.
+    for(const [rot, side] of [[0, 'on the right'], [Math.PI, 'on the left'], [Math.PI / 2, 'at the bottom']] as const) {
       hooks.view = { rot, flip: false };
       expect(hintFor(ink)).toBe(`You left out part of the guide ${side}`);
     }
