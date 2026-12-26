@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DrawingEngine } from '../engine/DrawingEngine';
 import { DrillShape, DrillTarget, generateDrill } from '../drills/generate';
 import type { RefItem } from '../library';
+import { driftHint } from '../scoring/drift';
 import { sampleSvgPathDom } from '../scoring/path';
 import { Progress, recordDrillSession } from '../store/progress';
 import type { Guides } from '../ui/Stage';
@@ -54,6 +55,9 @@ export function useDrillRunner(opts: {
   const [roundTitle, setRoundTitle] = useState('');
   const [lastScore, setLastScore] = useState<number | null>(null);
 
+  // Drift line of the latest completed round (null: none). beginRound leaves it, so it outlasts a quick advance.
+  const [hint, setHint] = useState<string | null>(null);
+
   const o = useRef(opts);
   o.current = opts;
   const st = useRef({ start: 0, roundStart: 0, deadline: 0, pausedLeft: 0, idx: 0, deck: [] as RefItem[], target: null as DrillTarget | null, config, active: false, totals: EMPTY_TOTALS });
@@ -103,9 +107,13 @@ export function useDrillRunner(opts: {
     if (!s.active) return;
     const e = o.current.engine();
     let score: number | null = null;
+    // Stays null for unscored rounds (reference drills, no ink), which clears the previous line.
+    let drift: string | null = null;
     if (s.target && e) {
       const res = scoreEngineStrokes(e, s.roundStart, sampleSvgPathDom(s.target.path, 6));
       score = res ? res.score : 0;
+      // Same samples the score used; the view is read now so the direction matches the screen at scoring time.
+      if (res) drift = driftHint(res.samples.ink, res.samples.guide, e.screenTransform());
     }
     let thumb: string | null = null;
     if (e && !e.isEmpty()) {
@@ -116,6 +124,8 @@ export function useDrillRunner(opts: {
       }
     }
     setLastScore(score);
+    // Every completed round replaces the line, including with nothing.
+    setHint(drift);
     // Count the round in the ref right away so stop() can read it synchronously.
     // Unscored (null) rounds count as rounds but stay out of the average.
     const t = s.totals;
@@ -135,6 +145,8 @@ export function useDrillRunner(opts: {
     st.current.totals = EMPTY_TOTALS;
     setTotals(EMPTY_TOTALS);
     setRounds([]);
+    // A new session must not show the previous session's drift.
+    setHint(null);
     setRunning(true);
     setPaused(false);
     beginRound();
@@ -202,5 +214,5 @@ export function useDrillRunner(opts: {
     setLastScore(res ? res.score : null);
   }, [running]);
 
-  return { config, setConfig, running, paused, remaining, rounds, totals, target, roundTitle, lastScore, start, stop, skip, togglePause, onStroke };
+  return { config, setConfig, running, paused, remaining, rounds, totals, target, roundTitle, lastScore, hint, start, stop, skip, togglePause, onStroke };
 }

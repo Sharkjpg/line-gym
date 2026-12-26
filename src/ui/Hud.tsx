@@ -131,6 +131,8 @@ export function DrillHud({
   total,
   title,
   score,
+  hint,
+  lastRoundScore,
   onPause,
   onSkip,
   onStart,
@@ -141,6 +143,10 @@ export function DrillHud({
   total: number;
   title: string;
   score: number | null;
+  /** Drift line of the last completed round; null hides it. */
+  hint: string | null;
+  /** Score of that round, shown with the line since `score` belongs to the round in progress. */
+  lastRoundScore: number | null;
   onPause: () => void;
   onSkip: () => void;
   onStart: () => void;
@@ -152,7 +158,7 @@ export function DrillHud({
       <div className="absolute inset-x-0 top-0 z-20 h-1 bg-zinc-900">
         <div className={'h-full transition-[width] duration-150 ease-linear ' + (frac < 0.15 ? 'bg-amber' : 'bg-cyan/70')} style={{ width: `${frac * 100}%` }} />
       </div>
-      <div className="pointer-events-none absolute right-3 top-3 z-20 flex">
+      <div className="pointer-events-none absolute right-3 top-3 z-20 flex flex-col items-end gap-1">
         <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-edge bg-panel/90 px-3 py-1.5 backdrop-blur">
           {running ? (
             <>
@@ -174,6 +180,12 @@ export function DrillHud({
             </button>
           )}
         </div>
+        {/* Outlasts the round it describes (and the session), in the lesson hint's text style. */}
+        {hint && (
+          <div className="rounded-lg border border-edge bg-panel/90 px-3 py-1 text-xs text-amber backdrop-blur">
+            Last round {lastRoundScore}%: {hint}
+          </div>
+        )}
       </div>
     </>
   );
