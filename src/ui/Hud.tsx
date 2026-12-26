@@ -131,6 +131,7 @@ export function DrillHud({
   total,
   title,
   score,
+  // The drift line and its round's score are passed separately from the live `score` above.
   hint,
   lastRoundScore,
   onPause,
@@ -180,7 +181,10 @@ export function DrillHud({
             </button>
           )}
         </div>
-        {/* Outlasts the round it describes (and the session), in the lesson hint's text style. */}
+        {/*
+          * Renders only when a completed round left a drift line, as a second row under the controls.
+          * Outlasts the round it describes (and the session), in the lesson hint's text style.
+          */}
         {hint && (
           <div className="rounded-lg border border-edge bg-panel/90 px-3 py-1 text-xs text-amber backdrop-blur">
             Last round {lastRoundScore}%: {hint}

@@ -154,6 +154,7 @@ describe('drill drift hint', () => {
 
   // The HUD prints the line with its round's score, also after the session has stopped.
   it('shows the line in the drill HUD', () => {
+    // DrillHud requires its button handlers, but static markup never calls them.
     const noop = () => {};
     const html = renderToStaticMarkup(createElement(DrillHud, { running: false, paused: false, remaining: 0, total: 1, title: '', score: null, hint: 'Your line sits about 6 px too low', lastRoundScore: 80, onPause: noop, onSkip: noop, onStart: noop }));
     expect(html).toContain('Last round 80%: Your line sits about 6 px too low');
