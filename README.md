@@ -43,6 +43,7 @@ There are 23 lessons in seven groups:
 **Weak-spot review:** a daily set of up to 5 steps where your latest score was under 85%, taken from across the lessons you have done (at most 2 from one lesson in a full set). The set stays the same all day. Scores you get in the review count toward those steps and your streak.
 
 The active step shows as a dashed cyan guide and finished steps are dimmed. Each step has a one-sentence tip.
+Hold **V** to check your drawing without the active or finished guides. Release it to return to the visibility you chose with **G**.
 
 Each step is scored 0–100% from real accuracy. The guide path is sampled every few pixels (`getPointAtLength` in the app, with a pure TypeScript sampler for tests). Then:
 
@@ -79,6 +80,7 @@ Sources and licenses for every image are listed in [CREDITS.md](CREDITS.md).
 | E | Eraser (press again to switch between hard and soft) |
 | [ and ] | Brush size down / up |
 | H | Hide or show the reference |
+| Hold V | Temporarily hide guides during a lesson |
 | G | Hide or show the lesson guides |
 | Tab | Collapse or expand the sidebar |
 | C | Clear the active layer |

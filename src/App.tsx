@@ -5,6 +5,7 @@ import { defaultVanishingPoints } from './engine/perspective';
 import { LayerId, LogEntry, MAX_SIZE, MIN_SIZE, ToolId, TOOL_INFO } from './engine/types';
 import { buildReviewLesson, LESSONS, REVIEW_ID } from './lessons';
 import { LIBRARY, RefItem } from './library';
+import { bindGuideHold, stageGuidesHidden } from './modes/guideHold';
 import { useDrillRunner } from './modes/useDrillRunner';
 import { shownHint } from './scoring/missed';
 import { useLessonRunner } from './modes/useLessonRunner';
@@ -66,6 +67,8 @@ export default function App() {
   const [hasLog, setHasLog] = useState(false);
   const [guides, setGuides] = useState<Guides>({ done: [] });
   const [guidesHidden, setGuidesHidden] = useState(false);
+  // V masks the stage only, leaving the toolbar and G toggle unchanged.
+  const [guideHeld, setGuideHeld] = useState(false);
   const [history, setHistory] = useState({ undo: false, redo: false });
   const [pointer, setPointer] = useState<{ type: string; pressure: number; tilt: number } | null>(null);
   const [libCategory, setLibCategory] = useState('All');
@@ -252,6 +255,8 @@ export default function App() {
 
   const startLesson = useCallback(
     (id: string) => {
+      // Restarting the same lesson can reuse its object and skip effect cleanup.
+      setGuideHeld(false);
       loadRef(null);
       setGuidesHidden(false);
       if (id === REVIEW_ID) {
@@ -503,6 +508,11 @@ export default function App() {
   const sidebarOpen = settings.sidebarOpen;
   const streak = liveStreak(progress);
   const run = lesson.run;
+  // Scope listeners to the current unfinished lesson and suspend them during replay.
+  const activeLesson = !run.complete && !timelapse ? run.lesson : null;
+  useEffect(() => {
+    if (activeLesson) return bindGuideHold(window, mode, setGuideHeld);
+  }, [activeLesson, mode]);
   const lessonIdx = run.lesson ? LESSONS.findIndex((l) => l.id === run.lesson!.id) : -1;
   const stageRef: ActiveRef | null = activeRef ? { id: activeRef.id, title: activeRef.title, url: activeRef.url, svg: activeRef.svg, credit: activeRef.credit } : null;
   const hasGuides = !!guides.active || guides.done.length > 0;
@@ -716,7 +726,7 @@ export default function App() {
           split={split}
           grid={grid}
           guides={guides}
-          guidesHidden={guidesHidden}
+          guidesHidden={stageGuidesHidden(guidesHidden, guideHeld, mode, !!activeLesson)}
           moveRef={(moveRefBtn || spaceHeld) && !!activeRef}
           panMode={spaceHeld && !activeRef && canvasView.zoom > 1}
           view={canvasView}
