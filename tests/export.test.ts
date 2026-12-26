@@ -32,6 +32,7 @@ function exportAlphas(engine: DrawingEngine) {
   return out.alphas;
 }
 
+// Exported images must composite each visible layer at its set opacity.
 describe('exportCanvas layer opacity', () => {
   let engine: DrawingEngine;
 
@@ -47,12 +48,14 @@ describe('exportCanvas layer opacity', () => {
     expect(exportAlphas(engine)).toEqual([1, 1]);
   });
 
+  // Dimming construction must affect its export draw and canvas style, while ink stays opaque.
   it('applies construction opacity without leaking it onto ink', () => {
     engine.setLayerOpacity('construction', 0.25);
     expect(exportAlphas(engine)).toEqual([0.25, 1]);
     expect(engine.layers.construction.canvas.style.opacity).toBe('0.25');
   });
 
+  // Out-of-range values must be limited in both the on-screen style and the export.
   it('clamps opacity to [0, 1]', () => {
     engine.setLayerOpacity('construction', -0.5);
     engine.setLayerOpacity('ink', 1.5);
@@ -61,6 +64,7 @@ describe('exportCanvas layer opacity', () => {
     expect(engine.layers.ink.canvas.style.opacity).toBe('1');
   });
 
+  // A hidden layer must not be composited at all, even with an opacity set on it.
   it('skips hidden layers', () => {
     engine.setLayerOpacity('construction', 0.25);
     engine.setLayerVisible('construction', false);
