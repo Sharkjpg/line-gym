@@ -9,6 +9,7 @@ export function LessonHud({
   stepIdx,
   status,
   current,
+  hint,
   onNext,
   onRetry,
   onSkip,
@@ -17,6 +18,8 @@ export function LessonHud({
   stepIdx: number;
   status: StepStatus;
   current: StrokeScore | null;
+  /** Direction to correct. Null hides the line: no clear drift, or a rotated or flipped canvas. */
+  hint?: string | null;
   onNext: () => void;
   onRetry: () => void;
   onSkip: () => void;
@@ -42,6 +45,7 @@ export function LessonHud({
             <span>{step.title}</span>
           </div>
           <div className="text-xs text-zinc-400">{step.tip}</div>
+          {hint && <div className="text-xs text-amber">{hint}</div>}
         </div>
         <div className={'w-24 text-center ' + tone} title={current ? `Average error ${current.avgError.toFixed(1)}px · coverage ${Math.round(current.coverage * 100)}%` : 'Trace the dashed cyan guide'}>
           <div className="text-2xl font-semibold tabular-nums">{current ? `${current.score}%` : '--'}</div>

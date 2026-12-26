@@ -2,17 +2,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DrawingEngine } from '../engine/DrawingEngine';
 import { Lesson, lessonById } from '../lessons';
 import { gradeFor, lessonScore, scoreStrokes, StrokeScore } from '../scoring/accuracy';
+import { driftHint } from '../scoring/drift';
 import { sampleSvgPathDom, Point } from '../scoring/path';
 import { Progress, recordLesson, recordReview } from '../store/progress';
 import type { Guides } from '../ui/Stage';
 
 export type StepStatus = 'drawing' | 'passed' | 'failed';
 
+/** A step's score plus the way its ink drifts (null: no clear direction). One object, so clearing the score clears the hint. */
+export type StepScore = StrokeScore & { hint: string | null };
+
 export interface LessonRun {
   lesson: Lesson | null;
   stepIdx: number;
   status: StepStatus;
-  current: StrokeScore | null;
+  current: StepScore | null;
   stepBest: number[];
   complete: null | { score: number; grade: string; stepScores: number[]; newBest: boolean };
 }
@@ -28,6 +32,8 @@ export function useLessonRunner(opts: {
   progress: Progress;
   setProgress: (p: Progress) => void;
   autoAdvance: boolean;
+  /** True when the canvas is neither rotated nor flipped, so canvas directions match the screen. */
+  upright: boolean;
   setGuides: (g: Guides) => void;
   /** Called when a step names a tool, so sketch steps start on the pencil and ink steps on the liner. */
   onStepTool?: (tool: NonNullable<Lesson['steps'][number]['tool']>) => void;
@@ -83,12 +89,14 @@ export function useLessonRunner(opts: {
   }, [setGuides]);
 
   const evaluate = useCallback(
-    (final: boolean): StrokeScore | null => {
+    (final: boolean): StepScore | null => {
       const r = runRef.current;
       const e = engine();
       if (!r.lesson || r.complete || !e) return null;
       const step = r.lesson.steps[r.stepIdx];
-      const s = scoreEngineStrokes(e, stepStart.current, targets[r.stepIdx], step.tolerance);
+      const scored = scoreEngineStrokes(e, stepStart.current, targets[r.stepIdx], step.tolerance);
+      // A turned or mirrored view would make the direction wrong on screen, so it gets no hint.
+      const s = scored && { ...scored, hint: optsRef.current.upright ? driftHint(scored.samples.ink, scored.samples.guide) : null };
       setRun((prev) => {
         if (prev.lesson !== r.lesson || prev.stepIdx !== r.stepIdx) return prev;
         const status: StepStatus = s?.passed ? 'passed' : final && s ? 'failed' : 'drawing';
