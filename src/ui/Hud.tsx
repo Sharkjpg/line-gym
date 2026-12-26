@@ -131,7 +131,7 @@ export function DrillHud({
   total,
   title,
   score,
-  // The drift line and its round's score are passed separately from the live `score` above.
+  // The hint line (drift or missed part) and its round's score are passed separately from the live `score` above.
   hint,
   lastRoundScore,
   onPause,
@@ -144,7 +144,7 @@ export function DrillHud({
   total: number;
   title: string;
   score: number | null;
-  /** Drift line of the last completed round; null hides it. */
+  /** Drift or missed-part line of the last completed round; null hides it. */
   hint: string | null;
   /** Score of that round, shown with the line since `score` belongs to the round in progress. */
   lastRoundScore: number | null;
@@ -182,7 +182,7 @@ export function DrillHud({
           )}
         </div>
         {/*
-          * Renders only when a completed round left a drift line, as a second row under the controls.
+          * Renders only when a completed round left a hint line, as a second row under the controls.
           * Outlasts the round it describes (and the session), in the lesson hint's text style.
           */}
         {hint && (
