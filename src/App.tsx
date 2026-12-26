@@ -337,6 +337,7 @@ export default function App() {
   }, [mode, lesson.run.lesson, activeRef, refreshSketches, flash]);
 
   const openTimelapse = useCallback(() => {
+    // Read the replay log and layer opacities from the same drawing engine.
     const engine = engineRef.current;
     const log = engine?.timelapse() ?? [];
     if (!log.length) {
