@@ -29,7 +29,8 @@ it('stays silent without a side to name', () => {
 /** Runs the real hook through one stroke (ink stops at x = 200, `dy` px below the guide) and returns the scored hint. */
 function hintAfterStroke(dy: number, upright: boolean) {
   const stroke = { points: line(0, 200).map((p) => ({ x: p.x, y: p.y + dy })) };
-  const engine = () => ({ reset() {}, nextStrokeId: () => 0, strokesSince: () => [stroke] }) as any;
+  // Stub engine exposing only reset, stroke id and stroke lookup, so every lookup returns the one stroke built above.
+  const engine = () =>({ reset() {}, nextStrokeId: () => 0, strokesSince: () => [stroke] }) as any;
   let hint: string | null | undefined;
   // Server rendering re-runs a component after a render-time update: first pass starts, second scores, third reads.
   const Probe = () => {
