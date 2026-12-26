@@ -39,6 +39,7 @@ it('needs a guide and at least 10 ink points', () => {
 
 // The words follow the screen: a quarter turn clockwise moves "down" to "left", and a flip swaps left and right.
 it('names directions as the turned or flipped view shows them', () => {
+  // Asks for the hint under a given view (rotation in radians, optional flip), so each case below varies only those.
   const seen = (ink: Point[], guide: Point[], rot: number, flip: boolean) => driftHint(ink, guide, { rot, flip });
   const low = level(() => 6);
   const right = upright(() => 6);
