@@ -14,6 +14,7 @@ export function bindGuideHold(target: Window, mode: string, setHeld: (held: bool
   };
   // Restore the toggle's visibility even if focus or modifiers changed during the hold.
   const release = () => setHeld(false);
+  // End the hold only when V is released so other key releases leave guides hidden.
   const up = (e: KeyboardEvent) => {
     if (e.key.toLowerCase() === 'v') release();
   };
