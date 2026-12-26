@@ -1,6 +1,5 @@
 // Missed-part hint: turns the untraced guide samples into one sentence that says where the gap is.
 // Pure geometry on page points, so shownHint hides it on a rotated or flipped canvas, where directions differ.
-
 import { tracedBy } from './accuracy';
 import type { Point } from './path';
 

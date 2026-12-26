@@ -18,7 +18,7 @@ export function LessonHud({
   stepIdx: number;
   status: StepStatus;
   current: StrokeScore | null;
-  /** Direction to correct. Null hides the line: no clear drift. */
+  /** Direction to correct. Null hides the line: no hint to show. */
   hint?: string | null;
   onNext: () => void;
   onRetry: () => void;
