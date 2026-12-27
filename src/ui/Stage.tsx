@@ -580,6 +580,7 @@ export function Stage(p: Props) {
               <div
                 style={{
                   position: 'absolute',
+                  // A square of side cursorD, offset by half of it so the circle is centred on the pen position.
                   width: cursorD,
                   height: cursorD,
                   left: -cursorD / 2,

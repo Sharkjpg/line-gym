@@ -23,4 +23,5 @@ export function strokeOwner(owner: number | null, e: { pointerId: number; pointe
   if (e.pointerType === 'mouse' ? e.button !== 0 : e.button === 1 || e.button === 2) return owner;
   return e.pointerType === 'touch' && owner !== null ? owner : e.pointerId;
 }
-export const strokeRelease = (owner: number | null, pointerId: number) => (owner === pointerId ? null : owner); // Only the owner's lift or cancel clears it.
+// Owner after a lift or cancel: only the owning pointer's clears it, so a palm lifting mid-stroke changes nothing.
+export const strokeRelease = (owner: number | null, pointerId: number) => (owner === pointerId ? null : owner);

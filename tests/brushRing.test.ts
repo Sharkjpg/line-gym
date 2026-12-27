@@ -24,6 +24,7 @@ describe('brushRing', () => {
 
   // Palm (1) then pen (2): the palm's lift changes nothing. Pen 4 replaces an owner whose lift was missed.
   it('hides drawing rings until the pen that owns the stroke lifts', () => {
+    // Builds a button-0 press event with just the fields strokeOwner reads.
     const press = (pointerId: number, pointerType: string) => ({ pointerId, pointerType, button: 0 });
     const owner = strokeOwner(strokeOwner(null, press(1, 'touch')), press(2, 'pen'));
     expect([strokeRelease(owner, 1), strokeOwner(owner, press(3, 'touch')), strokeRelease(owner, 2), strokeOwner(owner, press(4, 'pen'))]).toEqual([2, 2, null, 4]);
