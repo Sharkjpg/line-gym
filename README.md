@@ -19,7 +19,7 @@ The installers are not code-signed, so Windows SmartScreen may warn on first lau
 - Pointer Events with pen pressure and tilt, plus coalesced events so fast strokes keep every sample. The canvas is DPR-scaled with `touch-action: none`.
 - Quadratic Bézier smoothing with an adjustable amount. A pressure toggle can drive stroke width and opacity.
 - A mouse works too. Without pressure, strokes fall back to a steady width.
-- **Tools:** Fine Liner, Sketch Pencil (textured and buildable), Construction Blue Pen, Soft Eraser and Hard Eraser. Size and opacity sliders, and a palette of off-white, warm gray, construction cyan, amber and crimson.
+- **Tools:** Fine Liner, Sketch Pencil (textured and buildable), Construction Blue Pen, Soft Eraser and Hard Eraser. Hold **E** to erase for a moment; releasing it brings back your tool. Size and opacity sliders, and a palette of off-white, warm gray, construction cyan, amber and crimson.
 - **Layers:** Reference / Guide (locked, with opacity, scale and flip), Construction and Final Ink.
 - At least 100 undo steps, clear layer, export to PNG, and saved sketches.
 - **Copy image:** press Ctrl+Shift+C (Cmd+Shift+C on macOS) or the Copy button to put the drawing on the clipboard as a PNG, identical to the exported one, ready to paste into a chat, document or image editor.

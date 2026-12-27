@@ -53,6 +53,7 @@ export interface BrushState {
 
 export interface EngineEvents {
   onStrokeEnd?: (stroke: Stroke) => void;
+  onStrokeCancel?: () => void; // A stroke was thrown away, so no onStrokeEnd follows.
   onHistoryChange?: (canUndo: boolean, canRedo: boolean) => void;
   onPointerInfo?: (info: { type: string; pressure: number; tilt: number }) => void;
 }
@@ -390,6 +391,7 @@ export class DrawingEngine {
     this.liveCtx.setTransform(1, 0, 0, 1, 0, 0);
     this.liveCtx.clearRect(0, 0, this.live.width, this.live.height);
     this.redrawLayer(layerId);
+    this.events.onStrokeCancel?.(); // Lets a held E stop waiting for pen up.
   }
 
   // ───────────── history ─────────────
