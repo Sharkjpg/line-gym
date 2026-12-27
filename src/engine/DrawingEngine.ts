@@ -29,6 +29,15 @@ interface LayerState {
   opacity: number;
 }
 
+/** How hard the pen must be pressed: each feel is the exponent put on pen pressure. */
+const FEEL_EXPONENT = { soft: 0.6, normal: 1, firm: 1.6 };
+export type PressureFeel = keyof typeof FEEL_EXPONENT;
+
+/** Clamp pressure to 0..1, then bend it by the feel; 0 and 1 stay put. */
+export function applyPressureFeel(pressure: number, feel: PressureFeel): number {
+  return Math.pow(Math.min(1, Math.max(0, pressure)), FEEL_EXPONENT[feel]);
+}
+
 export interface BrushState {
   tool: ToolId;
   layer: LayerId;
@@ -38,6 +47,8 @@ export interface BrushState {
   pressureWidth: boolean;
   pressureOpacity: boolean;
   smoothing: number; // 0–0.9
+  /** Pen response curve; omitted means normal. */
+  pressureFeel?: PressureFeel;
 }
 
 export interface EngineEvents {
@@ -81,6 +92,8 @@ export class DrawingEngine {
     t0: number;
     target: CanvasRenderingContext2D;
     snap: Snap | null;
+    /** Feel read at pen down, so a mid-stroke settings change cannot split a stroke. */
+    feel: PressureFeel;
   } | null = null;
   enabled = true;
 
@@ -207,11 +220,13 @@ export class DrawingEngine {
     };
   }
 
-  private pointFrom(e: PointerEvent, rect: DOMRect): StrokePoint {
+  private pointFrom(e: PointerEvent, rect: DOMRect, feel: PressureFeel): StrokePoint {
     const { x, y } = this.toDoc(e, rect);
     // Mouse (and pens that report nothing) fall back to full pressure.
     let p = e.pointerType === 'pen' ? e.pressure : 1;
     if (e.pointerType === 'pen' && p === 0) p = 0.05;
+    // Pen only, and only here on entry: stored points are final, so replays never re-curve them.
+    if (e.pointerType === 'pen') p = applyPressureFeel(p, feel);
     if (e.pointerType === 'touch') p = e.pressure > 0 && e.pressure !== 0.5 ? e.pressure : 1;
     const tx = e.tiltX || 0;
     const ty = e.tiltY || 0;
@@ -250,7 +265,9 @@ export class DrawingEngine {
       points: [],
       at: Date.now(),
     };
-    const p = this.pointFrom(e, rect);
+    // With both pressure toggles off, keep raw pressure so strokes look as they always did.
+    const feel = (b.pressureWidth || b.pressureOpacity ? b.pressureFeel : undefined) ?? 'normal';
+    const p = this.pointFrom(e, rect, feel);
     p.t = 0;
     stroke.points.push(p);
     // Erasers act directly on the layer; pens draw to the live canvas first so
@@ -269,7 +286,7 @@ export class DrawingEngine {
     }
     const snapping = !!this.persp && !info.eraser && (this.snapAlways || e.shiftKey);
     const snap: Snap | null = snapping ? { s: { x: p.x, y: p.y }, dirs: snapDirections(this.persp!, p), dir: null, locked: false } : null;
-    this.active = { stroke, renderer: new StrokeRenderer(stroke), pointerId: e.pointerId, rect, sx: p.x, sy: p.y, t0: e.timeStamp, target, snap };
+    this.active = { stroke, renderer: new StrokeRenderer(stroke), pointerId: e.pointerId, rect, sx: p.x, sy: p.y, t0: e.timeStamp, target, snap, feel };
     this.active.renderer.render(target);
     this.events.onPointerInfo?.({ type: e.pointerType, pressure: p.p, tilt: p.tilt });
   };
@@ -283,7 +300,7 @@ export class DrawingEngine {
     const k = this.brush.smoothing;
     let redirected = false;
     for (const ce of list) {
-      const raw = this.pointFrom(ce, a.rect);
+      const raw = this.pointFrom(ce, a.rect, a.feel);
       // Exponential stabiliser: trails the pen slightly for silky lines.
       a.sx += (raw.x - a.sx) * (1 - k);
       a.sy += (raw.y - a.sy) * (1 - k);
@@ -319,7 +336,7 @@ export class DrawingEngine {
     this.active = null;
     if (e.type === 'pointerup') {
       // Catch the smoothed line up with the pen's final position.
-      const raw = this.pointFrom(e, a.rect);
+      const raw = this.pointFrom(e, a.rect, a.feel);
       raw.t = Math.max(last0(a.stroke).t ?? 0, e.timeStamp - a.t0);
       const last = a.stroke.points[a.stroke.points.length - 1];
       if (a.snap?.dir) Object.assign(raw, projectOnLine(a.snap.s, a.snap.dir, raw));
