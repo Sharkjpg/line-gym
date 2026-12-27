@@ -78,7 +78,6 @@ Sources and licenses for every image are listed in [CREDITS.md](CREDITS.md).
 | Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y) | Undo / redo |
 | B | Last brush |
 | E | Eraser (press again to switch between hard and soft) |
-| Hold E | Erase with the last eraser (Soft by default), then return to the previous tool |
 | [ and ] | Brush size down / up |
 | H | Hide or show the reference |
 | Hold V | Temporarily hide guides during a lesson |

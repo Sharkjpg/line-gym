@@ -261,15 +261,13 @@ export default function App() {
     (m: Mode) => {
       if (m === mode) return;
       engineRef.current?.cancelActive();
-      // A cancelled stroke sends no stroke end, so finish any E hold here.
-      equip(eraserHold.cancel());
       if (mode === 'drills' && drill.running) drill.stop();
       if (mode === 'lessons') lesson.exit();
       setGuides({ done: [] });
       if (m === 'lessons') loadRef(null);
       setMode(m);
     },
-    [mode, drill, lesson, loadRef, equip, eraserHold]
+    [mode, drill, lesson, loadRef]
   );
 
   const startLesson = useCallback(
@@ -394,12 +392,10 @@ export default function App() {
       return;
     }
     engineRef.current?.cancelActive();
-    // As above: the replay drops the stroke without a stroke end.
-    equip(eraserHold.cancel());
     const title = mode === 'lessons' && lesson.run.lesson ? lesson.run.lesson.title : activeRef ? `Study: ${activeRef.title}` : 'This page';
     // Snapshot only the active drawing. Saved sketches supply no layer values and replay at full opacity.
     setTimelapse({ log, title, constructionOpacity: engine?.layers.construction.opacity, inkOpacity: engine?.layers.ink.opacity });
-  }, [flash, mode, lesson.run.lesson, activeRef, equip, eraserHold]);
+  }, [flash, mode, lesson.run.lesson, activeRef]);
 
   const sizeStep = (dir: 1 | -1) => {
     const s = ts.size;
