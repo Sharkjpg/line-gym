@@ -1,3 +1,4 @@
+import type { PressureFeel } from '../engine/DrawingEngine';
 import { LayerId, MAX_SIZE, MIN_SIZE, PALETTE, ToolId, TOOL_INFO } from '../engine/types';
 import { Icon } from './Icon';
 
@@ -16,6 +17,9 @@ interface Props {
   pressureOpacity: boolean;
   onPressureWidth: (b: boolean) => void;
   onPressureOpacity: (b: boolean) => void;
+  /** Selected pen response and its setter. */
+  pressureFeel: PressureFeel;
+  onPressureFeel: (f: PressureFeel) => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -91,6 +95,14 @@ export function Toolbar(p: Props) {
         <button className={'btn ' + (p.pressureOpacity ? 'btn-on' : '')} title="Pressure controls opacity" onClick={() => p.onPressureOpacity(!p.pressureOpacity)}>
           P<span className="text-[10px] opacity-70">opac</span>
         </button>
+        {/* How hard to press; disabled when pressure drives neither width nor opacity. */}
+        <div className="flex items-center rounded-lg bg-chrome p-0.5" role="group" aria-label="Pen pressure feel">
+          {(['soft', 'normal', 'firm'] as PressureFeel[]).map((f) => (
+            <button key={f} className={'btn !px-1.5 !text-xs capitalize ' + (p.pressureFeel === f ? 'btn-on' : '')} aria-pressed={p.pressureFeel === f} disabled={!p.pressureWidth && !p.pressureOpacity} onClick={() => p.onPressureFeel(f)}>
+              {f}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex items-center rounded-lg bg-chrome p-0.5" title="Active layer">

@@ -116,8 +116,10 @@ export default function App() {
       pressureWidth: settings.pressureWidth,
       pressureOpacity: settings.pressureOpacity,
       smoothing: settings.smoothing,
+      // Travels to the engine with the pressure toggles.
+      pressureFeel: settings.pressureFeel,
     }),
-    [tool, layer, ts.color, ts.size, ts.opacity, settings.pressureWidth, settings.pressureOpacity, settings.smoothing]
+    [tool, layer, ts.color, ts.size, ts.opacity, settings.pressureWidth, settings.pressureOpacity, settings.smoothing, settings.pressureFeel]
   );
 
   const setTool = useCallback((t: ToolId) => {
@@ -683,6 +685,9 @@ export default function App() {
         onLayer={setLayer}
         pressureWidth={settings.pressureWidth}
         pressureOpacity={settings.pressureOpacity}
+        pressureFeel={settings.pressureFeel}
+        // Saved with the other settings; only strokes started afterwards use it.
+        onPressureFeel={(f) => setSettings((s) => ({ ...s, pressureFeel: f }))}
         onPressureWidth={(b) => setSettings((s) => ({ ...s, pressureWidth: b }))}
         onPressureOpacity={(b) => setSettings((s) => ({ ...s, pressureOpacity: b }))}
         canUndo={history.undo}
