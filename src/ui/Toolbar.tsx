@@ -143,9 +143,7 @@ export function Toolbar(p: Props) {
         <button className="btn" title="Show / hide reference (H)" disabled={!p.hasRef} onClick={p.onToggleRef}>
           <Icon name={p.refVisible ? 'image' : 'eyeOff'} />
         </button>
-        {
-          /* Memory study button: present only when there is a reference to study, and clicking it calls p.onMemory. */
-        }
+        {/* Memory study button: shown only with a reference to study; a click calls p.onMemory. */}
         {p.memoryLabel && (
           <button className="btn tabular-nums" title="Draw from memory: look at the reference for 30 s, draw while it is hidden, then reveal it to compare" onClick={p.onMemory}>
             {p.memoryLabel}

@@ -22,8 +22,7 @@ it('hides on a late tick, and never counts below zero before it', () => {
 it('hides early, then reveals and ends', () => {
   const hidden = pressStudy(looking, 'a', 2000);
   expect(studyLabel(hidden, 2000)).toBe('Reveal');
-  const done = pressStudy(hidden, 'a', 3000);
-  expect(studyLabel(done, 3000)).toBe('Memory study');
+  expect(studyLabel(pressStudy(hidden, 'a', 3000), 3000)).toBe('Memory study');
 });
 
 // A study belongs to one reference: keep it for the same id, drop it for another or none.
