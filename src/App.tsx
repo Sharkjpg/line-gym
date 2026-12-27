@@ -8,6 +8,7 @@ import { LIBRARY, RefItem } from './library';
 import { bindGuideHold, stageGuidesHidden } from './modes/guideHold';
 import { createEraserHold, Equip } from './modes/eraserHold';
 import { useDrillRunner } from './modes/useDrillRunner';
+import { keptStepZoom, pressStepZoom, StepZoom } from './modes/stepZoom';
 import { shownHint } from './scoring/missed';
 import { useLessonRunner } from './modes/useLessonRunner';
 import { db, newId, SavedSketch } from './store/db';
@@ -301,15 +302,23 @@ export default function App() {
     loadRef(filteredRefs[(i + 1) % filteredRefs.length]);
   }, [filteredRefs, activeRef, loadRef]);
 
+  // True while the pen draws, so the step zoom cannot move the page under it.
+  const stroking = useRef(false);
+  const stepZoom = useRef<StepZoom | null>(null);
+
   // ───────── engine events ─────────
   const events = useMemo(
     () => ({
       onStrokeEnd: () => {
+        stroking.current = false; // Pen up.
         equip(eraserHold.strokeEnd()); // Restore first, so a tool set by the next lesson step still wins.
         if (mode === 'lessons') lesson.onStroke();
         if (mode === 'drills') drill.onStroke();
       },
-      onStrokeCancel: () => equip(eraserHold.strokeEnd()), // Same restore as pen up, without scoring a stroke.
+      onStrokeCancel: () => { // A cancelled stroke also unblocks Z and ends a temporary erase, without scoring.
+        stroking.current = false;
+        equip(eraserHold.strokeEnd());
+      },
       onHistoryChange: (u: boolean, r: boolean) => {
         setHistory({ undo: u, redo: r });
         setHasLog((engineRef.current?.timelapse().length ?? 0) > 0);
@@ -319,6 +328,7 @@ export default function App() {
       // The engine sends this only while a stroke is being drawn, starting with pen down, so panning keeps the marks.
       onPointerInfo: (i: { type: string; pressure: number; tilt: number }) => {
         setPointer(i);
+        stroking.current = true;
         eraserHold.stroke(); // Drawing with E down makes the eraser temporary.
         // The user has started drawing, so the demo gets out of the way.
         endDemo();
@@ -505,6 +515,16 @@ export default function App() {
       case 'T':
         openTimelapse();
         break;
+      // Z toggles between the lesson step and the view held before it; 'Z' covers Caps Lock.
+      case 'z':
+      case 'Z': {
+        // Plain Z only, once per press, between strokes and inside an unfinished guided lesson.
+        if (e.shiftKey || e.repeat || stroking.current || !zoomStep) break;
+        const zoomed = pressStepZoom(stepZoom.current, canvasView, zoomStep);
+        stepZoom.current = zoomed.saved;
+        setCanvasView(zoomed.view);
+        break;
+      }
       case '1':
         setLayer('construction');
         break;
@@ -538,6 +558,9 @@ export default function App() {
   const sidebarOpen = settings.sidebarOpen;
   const streak = liveStreak(progress);
   const run = lesson.run;
+  const zoomStep = mode === 'lessons' && !run.complete ? run.lesson?.steps[run.stepIdx] : undefined;
+  // Forget the saved view once the step or lesson changes, or the view was moved by hand.
+  stepZoom.current = keptStepZoom(stepZoom.current, canvasView, zoomStep);
   // Scope listeners to the current unfinished lesson and suspend them during replay.
   const activeLesson = !run.complete && !timelapse ? run.lesson : null;
   useEffect(() => {
