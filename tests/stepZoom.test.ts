@@ -63,6 +63,7 @@ describe('drawing zoom', () => {
     engine['pushOp']({ kind: 'stroke', layer: 'ink', stroke });
   }
 
+  // The box grows by half the 10px brush on each side, and the far eraser dab must not stretch it.
   it('bounds pen ink with half the width and ignores erasers', () => {
     const engine = makeEngine();
     draw(engine, [[100, 200], [300, 400]]);
@@ -86,12 +87,14 @@ describe('drawing zoom', () => {
     const target = { bounds: () => engine.drawnBounds() };
     const first = pressStepZoom(null, FIT_VIEW, target);
     expect(first.view.zoom).toBe(MAX_ZOOM);
+    // A dot has a tiny box: zoom must stop at the maximum with finite numbers, and a second press returns.
     for (const n of Object.values(first.view)) expect(Number.isFinite(n)).toBe(true);
     expect(pressStepZoom(first.saved, first.view, target)).toEqual({ view: FIT_VIEW, saved: null });
   });
   it('keeps strokes baked past the undo limit', () => {
     const engine = makeEngine();
     draw(engine, [[100, 100]]);
+    // Overflowing the undo limit bakes the first stroke into the bitmap; its corner must stay in the box.
     for (let i = 0; i < UNDO_LIMIT; i++) draw(engine, [[500, 500]]);
     expect(engine.drawnBounds()).toEqual({ x: 95, y: 95, w: 410, h: 410 });
   });

@@ -625,6 +625,7 @@ export class DrawingEngine {
       if (b) box = box ? unite(box, b) : b;
       box = inkBounds(box, l.strokes);
     }
+    // Neither a baked bitmap nor a pen stroke gave a box, so there is nothing to frame.
     if (!box) return null;
     // A captured pen can leave the page; ink out there is invisible and must not count.
     const [x, y] = [Math.max(0, box.x), Math.max(0, box.y)];
