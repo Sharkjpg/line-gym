@@ -19,23 +19,28 @@ const moveButton = (hasRef: boolean, split: boolean) => {
   return renderToStaticMarkup(createElement(Toolbar, props)).match(/<button[^>]*title="Move \/ zoom reference[^>]*>/)![0];
 };
 
+// Covers how Space, the toggle, split view and zoom decide between moving the reference and panning.
 describe('stagePointerMode', () => {
   it('moves an overlaid reference with Space or the toggle, zoomed or not', () => {
+    // Zoom must not matter here: an overlaid reference takes priority over panning.
     for (const zoom of [1, 2]) {
       expect(mode({ zoom })).toEqual({ moveRef: true, panMode: false });
       expect(mode({ zoom, spaceHeld: false, moveRefBtn: true })).toEqual({ moveRef: true, panMode: false });
     }
   });
 
+  // The split pane reference is fixed, so Space has to fall through to panning the zoomed canvas.
   it('pans with Space in split view when zoomed, even with the toggle left on', () => {
     expect(mode({ split: true })).toEqual({ moveRef: false, panMode: true });
     expect(mode({ split: true, moveRefBtn: true })).toEqual({ moveRef: false, panMode: true });
   });
 
+  // With nothing to move, Space on a zoomed page pans it.
   it('pans with Space when zoomed with no reference', () => {
     expect(mode({ hasRef: false })).toEqual({ moveRef: false, panMode: true });
   });
 
+  // At zoom 1 or without Space there is no pan, and split view never moves the reference.
   it('does neither when unzoomed in split view, or without Space', () => {
     expect(mode({ split: true, zoom: 1 })).toEqual({ moveRef: false, panMode: false });
     expect(mode({ split: true, spaceHeld: false, moveRefBtn: true })).toEqual({ moveRef: false, panMode: false });
@@ -43,6 +48,7 @@ describe('stagePointerMode', () => {
   });
 });
 
+// The button state has to agree with stagePointerMode about when the reference can be moved.
 describe('Toolbar Move reference button', () => {
   it('is enabled only for an overlaid reference', () => {
     expect(moveButton(true, false)).not.toContain('disabled');

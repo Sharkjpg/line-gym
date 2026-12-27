@@ -123,6 +123,7 @@ export function Toolbar(p: Props) {
         <button className="btn" title="Show / hide reference (H)" disabled={!p.hasRef} onClick={p.onToggleRef}>
           <Icon name={p.refVisible ? 'image' : 'eyeOff'} />
         </button>
+        {/* Move reference toggle: highlighted while p.moveRef is set, and usable only once a reference is loaded. */}
         {/* Off in split view too: the side pane's reference is fixed, so there is nothing to move. */}
         <button className={'btn ' + (p.moveRef ? 'btn-on' : '')} title="Move / zoom reference (hold Space)" disabled={!p.hasRef || p.split} onClick={p.onMoveRef}>
           <Icon name="move" />
