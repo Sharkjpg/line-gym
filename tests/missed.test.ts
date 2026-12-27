@@ -113,7 +113,7 @@ it.each(['onDrawing', 'retryStep'] as const)('clears the stored stretches on %s'
 });
 // `guidesHidden` is the one flag behind both G and a held V.
 it('draws the stretches only while guides are shown', () => {
-  const props = { brush: { tool: 'liner', size: 4 }, guides: { active: 'M0 0L9 9', done: [] }, missed: [line(0, 8)], view: { zoom: 1, ox: 0, oy: 0 }, rotation: 0, perspective: { vps: [{ x: 0, y: 0 }], count: 1 } };
+  const props = { brush: { tool: 'liner', size: 4, color: '#e4e4e7' }, guides: { active: 'M0 0L9 9', done: [] }, missed: [line(0, 8)], view: { zoom: 1, ox: 0, oy: 0 }, rotation: 0, perspective: { vps: [{ x: 0, y: 0 }], count: 1 } };
   // Renders the real Stage to markup with only `guidesHidden` changing, so any difference comes from that flag.
   const html = (guidesHidden: boolean) => renderToStaticMarkup(createElement(Stage, { ...props, guidesHidden } as any));
   expect(html(false)).toContain('<polyline points="0,100 4,100 8,100"');
