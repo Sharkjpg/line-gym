@@ -154,6 +154,7 @@ function GuideDemo({ d, start, width, onDone }: { d: string; start: number; widt
   const [fraction, setFraction] = useState(0);
   useEffect(() => {
     let raf = 0;
+    // Runs once per animation frame: turns the elapsed time into the fraction of the guide to draw.
     const tick = () => {
       // Timed from the click, so hiding the guides (V) and showing them again does not replay it.
       const f = (performance.now() - start) / 2000;
