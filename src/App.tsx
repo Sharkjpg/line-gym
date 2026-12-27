@@ -557,12 +557,12 @@ export default function App() {
       // End the E hold regardless of modifiers or focus, so the borrowed eraser cannot stick.
       if (e.key.toLowerCase() === 'e') equip(eraserHold.release(e.timeStamp));
     };
-    // Losing focus can swallow the E or M keyup, so end both holds.
-    const blur = () => { setMeasuring(false); equip(eraserHold.cancel()); };
+    // Losing focus can swallow the Space, E or M keyup, so end all three holds.
+    // One named handler, so the cleanup below removes everything this effect added.
+    const blur = () => { setSpaceHeld(false); setMeasuring(false); equip(eraserHold.cancel()); };
     window.addEventListener('blur', blur);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
-    window.addEventListener('blur', () => setSpaceHeld(false));
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
