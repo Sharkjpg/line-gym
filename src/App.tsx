@@ -6,6 +6,7 @@ import { LayerId, LogEntry, MAX_SIZE, MIN_SIZE, ToolId, TOOL_INFO } from './engi
 import { buildReviewLesson, LESSONS, REVIEW_ID } from './lessons';
 import { LIBRARY, RefItem } from './library';
 import { bindGuideHold, stageGuidesHidden } from './modes/guideHold';
+import { createEraserHold, Equip } from './modes/eraserHold';
 import { useDrillRunner } from './modes/useDrillRunner';
 import { shownHint } from './scoring/missed';
 import { useLessonRunner } from './modes/useLessonRunner';
@@ -49,7 +50,10 @@ export default function App() {
   const [tool, setToolState] = useState<ToolId>('liner');
   const [layer, setLayer] = useState<LayerId>('ink');
   const lastBrush = useRef<ToolId>('liner');
-  const lastEraser = useRef<ToolId>('hardEraser');
+  // Null until an eraser is chosen: a tap then picks Hard and a hold borrows Soft.
+  const lastEraser = useRef<ToolId | null>(null);
+  // Tracks the E key across renders.
+  const [eraserHold] = useState(createEraserHold);
 
   const [vis, setVis] = useState({ reference: true, construction: true, ink: true });
   const [constructionOpacity, setConstructionOpacity] = useState(0.8);
@@ -126,12 +130,18 @@ export default function App() {
   );
 
   const setTool = useCallback((t: ToolId) => {
+    // A newer choice (toolbar, key or lesson step) replaces whatever an E hold would restore.
+    eraserHold.override();
     setToolState(t);
     if (TOOL_INFO[t].eraser) lastEraser.current = t;
     else lastBrush.current = t;
     const dl = TOOL_INFO[t].defaultLayer;
     if (dl) setLayer(dl);
-  }, []);
+  }, [eraserHold]);
+  // Temporary switches bypass setTool, so they record no choice and leave the layer alone.
+  const equip = useCallback((next: Equip) => {
+    if (next) (next.pick ? setTool : setToolState)(next.tool);
+  }, [setTool]);
 
   const patchPersp = useCallback((patch: Partial<PerspectiveSettings>) => setSettings((s) => ({ ...s, perspective: { ...s.perspective, ...patch } })), []);
   const setPerspCount = useCallback(
@@ -251,13 +261,15 @@ export default function App() {
     (m: Mode) => {
       if (m === mode) return;
       engineRef.current?.cancelActive();
+      // A cancelled stroke sends no stroke end, so finish any E hold here.
+      equip(eraserHold.cancel());
       if (mode === 'drills' && drill.running) drill.stop();
       if (mode === 'lessons') lesson.exit();
       setGuides({ done: [] });
       if (m === 'lessons') loadRef(null);
       setMode(m);
     },
-    [mode, drill, lesson, loadRef]
+    [mode, drill, lesson, loadRef, equip, eraserHold]
   );
 
   const startLesson = useCallback(
@@ -298,6 +310,8 @@ export default function App() {
   const events = useMemo(
     () => ({
       onStrokeEnd: () => {
+        // Restore first, so a tool set by the next lesson step still wins.
+        equip(eraserHold.strokeEnd());
         if (mode === 'lessons') lesson.onStroke();
         if (mode === 'drills') drill.onStroke();
       },
@@ -310,12 +324,14 @@ export default function App() {
       // The engine sends this only while a stroke is being drawn, starting with pen down, so panning keeps the marks.
       onPointerInfo: (i: { type: string; pressure: number; tilt: number }) => {
         setPointer(i);
+        // Drawing with E down makes the eraser temporary.
+        eraserHold.stroke();
         // The user has started drawing, so the demo gets out of the way.
         endDemo();
         if (mode === 'lessons') lesson.onDrawing();
       },
     }),
-    [mode, lesson, drill, endDemo]
+    [mode, lesson, drill, endDemo, equip, eraserHold]
   );
 
   // ───────── actions ─────────
@@ -378,10 +394,12 @@ export default function App() {
       return;
     }
     engineRef.current?.cancelActive();
+    // As above: the replay drops the stroke without a stroke end.
+    equip(eraserHold.cancel());
     const title = mode === 'lessons' && lesson.run.lesson ? lesson.run.lesson.title : activeRef ? `Study: ${activeRef.title}` : 'This page';
     // Snapshot only the active drawing. Saved sketches supply no layer values and replay at full opacity.
     setTimelapse({ log, title, constructionOpacity: engine?.layers.construction.opacity, inkOpacity: engine?.layers.ink.opacity });
-  }, [flash, mode, lesson.run.lesson, activeRef]);
+  }, [flash, mode, lesson.run.lesson, activeRef, equip, eraserHold]);
 
   const sizeStep = (dir: 1 | -1) => {
     const s = ts.size;
@@ -431,9 +449,8 @@ export default function App() {
         break;
       case 'e':
       case 'E':
-        // Pressing E again flips between hard and soft eraser.
-        if (TOOL_INFO[tool].eraser) setTool(tool === 'hardEraser' ? 'softEraser' : 'hardEraser');
-        else setTool(lastEraser.current);
+        // Tap switches eraser, holding borrows it; key repeat must not restart the hold.
+        if (!e.repeat) equip(eraserHold.press(tool, lastEraser.current, e.timeStamp));
         break;
       case '[':
         sizeStep(-1);
@@ -508,15 +525,21 @@ export default function App() {
     const down = (e: KeyboardEvent) => keyRef.current(e);
     const up = (e: KeyboardEvent) => {
       if (e.key === ' ') setSpaceHeld(false);
+      // Release is honoured even with modifiers or a focused input, so the hold cannot stick.
+      if (e.key.toLowerCase() === 'e') equip(eraserHold.release(e.timeStamp));
     };
+    // Focus loss can swallow the E keyup.
+    const blur = () => equip(eraserHold.cancel());
+    window.addEventListener('blur', blur);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
     window.addEventListener('blur', () => setSpaceHeld(false));
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
     };
-  }, []);
+  }, [equip, eraserHold]);
 
   // ───────── layout ─────────
   const compact = wide < 900;

@@ -56,7 +56,7 @@ export function Toolbar(p: Props) {
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1.5 border-b border-edge bg-panel text-sm">
       <div className="flex items-center rounded-lg bg-chrome p-0.5">
         {TOOLS.map((t) => (
-          <button key={t} className={'btn !px-2 ' + (p.tool === t ? 'btn-on' : '')} title={`${TOOL_INFO[t].label}${t === 'liner' ? ' (B)' : t === 'hardEraser' ? ' (E)' : ''}`} onClick={() => p.onTool(t)}>
+          <button key={t} className={'btn !px-2 ' + (p.tool === t ? 'btn-on' : '')} title={`${TOOL_INFO[t].label}${t === 'liner' ? ' (B)' : TOOL_INFO[t].eraser ? ' (tap E; hold E to erase temporarily)' : ''}`} onClick={() => p.onTool(t)}>
             <Icon name={t} />
             {!p.compact && <span className="hidden 2xl:inline">{TOOL_INFO[t].short}</span>}
           </button>
