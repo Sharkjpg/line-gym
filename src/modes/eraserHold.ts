@@ -2,7 +2,6 @@
 import { TOOL_INFO, ToolId } from '../engine/types';
 /** The tool to equip, or null for no change; `pick` marks a lasting choice, not a borrowed one. */
 export type Equip = { tool: ToolId; pick: boolean } | null;
-
 export function createEraserHold() {
   let hold: { at: number; from: ToolId; picked: ToolId | null; used: boolean; up: boolean } | null = null;
   let drawing = false;
@@ -13,8 +12,7 @@ export function createEraserHold() {
     return from && !TOOL_INFO[from].eraser ? { tool: from, pick: false } : null;
   };
   return {
-    // E down: a brush switches at once so the first stroke already erases.
-    press(tool: ToolId, picked: ToolId | null, now: number): Equip {
+    press(tool: ToolId, picked: ToolId | null, now: number): Equip { // E down: a brush switches at once.
       drawing = false; // Forget a cancelled stroke; a real one reports again when it moves.
       if (hold) {
         hold.up = false; // Pressed again before a postponed restore: keep the original tool.
@@ -23,13 +21,11 @@ export function createEraserHold() {
       hold = { at: now, from: tool, picked, used: false, up: false };
       return TOOL_INFO[tool].eraser ? null : { tool: picked ?? 'softEraser', pick: false };
     },
-    // Pen down or moving: drawing with E held makes the switch temporary.
-    stroke() {
+    stroke() { // Pen down or moving: drawing with E held makes the switch temporary.
       drawing = true;
       if (hold) hold.used = true;
     },
-    // Pen up: run the restore that a mid-stroke release postponed.
-    strokeEnd(): Equip {
+    strokeEnd(): Equip { // Pen up: run the restore that a mid-stroke release postponed.
       drawing = false;
       return hold?.up ? restore() : null;
     },

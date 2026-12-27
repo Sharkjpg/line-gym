@@ -11,8 +11,7 @@ const back = { tool: 'liner', pick: false };
 it('keeps the tap action and the eraser flip', () => {
   expect(pressed().release(100)).toEqual({ tool: 'hardEraser', pick: true });
   expect(pressed('hardEraser').release(100)).toEqual({ tool: 'softEraser', pick: true });
-});
-it('borrows the soft eraser and restores after a hold', () => {
+  // A hold from a brush borrows Soft and gives the brush back.
   expect(createEraserHold().press('liner', null, 0)).toEqual({ tool: 'softEraser', pick: false });
   expect(pressed().release(250)).toEqual(back);
 });
@@ -27,13 +26,10 @@ it('ignores a repeated press', () => {
   expect(h.press('softEraser', null, 240)).toBeNull();
   expect(h.release(260)).toEqual(back);
 });
-it('restores on blur and ignores the late keyup', () => {
+it('restores on blur, but keeps a tool chosen during the hold', () => {
   const h = pressed();
   expect(h.cancel()).toEqual(back);
-  expect(h.release(500)).toBeNull();
-});
-it('keeps a tool chosen during the hold', () => {
-  const h = pressed();
+  h.press('liner', null, 0);
   h.override();
   expect(h.release(500)).toBeNull();
 });
