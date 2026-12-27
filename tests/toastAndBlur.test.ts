@@ -38,6 +38,7 @@ vi.mock('react', async (original) => {
 
 // Window listeners by event type, so the tests can fire events and count what cleanup leaves behind.
 const listeners = new Map<string, Set<(e: object) => void>>();
+// Fire an event at every listener of one type; a type nobody listens to does nothing.
 const emit = (type: string, event: object = {}) => listeners.get(type)?.forEach((fn) => fn(event));
 // A key event with only the fields App and its hold bindings read.
 const press = (key: string) => emit('keydown', { key, repeat: false, timeStamp: 0, preventDefault() {} });
@@ -80,13 +81,16 @@ beforeEach(() => {
   });
 });
 
+// Restore the real clock and window so the fakes do not leak past a test.
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
+// A repeat must restart the timer, so the first call's timeout cannot hide the newer toast early.
 it('gives a repeated toast the full 2.2 s from its latest call', () => {
   mount();
+  // Re-render and look for the message in the tree, which shows whether the toast is still up.
   const shown = () => !!find(render(), (el) => String(el.props.children).startsWith('Cleared the ink layer'));
   // C clears the layer and shows the same message each time.
   press('c');
@@ -100,6 +104,7 @@ it('gives a repeated toast the full 2.2 s from its latest call', () => {
   expect(shown()).toBe(false);
 });
 
+// Losing focus swallows keyup, so blur has to end every hold and unmounting has to detach its listeners.
 it('ends the Space, E and M holds on blur and removes every blur listener on cleanup', () => {
   const cleanups = mount();
   // Read each hold from what it changes on screen.
