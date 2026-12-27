@@ -14,17 +14,14 @@ describe('brushRing', () => {
     // Eraser: size × kz with a 4 px floor as before, whatever the rotation.
     expect([ring('hardEraser', 2, 0.5).diameter, ring('softEraser', 0.05, 0.5).diameter]).toEqual([36, 4]);
   });
-
   // The ring takes the ink colour; only a dark ink gets the light outline.
   it('uses each drawing tool colour with a contrasting outline', () => {
     for (const t of pens) expect(ring(t).color).toBe(TOOL_INFO[t].defaults.color);
     expect(ring('liner').outline).toBe('rgba(0,0,0,0.6)');
     expect(brushRing({ tool: 'liner', size: 4, color: '#dc2626', pressureWidth: true }, 1, 1, false).outline).toBe('rgba(228,228,231,0.9)');
   });
-
-  // Palm (1) then pen (2): the palm's lift changes nothing. Pen 4 replaces an owner whose lift was missed.
+  // Palm (1) then pen (2): the palm's lift changes nothing. Pen 4 replaces an owner whose lift was missed. `press` builds a button-0 press.
   it('hides drawing rings until the pen that owns the stroke lifts', () => {
-    // Builds a button-0 press event with just the fields strokeOwner reads.
     const press = (pointerId: number, pointerType: string) => ({ pointerId, pointerType, button: 0 });
     const owner = strokeOwner(strokeOwner(null, press(1, 'touch')), press(2, 'pen'));
     expect([strokeRelease(owner, 1), strokeOwner(owner, press(3, 'touch')), strokeRelease(owner, 2), strokeOwner(owner, press(4, 'pen'))]).toEqual([2, 2, null, 4]);
