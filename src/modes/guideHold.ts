@@ -3,7 +3,11 @@
 /** Bind V only during a lesson so warmup guides never inherit a hold. */
 export function bindGuideHold(target: Window, mode: string, setHeld: (held: boolean) => void) {
   if (mode !== 'lessons') return;
+  return bindVHold(target, setHeld);
+}
 
+/** Report a hold of V until release, blur or cleanup; the caller decides what it hides and when to bind. */
+export function bindVHold(target: Window, setHeld: (held: boolean) => void) {
   // Only a fresh, unmodified V can start a hold, even after returning from blur.
   const down = (e: KeyboardEvent) => {
     if (e.key.toLowerCase() !== 'v' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
@@ -12,9 +16,9 @@ export function bindGuideHold(target: Window, mode: string, setHeld: (held: bool
     if (el?.isContentEditable || el?.matches?.('input, textarea, select')) return;
     setHeld(true);
   };
-  // Restore the toggle's visibility even if focus or modifiers changed during the hold.
+  // Restore the chosen visibility even if focus or modifiers changed during the hold.
   const release = () => setHeld(false);
-  // End the hold only when V is released so other key releases leave guides hidden.
+  // End the hold only when V is released so other key releases leave the hold active.
   const up = (e: KeyboardEvent) => {
     if (e.key.toLowerCase() === 'v') release();
   };
@@ -23,7 +27,7 @@ export function bindGuideHold(target: Window, mode: string, setHeld: (held: bool
   target.addEventListener('keydown', down);
   target.addEventListener('keyup', up);
   target.addEventListener('blur', release);
-  // Ending or replacing the lesson must clear the hold before another session starts.
+  // Ending or replacing the binding must clear the hold before anything else is shown.
   return () => {
     target.removeEventListener('keydown', down);
     target.removeEventListener('keyup', up);
@@ -35,4 +39,9 @@ export function bindGuideHold(target: Window, mode: string, setHeld: (held: bool
 /** Keep G authoritative after release and ignore stale holds while effect cleanup is pending. */
 export function stageGuidesHidden(hidden: boolean, held: boolean, mode: string, active: boolean) {
   return hidden || (mode === 'lessons' && active && held);
+}
+
+/** Mask only a reference under the drawing: the split pane stays, and a hidden reference stays hidden. */
+export function stageRefVisible(visible: boolean, held: boolean, split: boolean) {
+  return visible && (split || !held);
 }
