@@ -21,9 +21,7 @@ export function guideBox(d: string): Box | null {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
-/**
- * Zoom and pan that center the box. Rotation and flip need no input: Stage shrinks the whole paper to fit (rotationFit).
- */
+/** Zoom and pan that center the box. Rotation and flip need no input: Stage shrinks the whole paper to fit (rotationFit). */
 export function frameView(b: Box): CanvasView {
   // A zero width or height divides to Infinity, so the other side or MAX_ZOOM decides.
   const zoom = Math.min(MAX_ZOOM, (DOC_W * FILL) / b.w, (DOC_H * FILL) / b.h);

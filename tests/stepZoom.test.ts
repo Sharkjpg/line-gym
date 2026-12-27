@@ -15,7 +15,6 @@ describe('step zoom', () => {
     expect(v.ox + DOC_W / v.zoom / 2).toBeCloseTo(500);
     expect(v.oy + DOC_H / v.zoom / 2).toBeCloseTo(350);
   });
-  // Zooming must not push any part of the step off screen when the paper is turned or mirrored.
   it('keeps the box corners inside the visible stage at every rotation, flipped or not', () => {
     const v = frameView({ x: 400, y: 450, w: 800, h: 100 }); // Wide, so it would overflow at 90 degrees without the refit.
     // A 1200x700 stage as Stage lays it out (16px padding, paper at page ratio), turned in 15 degree steps.
@@ -34,7 +33,6 @@ describe('step zoom', () => {
   it('clamps zoom and stays finite for flat, point and empty guides', () => {
     expect(frameView({ x: 0, y: 0, w: DOC_W, h: DOC_H })).toEqual(FIT_VIEW);
     expect(frameView(guideBox('M 100 100 L 100 100')!).zoom).toBe(MAX_ZOOM);
-    // A zero-height box must not turn any view value into NaN or Infinity.
     for (const n of Object.values(frameView(guideBox('M 100 100 L 300 100')!))) expect(Number.isFinite(n)).toBe(true);
     expect(pressStepZoom(null, FIT_VIEW, { path: '' })).toEqual({ view: FIT_VIEW, saved: null });
   });
