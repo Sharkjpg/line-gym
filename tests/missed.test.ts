@@ -68,6 +68,7 @@ it('picks the step hint in evaluate', () => {
 });
 // First and last x of each marked stretch on the level guide; ink reaches 24 px past its end (1.5 x the default tolerance).
 it('marks each missed stretch', () => {
+  // Reduces each missed stretch to its [first x, last x], so the cases below compare plain number pairs.
   const spans = (ink: { x: number; y: number }[]) => missedSegments(ink, [guide]).map((s) => [s[0].x, s[s.length - 1].x]);
   expect(spans(guide)).toEqual([]);
   expect(spans([])).toEqual([]);
@@ -88,6 +89,7 @@ it('respects subpaths and closed shapes', () => {
 });
 // The stored stretch must appear with the score and go away when drawing resumes or the step is retried.
 it.each(['onDrawing', 'retryStep'] as const)('clears the stored stretches on %s', (clear) => {
+  // Stub engine whose only stroke stops at x = 200, so scoring always finds one missed stretch at the right end.
   const engine = () => ({ screenTransform: () => ({ rot: 0, flip: false }), reset() {}, canUndo: () => false, nextStrokeId: () => 0, strokesSince: () => [{ points: line(0, 200) }] }) as any;
   const counts: (number | undefined)[] = [];
   // Each render pass takes one action, as in hintAfterStroke: start, score, clear, read.
@@ -103,6 +105,7 @@ it.each(['onDrawing', 'retryStep'] as const)('clears the stored stretches on %s'
 // `guidesHidden` is the one flag behind both G and a held V.
 it('draws the stretches only while guides are shown', () => {
   const props = { brush: { tool: 'liner', size: 4 }, guides: { active: 'M0 0L9 9', done: [] }, missed: [line(0, 8)], view: { zoom: 1, ox: 0, oy: 0 }, rotation: 0, perspective: { vps: [{ x: 0, y: 0 }], count: 1 } };
+  // Renders the real Stage to markup with only `guidesHidden` changing, so any difference comes from that flag.
   const html = (guidesHidden: boolean) => renderToStaticMarkup(createElement(Stage, { ...props, guidesHidden } as any));
   expect(html(false)).toContain('<polyline points="0,100 4,100 8,100"');
   expect(html(true)).not.toContain('<polyline');

@@ -482,10 +482,12 @@ export function Stage(p: Props) {
                     {startDot?.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={guideStroke * 2.4} fill="#22d3ee" opacity={0.85} />)}
                   </>
                 )}
-                {/* Missed stretches, on top of the guide. This SVG handles zoom, hiding (G, V) and ignoring the pointer; exports read only the engine. */}
-                {p.missed?.map((run, i) => (
-                  <polyline key={i} points={run.map((q) => `${q.x},${q.y}`).join(' ')} fill="none" stroke="#f59e0b" strokeWidth={guideStroke * 1.6} strokeLinecap="round" strokeLinejoin="round" />
-                ))}
+                {
+                  // Missed stretches, one amber line each, on top of the guide. This SVG handles zoom, hiding (G, V) and ignoring the pointer; exports read only the engine.
+                  p.missed?.map((run, i) => (
+                    <polyline key={i} points={run.map((q) => `${q.x},${q.y}`).join(' ')} fill="none" stroke="#f59e0b" strokeWidth={guideStroke * 1.6} strokeLinecap="round" strokeLinejoin="round" />
+                  ))
+                }
               </svg>
             )}
             {persp.on && (
