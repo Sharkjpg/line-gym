@@ -3,7 +3,7 @@ import { DrawingEngine, BrushState, EngineEvents, screenToLocal } from '../engin
 import { guideFor } from '../engine/perspective';
 import { DOC_H, DOC_W, TOOL_INFO } from '../engine/types';
 import type { PerspectiveSettings } from '../store/settings';
-import { parsePath } from '../scoring/path';
+import { parsePath, Point } from '../scoring/path';
 import { Icon } from './Icon';
 
 export interface RefView {
@@ -107,6 +107,8 @@ interface Props {
   split: boolean;
   grid: boolean;
   guides: Guides;
+  /** Guide stretches the last scored lesson stroke left out, in document coordinates. */
+  missed?: Point[][];
   guidesHidden: boolean;
   moveRef: boolean;
   /** Space held with no reference loaded: drag pans the zoomed canvas. */
@@ -480,6 +482,10 @@ export function Stage(p: Props) {
                     {startDot?.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={guideStroke * 2.4} fill="#22d3ee" opacity={0.85} />)}
                   </>
                 )}
+                {/* Missed stretches, on top of the guide. This SVG handles zoom, hiding (G, V) and ignoring the pointer; exports read only the engine. */}
+                {p.missed?.map((run, i) => (
+                  <polyline key={i} points={run.map((q) => `${q.x},${q.y}`).join(' ')} fill="none" stroke="#f59e0b" strokeWidth={guideStroke * 1.6} strokeLinecap="round" strokeLinejoin="round" />
+                ))}
               </svg>
             )}
             {persp.on && (

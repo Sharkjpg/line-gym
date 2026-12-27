@@ -4,7 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import { useLessonRunner } from '../src/modes/useLessonRunner';
 import { toScreenOffset } from '../src/scoring/drift';
-import { missedHint, shownHint } from '../src/scoring/missed';
+import { missedHint, missedSegments, shownHint } from '../src/scoring/missed';
+import { Stage } from '../src/ui/Stage';
 // Node has no SVG DOM, so every step path samples to one level 300 px guide.
 vi.mock('../src/scoring/path', async (load) => ({ ...(await load<object>()), sampleSvgPathDom: () => [line(0, 300)] }));
 
@@ -64,4 +65,45 @@ it('picks the step hint in evaluate', () => {
   expect(hintAfterStroke(0)).toBe('You left out part of the guide on the right');
   expect(hintAfterStroke(8)).toBe('Your line sits about 8 px too low');
   expect(hintAfterStroke(0, true)).toBe('You left out part of the guide on the left');
+});
+// First and last x of each marked stretch on the level guide; ink reaches 24 px past its end (1.5 x the default tolerance).
+it('marks each missed stretch', () => {
+  const spans = (ink: { x: number; y: number }[]) => missedSegments(ink, [guide]).map((s) => [s[0].x, s[s.length - 1].x]);
+  expect(spans(guide)).toEqual([]);
+  expect(spans([])).toEqual([]);
+  expect(spans(line(0, 148))).toEqual([[176, 300]]);
+  expect(spans([...line(0, 100), ...line(200, 300)])).toEqual([[128, 172]]);
+  expect(spans(line(72, 228))).toEqual([[0, 44], [256, 300]]);
+  // 28 px are left out, which is below the 15 % the hint needs.
+  expect(spans(line(0, 248))).toEqual([]);
+});
+// Two halves that touch stay two stretches; a closed square with a gap across its start point gives one.
+it('respects subpaths and closed shapes', () => {
+  expect(missedSegments([{ x: 900, y: 900 }], [line(0, 148), line(148, 300)])).toHaveLength(2);
+  const side = line(0, 100).map((p) => p.x);
+  const square = [...side.map((x) => ({ x, y: 0 })), ...side.map((y) => ({ x: 100, y })), ...side.map((d) => ({ x: 100 - d, y: 100 })), ...side.map((d) => ({ x: 0, y: 100 - d }))];
+  const [gap, ...rest] = missedSegments(square.filter((p) => p.x + p.y > 80), [square]);
+  expect(rest).toEqual([]);
+  expect([gap[0].x, gap[gap.length - 1].y]).toEqual([0, 0]);
+});
+// The stored stretch must appear with the score and go away when drawing resumes or the step is retried.
+it.each(['onDrawing', 'retryStep'] as const)('clears the stored stretches on %s', (clear) => {
+  const engine = () => ({ screenTransform: () => ({ rot: 0, flip: false }), reset() {}, canUndo: () => false, nextStrokeId: () => 0, strokesSince: () => [{ points: line(0, 200) }] }) as any;
+  const counts: (number | undefined)[] = [];
+  // Each render pass takes one action, as in hintAfterStroke: start, score, clear, read.
+  const Probe = () => {
+    const h = useLessonRunner({ engine, progress: {} as any, setProgress() {}, autoAdvance: false, setGuides() {} });
+    counts.push(h.run.current?.segments.length);
+    [() => h.start({ id: 't', steps: [{ path: '' }] } as any), h.onStroke, h[clear]][counts.length - 1]?.();
+    return null;
+  };
+  renderToStaticMarkup(createElement(Probe));
+  expect(counts).toEqual([undefined, undefined, 1, clear === 'onDrawing' ? 0 : undefined]);
+});
+// `guidesHidden` is the one flag behind both G and a held V.
+it('draws the stretches only while guides are shown', () => {
+  const props = { brush: { tool: 'liner', size: 4 }, guides: { active: 'M0 0L9 9', done: [] }, missed: [line(0, 8)], view: { zoom: 1, ox: 0, oy: 0 }, rotation: 0, perspective: { vps: [{ x: 0, y: 0 }], count: 1 } };
+  const html = (guidesHidden: boolean) => renderToStaticMarkup(createElement(Stage, { ...props, guidesHidden } as any));
+  expect(html(false)).toContain('<polyline points="0,100 4,100 8,100"');
+  expect(html(true)).not.toContain('<polyline');
 });

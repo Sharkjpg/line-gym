@@ -298,7 +298,11 @@ export default function App() {
         if (mode === 'lessons') lesson.onHistory();
         if (mode === 'drills') drill.onStroke();
       },
-      onPointerInfo: (i: { type: string; pressure: number; tilt: number }) => setPointer(i),
+      // The engine sends this only while a stroke is being drawn, starting with pen down, so panning keeps the marks.
+      onPointerInfo: (i: { type: string; pressure: number; tilt: number }) => {
+        setPointer(i);
+        if (mode === 'lessons') lesson.onDrawing();
+      },
     }),
     [mode, lesson, drill]
   );
@@ -726,6 +730,8 @@ export default function App() {
           split={split}
           grid={grid}
           guides={guides}
+          // The finished-lesson view has no step to correct, so the last step's marks are not passed on.
+          missed={run.complete ? undefined : run.current?.segments}
           guidesHidden={stageGuidesHidden(guidesHidden, guideHeld, mode, !!activeLesson)}
           moveRef={(moveRefBtn || spaceHeld) && !!activeRef}
           panMode={spaceHeld && !activeRef && canvasView.zoom > 1}

@@ -16,6 +16,31 @@ export function shownHint(score: { hint: string | null; missed: string | null } 
   return score?.hint ?? score?.missed ?? null;
 }
 
+/**
+ * The untraced stretches of the guide, as polylines in canvas coordinates, for marking them on the page.
+ * `subpaths` holds one sampled polyline per subpath, so a stretch never runs from one shape into the next.
+ */
+export function missedSegments(ink: Point[], subpaths: Point[][], tolerance?: number): Point[][] {
+  // Same as the hint: without ink there is no part to point at.
+  if (ink.length === 0) return [];
+  const traced = tracedBy(ink, tolerance);
+  // The hint's threshold, applied to each run: a share of all guide samples, not of one subpath.
+  const minRun = MIN_MISSED * subpaths.reduce((n, sub) => n + sub.length, 0);
+  return subpaths.flatMap((sub) => {
+    const runs: Point[][] = [];
+    // A missed sample extends the open run, or opens one when the sample before it was traced (or is absent).
+    sub.forEach((p, i) => {
+      if (traced(p)) return;
+      if (i > 0 && !traced(sub[i - 1])) runs[runs.length - 1].push(p);
+      else runs.push([p]);
+    });
+    // On a closed shape, a gap across the start point shows up as a run at each end. Join them before measuring length.
+    const [first, last] = [sub[0], sub[sub.length - 1]];
+    if (runs.length > 1 && !traced(first) && Math.hypot(first.x - last.x, first.y - last.y) < 1) runs[0] = [...runs.pop()!, ...runs[0]];
+    return runs.filter((run) => run.length >= minRun);
+  });
+}
+
 /** One line such as "You left out part of the guide on the right", or null when no side stands out. */
 export function missedHint(ink: Point[], guide: Point[], tolerance?: number, view = { rot: 0, flip: false }): string | null {
   // Without ink the whole guide is missing, so there is no part to point at.
