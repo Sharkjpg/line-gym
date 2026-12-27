@@ -315,6 +315,7 @@ export default function App() {
         if (mode === 'lessons') lesson.onStroke();
         if (mode === 'drills') drill.onStroke();
       },
+      // A cancelled stroke resets only the pen state and held tool; lessons and drills are not told, so it is not scored.
       onStrokeCancel: () => { // A cancelled stroke also unblocks Z and ends a temporary erase, without scoring.
         stroking.current = false;
         equip(eraserHold.strokeEnd());
