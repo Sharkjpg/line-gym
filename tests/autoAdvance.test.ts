@@ -23,6 +23,7 @@ afterEach(() => {
 function passStep() {
   // advance() asks for the next stroke id when it moves to step two, so extra calls reveal an advance.
   const nextStrokeId = vi.fn(() => 0);
+  // Fake engine: an unturned screen and one stroke lying exactly on the guide, so scoring always passes.
   const engine = () => ({ screenTransform: () => ({ rot: 0, flip: false }), reset() {}, nextStrokeId, strokesSince: () => [{ points: guide }] }) as any;
   let hook!: ReturnType<typeof useLessonRunner>;
   // Server rendering re-runs after a render-time update: first pass starts, second scores, third holds the result.
@@ -40,6 +41,7 @@ function passStep() {
   return { hook, nextStrokeId };
 }
 
+// Left alone after a pass, the advance must not fire before 900 ms and must fire exactly once at 900 ms.
 it('advances 900 ms after a near-complete pass', () => {
   const { nextStrokeId } = passStep();
   vi.advanceTimersByTime(899);
@@ -48,6 +50,7 @@ it('advances 900 ms after a near-complete pass', () => {
   expect(nextStrokeId).toHaveBeenCalledTimes(1);
 });
 
+// Drawing again must cancel the pending advance, so the step cannot change under the user's pen.
 it('cancels the advance while drawing and reschedules it on stroke end', () => {
   const { hook, nextStrokeId } = passStep();
   vi.advanceTimersByTime(500);
