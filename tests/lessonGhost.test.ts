@@ -52,16 +52,19 @@ const guidesFor = (lesson: Lesson, showGhost: boolean) => {
 const lesson = LESSONS[0];
 const full = lesson.steps.map((s) => s.path).join(' ');
 
+// Start each test with a fresh hook store and no recorded guide calls, so nothing carries over.
 beforeEach(() => {
   hooks.slots = [];
   setGuides.mockClear();
 });
 
+// Covers what reaches setGuides for the ghost: option on, option off, review and finished lessons.
 describe('lesson ghost preview', () => {
   it('sends every step path as the ghost when turned on', () => {
     expect(guidesFor(lesson, true).ghost).toBe(full);
   });
 
+  // Unticking the box must drop the ghost key on the next render, not leave the old drawing behind.
   it('omits the ghost when turned off, including after it was on', () => {
     expect(guidesFor(lesson, false)).not.toHaveProperty('ghost');
     render(true);
@@ -70,10 +73,12 @@ describe('lesson ghost preview', () => {
     expect(setGuides.mock.lastCall![0]).not.toHaveProperty('ghost');
   });
 
+  // A review flag alone must suppress the ghost, even with the option on.
   it('omits the ghost for a review lesson', () => {
     expect(guidesFor({ ...lesson, review: [] }, true)).not.toHaveProperty('ghost');
   });
 
+  // The finished view already shows every stroke as done, so no ghost should be sent with it.
   it('omits the ghost once the lesson is complete', () => {
     guidesFor(lesson, true);
     // Skip through every step; the last skip finishes the lesson.

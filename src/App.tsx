@@ -533,13 +533,16 @@ export default function App() {
             <input type="checkbox" checked={settings.autoAdvance} onChange={(e) => setSettings((s) => ({ ...s, autoAdvance: e.target.checked }))} />
             Auto-advance when a step passes
           </label>
-          {/* Review lessons never get a ghost, so the option is not offered there. */}
-          {!run.lesson.review && (
-            <label className="flex items-center gap-2 text-xs text-zinc-300">
-              <input type="checkbox" checked={showGhost} onChange={(e) => setShowGhost(e.target.checked)} />
-              Show faint full preview
-            </label>
-          )}
+          {
+            // The preview toggle sits with the other lesson options, under the step list.
+            // Review lessons never get a ghost, so the option is not offered there.
+            !run.lesson.review && (
+              <label className="flex items-center gap-2 text-xs text-zinc-300">
+                <input type="checkbox" checked={showGhost} onChange={(e) => setShowGhost(e.target.checked)} />
+                Show faint full preview
+              </label>
+            )
+          }
           <p className="text-[11px] text-muted">Trace the dashed cyan guide. Steps pass at 75% accuracy. → checks the step and moves on, G peeks the guide away so you can draw from memory.</p>
         </div>
       </>

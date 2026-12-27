@@ -61,6 +61,7 @@ export function useLessonRunner(opts: {
     if (!l) return;
     const step = l.steps[run.stepIdx];
     if (run.complete) setGuides({ done: l.review ? [] : l.steps.map((s) => s.path) });
+    // A step is still in progress: show its guide, earlier or context strokes, and the ghost if wanted.
     else {
       // Review steps come from different drawings, so they have no single finished picture to preview.
       // The key is left out entirely when off, so the guides look as they did without the option.
