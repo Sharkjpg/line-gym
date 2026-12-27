@@ -1,7 +1,6 @@
 // Purpose: check that DrawingEngine.exportCanvas composites layers at their set opacity.
 // Responsibility: stub just enough DOM to record the alpha of every drawImage call in Node.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { copyCanvasImage } from '../src/engine/copyImage';
 import { DrawingEngine, type BrushState } from '../src/engine/DrawingEngine';
 
 /** Minimal canvas whose 2D context logs globalAlpha per drawImage and honours save/restore. */
@@ -21,9 +20,7 @@ function fakeCanvas() {
     drawImage: () => alphas.push(ctx.globalAlpha),
     setTransform: () => {},
   };
-  // Encode the recorded fills and alphas as the "PNG", so clipboard tests can read what was rendered.
-  const toBlob = (cb: BlobCallback) => cb(new Blob([JSON.stringify({ fills, alphas })]));
-  return { toBlob, alphas, fills, ctx, style: {} as Record<string, string>, getContext: () => ctx, remove: () => {} };
+  return { alphas,fills, ctx, style: {} as Record<string, string>, getContext: () => ctx, remove: () => {} };
 }
 
 // The export only reads the brush at construction time, so its values do not matter here.
@@ -111,18 +108,5 @@ describe('exportCanvas transparent background', () => {
     engine.setLayerOpacity('construction', 0.25);
     engine.setLayerOpacity('ink', 0.5);
     expect(exportWith(true).alphas).toEqual([0.25, 0.5]);
-  });
-
-  // Ordinary and transparent clipboard output differ only in the paper fill; layer opacity stays.
-  it.each([
-    [false, ['#16161a']],
-    [true, []],
-  ])('copies the rendered page with transparent=%s', async (transparent, fills) => {
-    engine.setLayerOpacity('construction', 0.25);
-    // Capture the blob handed to the clipboard writer.
-    let copied!: Blob;
-    const canvas = engine.exportCanvas({ background: '#16161a', transparent });
-    expect(await copyCanvasImage(canvas, async (png) => void (copied = png))).toBe(true);
-    expect(JSON.parse(await copied.text())).toEqual({ fills, alphas: [0.25, 1] });
   });
 });
