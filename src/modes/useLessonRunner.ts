@@ -34,6 +34,8 @@ export function useLessonRunner(opts: {
   setProgress: (p: Progress) => void;
   autoAdvance: boolean;
   setGuides: (g: Guides) => void;
+  /** Also draw every step's path faintly behind the guides, to help with placement. */
+  showGhost?: boolean;
   /** Called when a step names a tool, so sketch steps start on the pencil and ink steps on the liner. */
   onStepTool?: (tool: NonNullable<Lesson['steps'][number]['tool']>) => void;
 }) {
@@ -59,8 +61,15 @@ export function useLessonRunner(opts: {
     if (!l) return;
     const step = l.steps[run.stepIdx];
     if (run.complete) setGuides({ done: l.review ? [] : l.steps.map((s) => s.path) });
-    else setGuides({ active: step.path, done: step.context ?? l.steps.slice(0, run.stepIdx).map((s) => s.path) });
-  }, [run.lesson, run.stepIdx, run.complete, setGuides]);
+    // A step is still in progress: show its guide, earlier or context strokes, and the ghost if wanted.
+    else {
+      // Review steps come from different drawings, so they have no single finished picture to preview.
+      // The key is left out entirely when off, so the guides look as they did without the option.
+      const ghost = !l.review && opts.showGhost ? { ghost: l.steps.map((s) => s.path).join(' ') } : {};
+      setGuides({ active: step.path, done: step.context ?? l.steps.slice(0, run.stepIdx).map((s) => s.path), ...ghost });
+    }
+    // showGhost is a dependency so ticking the box redraws the current step at once.
+  }, [run.lesson, run.stepIdx, run.complete, setGuides, opts.showGhost]);
 
   // Switch to the step's tool when a step names one.
   useEffect(() => {

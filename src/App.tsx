@@ -69,6 +69,8 @@ export default function App() {
   const [guidesHidden, setGuidesHidden] = useState(false);
   // V masks the stage only, leaving the toolbar and G toggle unchanged.
   const [guideHeld, setGuideHeld] = useState(false);
+  // Faint preview of the whole lesson drawing; off by default and kept only for this session.
+  const [showGhost, setShowGhost] = useState(false);
   const [history, setHistory] = useState({ undo: false, redo: false });
   const [pointer, setPointer] = useState<{ type: string; pressure: number; tilt: number } | null>(null);
   const [libCategory, setLibCategory] = useState('All');
@@ -237,7 +239,7 @@ export default function App() {
   }, [importFiles]);
 
   // ───────── modes ─────────
-  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides, onStepTool: setTool });
+  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides, showGhost, onStepTool: setTool });
   const drill = useDrillRunner({ engine: getEngine, refs: allRefs, setRef: (r) => loadRef(r), setGuides, progress, setProgress });
 
   const switchMode = useCallback(
@@ -531,6 +533,16 @@ export default function App() {
             <input type="checkbox" checked={settings.autoAdvance} onChange={(e) => setSettings((s) => ({ ...s, autoAdvance: e.target.checked }))} />
             Auto-advance when a step passes
           </label>
+          {
+            // The preview toggle sits with the other lesson options, under the step list.
+            // Review lessons never get a ghost, so the option is not offered there.
+            !run.lesson.review && (
+              <label className="flex items-center gap-2 text-xs text-zinc-300">
+                <input type="checkbox" checked={showGhost} onChange={(e) => setShowGhost(e.target.checked)} />
+                Show faint full preview
+              </label>
+            )
+          }
           <p className="text-[11px] text-muted">Trace the dashed cyan guide. Steps pass at 75% accuracy. → checks the step and moves on, G peeks the guide away so you can draw from memory.</p>
         </div>
       </>
