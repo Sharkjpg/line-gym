@@ -23,8 +23,7 @@ it('treats a short press with a stroke as temporary, waiting for pen up', () => 
 });
 it('restores after a cancelled stroke without needing another one', () => {
   const h = pressed();
-  // Draw with E held so the later release counts as a hold, not a tap.
-  h.stroke();
+  h.stroke(); // Draw with E held so the later release counts as a hold, not a tap.
   h.strokeEnd(); // The app sends a cancelled stroke here too.
   expect(h.release(100)).toEqual(back);
 });
