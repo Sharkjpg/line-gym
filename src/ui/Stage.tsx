@@ -270,6 +270,7 @@ export function Stage(p: Props) {
   useEffect(() => {
     const eng = new DrawingEngine(paperRef.current!, p.brush, {
       onStrokeEnd: (s) => eventsRef.current.onStrokeEnd?.(s),
+      onStrokeCancel: () => eventsRef.current.onStrokeCancel?.(), // Forwarded like the end of a stroke.
       onHistoryChange: (u, r) => eventsRef.current.onHistoryChange?.(u, r),
       onPointerInfo: (i) => eventsRef.current.onPointerInfo?.(i),
     });

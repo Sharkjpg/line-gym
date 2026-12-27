@@ -14,31 +14,22 @@ export function createEraserHold() {
   };
   return {
     press(tool: ToolId, picked: ToolId | null, now: number): Equip { // E down: a brush switches at once.
-      drawing = false; // Forget a cancelled stroke; a real one reports again when it moves.
-      // A hold still pending means E was released mid-stroke and pressed again.
-      if (hold) {
-        hold.up = false; // Pressed again before a postponed restore: keep the original tool.
-        return null;
-      }
+      // A pending hold means E was released mid-stroke and pressed again: keep its original tool.
+      if (hold) { hold.up = false; return null; }
       hold = { at: now, from: tool, picked, used: false, up: false };
       return TOOL_INFO[tool].eraser ? null : { tool: picked ?? 'softEraser', pick: false };
     },
-    // Records that a stroke is in progress.
     stroke() { // Pen down or moving: drawing with E held makes the switch temporary.
       drawing = true;
-      // A stroke during the hold rules out a tap, however short the press.
-      if (hold) hold.used = true;
+      if (hold) hold.used = true; // A stroke rules out a tap, however short the press.
     },
-    strokeEnd(): Equip { // Pen up: run the restore that a mid-stroke release postponed.
+    strokeEnd(): Equip { // Pen up or a cancelled stroke: run the restore that a mid-stroke release postponed.
       drawing = false;
       return hold?.up ? restore() : null;
     },
     release(now: number): Equip {
-      // Without a pending press (cancelled or overridden) there is nothing to undo.
-      if (!hold) return null;
-      // Tell a temporary hold from a tap by use or duration.
+      if (!hold) return null; // No pending press (cancelled or overridden): nothing to undo.
       if (hold.used || now - hold.at >= 250) { // A stroke or 250 ms makes it temporary.
-        // Restore right away unless a stroke is still being drawn.
         if (!drawing) return restore();
         hold.up = true; // Keep the eraser until this stroke is done.
         return null;

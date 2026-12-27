@@ -21,13 +21,15 @@ it('treats a short press with a stroke as temporary, waiting for pen up', () => 
   expect(h.release(100)).toBeNull();
   expect(h.strokeEnd()).toEqual(back);
 });
-it('ignores a repeated press', () => {
+it('restores after a cancelled stroke without needing another one', () => {
+  const h = pressed();
+  h.stroke();
+  h.strokeEnd(); // The app sends a cancelled stroke here too.
+  expect(h.release(100)).toEqual(back);
+});
+it('ignores a repeat, restores on blur, and keeps a tool chosen during the hold', () => {
   const h = pressed();
   expect(h.press('softEraser', null, 240)).toBeNull();
-  expect(h.release(260)).toEqual(back);
-});
-it('restores on blur, but keeps a tool chosen during the hold', () => {
-  const h = pressed();
   expect(h.cancel()).toEqual(back);
   h.press('liner', null, 0);
   h.override();
