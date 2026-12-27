@@ -376,12 +376,13 @@ export default function App() {
     }, 'image/png');
   }, []);
 
-  /** Copy the flattened page to the clipboard. It only reads the engine, so layers, undo and timelapse stay as they are. */
-  const copyImage = useCallback(async () => {
+  /** Copy the flattened page to the clipboard; `transparent` leaves out the paper colour. It only reads the engine, so layers, undo and timelapse stay as they are. */
+  const copyImage = useCallback(async (transparent = false) => {
     const e = engineRef.current;
     // Match PNG export eligibility, including a page with only the background.
     if (!e) return;
-    const ok = await copyCanvasImage(e.exportCanvas(EXPORT_OPTS));
+    // Pass the same flag as PNG export, so both outputs render through one path.
+    const ok = await copyCanvasImage(e.exportCanvas({ ...EXPORT_OPTS, transparent }));
     flash(ok ? 'Image copied to the clipboard' : 'Could not copy the image');
   }, [flash]);
 

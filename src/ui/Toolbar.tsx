@@ -28,8 +28,8 @@ interface Props {
   onClear: () => void;
   /** Download the drawing as a PNG, without the paper colour when `transparent` is true. */
   onExport: (transparent: boolean) => void;
-  /** Copy the flattened drawing to the clipboard as a PNG. */
-  onCopy: () => void;
+  /** Copy the flattened drawing to the clipboard as a PNG, without the paper colour when `transparent` is true. */
+  onCopy: (transparent: boolean) => void;
   onSave: () => void;
   hasRef: boolean;
   refVisible: boolean;
@@ -211,9 +211,10 @@ export function Toolbar(p: Props) {
         </button>
         {/*
           * Puts the drawing on the clipboard as a PNG, with the same result as the shortcut in the tooltip.
+          * Shift+click passes true for a transparent background; Shift+Enter carries shiftKey too.
           * The image icon also marks the reference toggle, so this button always shows its label.
           */}
-        <button className="btn" title="Copy image (Ctrl+Shift+C, or Cmd+Shift+C on macOS)" onClick={p.onCopy}>
+        <button className="btn" title="Copy image (Ctrl+Shift+C, or Cmd+Shift+C on macOS; Shift+click for a transparent background)" onClick={(e) => p.onCopy(e.shiftKey)}>
           <Icon name="image" />
           <span>Copy</span>
         </button>
