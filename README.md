@@ -61,6 +61,7 @@ A step passes at 75% or more. The lesson grade (S, A, B, C, D or F) and your dai
 - 19 original multi-layer SVG construction sheets. You can toggle their construction, forms and contour layers separately.
 - **Seven categories:** Hands & Anatomy, Heads & Portraits, Full-Body Poses & Gesture, Animals, Vehicles & Mechanical, Architecture & Perspective, Tanks, Warplanes & Warships.
 - Trace over the reference, or use the split **Reference vs. Canvas** view.
+- Hold **V** to hide the reference under your drawing and check your own lines; release to restore it. The split view's reference pane stays visible, and V does not do this during a timed drill.
 - Import your own reference by drag and drop, the Import button, or **Ctrl+V**.
 - **Reference controls:** opacity, scale, pan, flip, grayscale, high contrast, invert, a grid overlay, and peek or hide.
 
@@ -80,7 +81,7 @@ Sources and licenses for every image are listed in [CREDITS.md](CREDITS.md).
 | E | Eraser (press again to switch between hard and soft) |
 | [ and ] | Brush size down / up |
 | H | Hide or show the reference |
-| Hold V | Temporarily hide guides during a lesson |
+| Hold V | Temporarily hide guides during a lesson, or the traced reference outside lessons |
 | G | Hide or show the lesson guides |
 | Tab | Collapse or expand the sidebar |
 | C | Clear the active layer |

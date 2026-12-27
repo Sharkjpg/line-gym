@@ -1,6 +1,6 @@
 // Exercise the lesson shortcut with native events without needing a browser canvas.
 import { expect, it, vi } from 'vitest';
-import { bindGuideHold, stageGuidesHidden } from '../src/modes/guideHold';
+import { bindGuideHold, bindVHold, stageGuidesHidden, stageRefVisible } from '../src/modes/guideHold';
 
 // Give each test its own window substitute and dispatch keyboard events through the real listeners.
 function setup(mode = 'lessons') {
@@ -51,4 +51,25 @@ it('ignores editable targets and modified keydowns', () => {
   Object.assign(target, { isContentEditable: true });
   key('keydown');
   expect(setHeld).not.toHaveBeenCalled();
+});
+
+// Drive the reference mask through real press, release and blur events.
+it.each([true, false])('hides a traced reference only during the hold (visible: %s)', (visible) => {
+  const { target, key } = setup('library');
+  // setup binds nothing outside lessons, so bind the reference hold on the same target.
+  let held = false;
+  const end = bindVHold(target, (h) => (held = h));
+  const shown = () => stageRefVisible(visible, held, false);
+  key('keydown');
+  expect(shown()).toBe(false);
+  // The split pane is not under the drawing, so it keeps the chosen visibility.
+  expect(stageRefVisible(visible, held, true)).toBe(visible);
+  key('keyup');
+  expect(shown()).toBe(visible);
+  // A blur, then cleanup (mode or reference change), must each end a fresh hold.
+  for (const stop of [() => target.dispatchEvent(new Event('blur')), () => end()]) {
+    key('keydown');
+    stop();
+    expect(shown()).toBe(visible);
+  }
 });

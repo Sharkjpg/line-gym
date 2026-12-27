@@ -5,7 +5,7 @@ import { defaultVanishingPoints } from './engine/perspective';
 import { LayerId, LogEntry, MAX_SIZE, MIN_SIZE, ToolId, TOOL_INFO } from './engine/types';
 import { buildReviewLesson, LESSONS, REVIEW_ID } from './lessons';
 import { LIBRARY, RefItem } from './library';
-import { bindGuideHold, stageGuidesHidden } from './modes/guideHold';
+import { bindGuideHold, bindVHold, stageGuidesHidden, stageRefVisible } from './modes/guideHold';
 import { createEraserHold, Equip } from './modes/eraserHold';
 import { useDrillRunner } from './modes/useDrillRunner';
 import { keptStepZoom, pressStepZoom, StepZoom } from './modes/stepZoom';
@@ -72,6 +72,8 @@ export default function App() {
   const [guidesHidden, setGuidesHidden] = useState(false);
   // V masks the stage only, leaving the toolbar and G toggle unchanged.
   const [guideHeld, setGuideHeld] = useState(false);
+  // Outside lessons V masks the traced reference the same way, without touching the H setting.
+  const [refHeld, setRefHeld] = useState(false);
   // Click time of the running "Show me" demo; null when none is playing.
   const [demoStart, setDemoStart] = useState<number | null>(null);
   const endDemo = useCallback(() => setDemoStart(null), []);
@@ -573,6 +575,12 @@ export default function App() {
   useEffect(() => {
     if (activeLesson) return bindGuideHold(window, mode, setGuideHeld);
   }, [activeLesson, mode]);
+  // Lessons keep V for guides; running (or paused) drills and the timelapse get no reference hold.
+  const canHideRef = mode !== 'lessons' && !timelapse && !(mode === 'drills' && drill.running);
+  // Rebinding on a mode or reference change runs the cleanup, which ends any hold in progress.
+  useEffect(() => {
+    if (canHideRef) return bindVHold(window, setRefHeld);
+  }, [canHideRef, mode, activeRef]);
   // A new step, lesson or mode (or leaving the lesson for replay or results) ends the demo.
   useEffect(endDemo, [activeLesson, run.stepIdx, mode, endDemo]);
   const lessonIdx = run.lesson ? LESSONS.findIndex((l) => l.id === run.lesson!.id) : -1;
@@ -806,7 +814,8 @@ export default function App() {
           activeRef={stageRef}
           refView={refView}
           onRefView={setRefView}
-          refVisible={vis.reference}
+          // canHideRef also discards a stale hold while the effect cleanup is still pending.
+          refVisible={stageRefVisible(vis.reference, refHeld && canHideRef, split)}
           sheetLayers={sheetLayers}
           split={split}
           grid={grid}
