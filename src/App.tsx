@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { MeasureOverlay } from './ui/MeasureOverlay'; // Hold-M sight measuring.
 import { copyCanvasImage } from './engine/copyImage';
 import type { BrushState, DrawingEngine } from './engine/DrawingEngine';
 import { defaultVanishingPoints } from './engine/perspective';
@@ -75,6 +76,7 @@ export default function App() {
   const [guideHeld, setGuideHeld] = useState(false);
   // Outside lessons V masks the traced reference the same way, without touching the H setting.
   const [refHeld, setRefHeld] = useState(false);
+  const [measuring, setMeasuring] = useState(false); // True while M is held.
   // Click time of the running "Show me" demo; null when none is playing.
   const [demoStart, setDemoStart] = useState<number | null>(null);
   const endDemo = useCallback(() => setDemoStart(null), []);
@@ -533,6 +535,11 @@ export default function App() {
         setCanvasView(zoomed.view);
         break;
       }
+      // Hold M to measure ('M' covers Caps Lock): once per press, between strokes, outside a timed drill; earlier returns cover the rest.
+      case 'm':
+      case 'M':
+        if (!e.repeat && !stroking.current && !(mode === 'drills' && drill.running)) setMeasuring(true);
+        break;
       case '1':
         setLayer('construction');
         break;
@@ -545,11 +552,13 @@ export default function App() {
     const down = (e: KeyboardEvent) => keyRef.current(e);
     const up = (e: KeyboardEvent) => {
       if (e.key === ' ') setSpaceHeld(false);
+      // Releasing M removes the overlay and its lines, whatever has focus.
+      if (e.key.toLowerCase() === 'm') setMeasuring(false);
       // End the E hold regardless of modifiers or focus, so the borrowed eraser cannot stick.
       if (e.key.toLowerCase() === 'e') equip(eraserHold.release(e.timeStamp));
     };
-    // Losing focus can swallow the E keyup, so end the hold.
-    const blur = () => equip(eraserHold.cancel());
+    // Losing focus can swallow the E or M keyup, so end both holds.
+    const blur = () => { setMeasuring(false); equip(eraserHold.cancel()); };
     window.addEventListener('blur', blur);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
@@ -835,6 +844,9 @@ export default function App() {
             <Section2 settings={settings} setSettings={setSettings} />
           </aside>
         )}
+        {/* Flexes like the stage it wraps,
+          * and anchors the measure overlay over it, split reference pane included. */}
+        <div className="relative flex min-h-0 min-w-0 flex-1">
         <Stage
           brush={brush}
           events={events}
@@ -870,6 +882,10 @@ export default function App() {
           topOverlay={topOverlay}
           bottomOverlay={bottomOverlay}
         />
+        {/* Mounted only during a hold;
+          * a timelapse or timed drill that starts mid-hold unmounts it too. */}
+        {measuring && !timelapse && !(mode === 'drills' && drill.running) && <MeasureOverlay />}
+        </div>
       </div>
 
       {timelapse && <TimelapsePlayer {...timelapse} onClose={() => setTimelapse(null)} />}
