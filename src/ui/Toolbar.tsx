@@ -33,6 +33,9 @@ interface Props {
   hasRef: boolean;
   refVisible: boolean;
   onToggleRef: () => void;
+  /** Memory study button text and press handler; a null label hides the button. */
+  memoryLabel: string | null;
+  onMemory: () => void;
   grid: boolean;
   onGrid: () => void;
   split: boolean;
@@ -140,6 +143,12 @@ export function Toolbar(p: Props) {
         <button className="btn" title="Show / hide reference (H)" disabled={!p.hasRef} onClick={p.onToggleRef}>
           <Icon name={p.refVisible ? 'image' : 'eyeOff'} />
         </button>
+        {/* Present only when there is a reference to study. */}
+        {p.memoryLabel && (
+          <button className="btn tabular-nums" title="Draw from memory: look at the reference for 30 s, draw while it is hidden, then reveal it to compare" onClick={p.onMemory}>
+            {p.memoryLabel}
+          </button>
+        )}
         {
           /* Move reference toggle: highlighted while p.moveRef is set, and clicking it calls p.onMoveRef. */
           /* Usable only with a reference loaded and split off: the side pane's reference is fixed, so there is nothing to move. */

@@ -41,7 +41,8 @@ export function stageGuidesHidden(hidden: boolean, held: boolean, mode: string, 
   return hidden || (mode === 'lessons' && active && held);
 }
 
-/** Mask only a reference under the drawing: the split pane stays, and a hidden reference stays hidden. */
-export function stageRefVisible(visible: boolean, held: boolean, split: boolean) {
-  return visible && (split || !held);
+/** A V hold masks only a reference under the drawing, not the split pane; a hidden memory study masks both. */
+export function stageRefVisible(visible: boolean, held: boolean, split: boolean, study: 'off' | 'looking' | 'hidden' = 'off') {
+  // A memory study overrides the H setting without changing it: forced on while looking, off while hidden.
+  return study !== 'hidden' && (visible || study === 'looking') && (split || !held);
 }
