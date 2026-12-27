@@ -9,6 +9,7 @@ import { frameView, guideBox, keptStepZoom, pressStepZoom } from '../src/modes/s
 import { FIT_VIEW, MAX_ZOOM } from '../src/ui/Stage';
 const step = { path: 'M 400 300 L 600 400' };
 
+// Covers the guide box, the framing and the toggle state together.
 describe('step zoom', () => {
   it('centers the box with a 15% margin on the tighter side', () => {
     const v = frameView(guideBox(step.path)!);
@@ -18,7 +19,9 @@ describe('step zoom', () => {
   });
   it('keeps the box corners on the paper when turned 90 degrees or flipped', () => {
     const v = frameView(guideBox(step.path)!);
+    // Try both orientations, since flipping mirrors the horizontal screen axis.
     for (const flip of [false, true])
+      // All four corners of the step box must stay inside the zoomed view.
       for (const [x, y] of [[400, 300], [600, 300], [400, 400], [600, 400]]) {
         // Corner offset from the paper centre, taken through the 90 degree screen transform and back.
         const px = x - v.ox - DOC_W / v.zoom / 2;
@@ -31,6 +34,7 @@ describe('step zoom', () => {
   it('clamps zoom and stays finite for flat, point and empty guides', () => {
     expect(frameView({ x: 0, y: 0, w: DOC_W, h: DOC_H })).toEqual(FIT_VIEW);
     expect(frameView(guideBox('M 100 100 L 100 100')!).zoom).toBe(MAX_ZOOM);
+    // A zero-height box must not turn any view value into NaN or Infinity.
     for (const n of Object.values(frameView(guideBox('M 100 100 L 300 100')!))) expect(Number.isFinite(n)).toBe(true);
     expect(pressStepZoom(null, FIT_VIEW, { path: '' })).toEqual({ view: FIT_VIEW, saved: null });
   });

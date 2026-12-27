@@ -315,6 +315,7 @@ export default function App() {
         if (mode === 'lessons') lesson.onStroke();
         if (mode === 'drills') drill.onStroke();
       },
+      // A cancelled stroke must also unblock Z and end a temporary erase.
       onStrokeCancel: () => {
         stroking.current = false; // A cancelled stroke is over too.
         equip(eraserHold.strokeEnd()); // Same restore as pen up, without scoring a stroke.
@@ -515,7 +516,9 @@ export default function App() {
       case 'T':
         openTimelapse();
         break;
+      // Z toggles between the current lesson step and the view held before it.
       case 'z':
+      // Upper case too, so Caps Lock does not disable the toggle.
       case 'Z':
         // Plain Z only, once per press, between strokes and inside an unfinished guided lesson.
         if (e.shiftKey || e.repeat || stroking.current || !zoomStep) break;
