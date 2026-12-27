@@ -22,8 +22,7 @@ export function guideBox(d: string): Box | null {
 }
 
 /**
- * Zoom and pan that center the box. Rotation and flip are not inputs: they transform the whole paper, so
- * corners that are inside it in page coordinates stay inside (and on screen) at any angle.
+ * Zoom and pan that center the box. Rotation and flip need no input: Stage shrinks the whole paper to fit (rotationFit).
  */
 export function frameView(b: Box): CanvasView {
   // A zero width or height divides to Infinity, so the other side or MAX_ZOOM decides.

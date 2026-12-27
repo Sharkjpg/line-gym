@@ -315,10 +315,9 @@ export default function App() {
         if (mode === 'lessons') lesson.onStroke();
         if (mode === 'drills') drill.onStroke();
       },
-      // A cancelled stroke must also unblock Z and end a temporary erase.
-      onStrokeCancel: () => {
-        stroking.current = false; // A cancelled stroke is over too.
-        equip(eraserHold.strokeEnd()); // Same restore as pen up, without scoring a stroke.
+      onStrokeCancel: () => { // A cancelled stroke also unblocks Z and ends a temporary erase, without scoring.
+        stroking.current = false;
+        equip(eraserHold.strokeEnd());
       },
       onHistoryChange: (u: boolean, r: boolean) => {
         setHistory({ undo: u, redo: r });
@@ -516,16 +515,16 @@ export default function App() {
       case 'T':
         openTimelapse();
         break;
-      // Z toggles between the current lesson step and the view held before it.
+      // Z toggles between the lesson step and the view held before it; 'Z' covers Caps Lock.
       case 'z':
-      // Upper case too, so Caps Lock does not disable the toggle.
-      case 'Z':
+      case 'Z': {
         // Plain Z only, once per press, between strokes and inside an unfinished guided lesson.
         if (e.shiftKey || e.repeat || stroking.current || !zoomStep) break;
         const zoomed = pressStepZoom(stepZoom.current, canvasView, zoomStep);
         stepZoom.current = zoomed.saved;
         setCanvasView(zoomed.view);
         break;
+      }
       case '1':
         setLayer('construction');
         break;
