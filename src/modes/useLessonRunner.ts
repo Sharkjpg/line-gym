@@ -179,8 +179,10 @@ export function useLessonRunner(opts: {
     }
   }, [advance, evaluate]);
 
-  /** Drops the missed stretches once a new stroke is under way; score and hints stay until that stroke is scored. */
+  /** Cancels a pending auto-advance and drops the missed stretches once a new stroke is under way; score and hints stay until that stroke is scored. */
   const onDrawing = useCallback(() => {
+    // The step must not change mid-stroke. This comes before the early return because a near-complete pass has nothing marked; onStroke reschedules.
+    clearTimer();
     // Runs on every pen sample, so skip the state update when nothing is marked.
     if (!runRef.current.current?.segments.length) return;
     setRun((prev) => (prev.current ? { ...prev, current: { ...prev.current, segments: [] } } : prev));
