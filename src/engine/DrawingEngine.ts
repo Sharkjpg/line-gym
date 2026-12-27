@@ -76,11 +76,8 @@ function inkBounds(box: Bounds | null, strokes: Stroke[]): Bounds | null {
     for (const p of s.points) {
       // widthFor covers pressure and pencil tilt, so this matches the painted width.
       const r = widthFor(s, p.p, p.tilt) / 2;
-      const x = Math.min(box?.x ?? Infinity, p.x - r);
-      const y = Math.min(box?.y ?? Infinity, p.y - r);
-      const right = Math.max(box ? box.x + box.w : -Infinity, p.x + r);
-      const bottom = Math.max(box ? box.y + box.h : -Infinity, p.y + r);
-      box = { x, y, w: right - x, h: bottom - y };
+      const dot = { x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r };
+      box = box ? unite(box, dot) : dot;
     }
   }
   return box;
