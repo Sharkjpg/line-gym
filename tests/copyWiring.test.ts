@@ -21,6 +21,7 @@ vi.mock('react', async (original) => ({
 function fakeCanvas() {
   const fills: string[] = [], alphas: number[] = [];
   const ctx = { globalAlpha: 1, fillStyle: '', fillRect: () => fills.push(ctx.fillStyle), drawImage: () => alphas.push(ctx.globalAlpha), save() {}, restore() {}, setTransform() {} };
+  // Encode the recorded draw calls as the blob, so the test can read back what was painted.
   const toBlob = (cb: BlobCallback) => cb(new Blob([JSON.stringify({ fills, alphas })]));
   return { style: {}, getContext: () => ctx, remove() {}, toBlob };
 }
@@ -50,6 +51,7 @@ it('copies with paper from a click or Ctrl+Shift+C, and without it from Shift+cl
   // Other effects need browser APIs that are absent here; only the key listener matters.
   effects.forEach((run) => { try { run(); } catch { /* unrelated effect */ } });
 
+  // An ordinary click on Copy must keep the paper background.
   button.props.onClick({ shiftKey: false });
   button.props.onClick({ shiftKey: true });
   // The event itself has shiftKey set; forwarding it to copyImage would wrongly drop the paper.
