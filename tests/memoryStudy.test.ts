@@ -25,6 +25,13 @@ it('hides each offered length on its own deadline', () => {
   }
 });
 
+// The idle button must not advertise one length, and a started look must count from the chosen one.
+it('labels idle without a length, and a look with the chosen one', () => {
+  expect(studyLabel(STUDY_OFF, 1000)).toBe('Memory study');
+  // Each offered length shows in full on the first frame of its look.
+  for (const seconds of STUDY_SECONDS) expect(studyLabel(pressStudy(STUDY_OFF, 'a', 1000, seconds), 1000)).toBe(`Look: ${seconds} s`);
+});
+
 // Ticks can arrive late, so an overdue look must show zero seconds and still hide.
 it('hides on a late tick, and never counts below zero before it', () => {
   expect(studyLabel(looking, 90_000)).toBe('Look: 0 s');

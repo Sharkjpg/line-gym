@@ -165,10 +165,14 @@ export function Toolbar(p: Props) {
             title="Memory study look time"
             value={p.studySeconds}
             disabled={p.studyLocked}
+            // Note how the select is being driven: a press marks a pointer pick, and any key marks keyboard use.
+            onPointerDown={(e) => (e.currentTarget.dataset.pointer = 'yes')}
+            onKeyDown={(e) => delete e.currentTarget.dataset.pointer}
             onChange={(e) => {
               p.onStudySeconds(Number(e.target.value));
-              // A focused select counts as typing and would swallow the keyboard shortcuts.
-              e.currentTarget.blur();
+              // After a pointer pick, release focus: a focused select swallows shortcuts, even after a canvas click.
+              // Keyboard users keep focus, so arrow keys can go on stepping through the lengths.
+              if (e.currentTarget.dataset.pointer) e.currentTarget.blur();
             }}
           >
             {/* One option per offered length. */}
