@@ -1,4 +1,4 @@
-// Size, colour and visibility of the ring at the pen position. Pure view logic for Stage.
+// Size, colour, visibility and stroke ownership of the pen-position ring. Pure view logic for Stage.
 import type { BrushState } from '../engine/DrawingEngine';
 import { widthFor } from '../engine/brushes';
 import { TOOL_INFO } from '../engine/types';
@@ -18,3 +18,10 @@ export function brushRing(brush: Pick<BrushState, 'tool' | 'size' | 'color' | 'p
   // While drawing, the ring would cover the new line, so it hides.
   return { eraser: false, diameter, color: brush.color, outline, hidden: stroking };
 }
+/** Owner after a press: a pen or mouse takes over (dropping a stale id); touch, such as a palm, never displaces one. */
+export function strokeOwner(owner: number | null, e: { pointerId: number; pointerType: string; button: number }) {
+  // DrawingEngine's button rule: a mouse draws with button 0 only, a pen or finger with any button but 1 and 2.
+  if (e.pointerType === 'mouse' ? e.button !== 0 : e.button === 1 || e.button === 2) return owner;
+  return e.pointerType === 'touch' && owner !== null ? owner : e.pointerId;
+}
+export const strokeRelease = (owner: number | null, pointerId: number) => (owner === pointerId ? null : owner); // Only the owner's lift or cancel clears it.

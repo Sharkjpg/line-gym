@@ -6,7 +6,7 @@ import type { PerspectiveSettings } from '../store/settings';
 import { parsePath, Point, sampleSvgPathDom } from '../scoring/path';
 import { demoPrefix } from '../modes/guideDemo';
 import { Icon } from './Icon';
-import { brushRing } from './brushRing';
+import { brushRing, strokeOwner, strokeRelease } from './brushRing';
 
 export interface RefView {
   opacity: number;
@@ -378,10 +378,9 @@ export function Stage(p: Props) {
   const onPaperDownCapture = (e: React.PointerEvent) => {
     if (p.moveRef) return;
     const panButton = e.button === 1 || e.button === 2;
-    // Not a pan gesture: note a primary-button press as a stroke and leave the event to the drawing surface.
+    // Not a pan gesture: unless it hits a control (DrawingEngine skips those too), the press may own a stroke.
     if (!panButton && !p.panMode) {
-      // Primary button or pen tip: a stroke starts. The first pointer down stays the owner.
-      if (e.button === 0) setStrokeId((id) => id ?? e.pointerId);
+      if (!(e.target as Element).closest('[data-lg-nodraw]')) setStrokeId((id) => strokeOwner(id, e));
       return;
     }
     e.preventDefault();
@@ -394,8 +393,8 @@ export function Stage(p: Props) {
     p.onView(panViewByScreenDelta({ ...p.view, ox: d.ox, oy: d.oy }, d.x - e.clientX, d.y - e.clientY, kz, screen));
   };
   const endPan = (e: React.PointerEvent) => {
-    // Lift or cancel also ends the stroke, but only for its own pointer, so a resting palm changes nothing.
-    setStrokeId((id) => (id === e.pointerId ? null : id));
+    // Lift or cancel also ends the stroke, but only for the pointer that owns it.
+    setStrokeId((id) => strokeRelease(id, e.pointerId));
     if (pan.current && e.pointerId === pan.current.id) {
       pan.current = null;
       setPanning(false);
@@ -419,11 +418,11 @@ export function Stage(p: Props) {
     p.onView(zoomAround(p.view, factor, l.x / paper.w, l.y / paper.h));
   };
 
-  // Brush ring: follows the pen at the tool's width; brushRing decides its size, colour and visibility.
+  // Brush ring: follows the pen; brushRing decides size, colour and visibility. Only the eraser keeps a centre dot; no ring while moving the reference or panning.
   const cursorRef = useRef<HTMLDivElement>(null);
   const ring = brushRing(p.brush, kz, rotScale, strokeId !== null);
-  // No ring while moving the reference or panning.
   const showCursor = !p.moveRef && !p.panMode && !panning;
+  const cursorD = ring.diameter;
   const onPaperMove = (e: React.PointerEvent) => {
     if (pan.current) return onPanMove(e);
     const c = cursorRef.current;
@@ -581,23 +580,18 @@ export function Stage(p: Props) {
               <div
                 style={{
                   position: 'absolute',
-                  // The ring takes the computed brush diameter and is centred on the pen position by shifting it back half that size.
-                  width: ring.diameter,
-                  height: ring.diameter,
-                  left: -ring.diameter / 2,
-                  top: -ring.diameter / 2,
+                  width: cursorD,
+                  height: cursorD,
+                  left: -cursorD / 2,
+                  top: -cursorD / 2,
                   borderRadius: '50%',
-                  // Ink-coloured edge shows the pen colour; the contrasting shadow on both sides keeps it visible on similar backgrounds.
+                  // Ink-coloured edge inside a contrasting shadow; hidden, not unmounted, so it keeps tracking the pen.
                   border: `1.5px solid ${ring.color}`,
                   boxShadow: `0 0 0 1px ${ring.outline}, inset 0 0 0 1px ${ring.outline}`,
-                  // Visibility, not unmounting, so the ring keeps tracking and reappears in place.
                   visibility: ring.hidden ? 'hidden' : 'visible',
                 }}
               />
-              {
-                // The centre dot belongs to the eraser; on a small pen ring it would fill the hole.
-                ring.eraser && <div style={{ position: 'absolute', width: 3, height: 3, left: -1.5, top: -1.5, borderRadius: '50%', background: ring.color }} />
-              }
+              {ring.eraser && <div style={{ position: 'absolute', width: 3, height: 3, left: -1.5, top: -1.5, borderRadius: '50%', background: ring.color }} />}
             </div>
           )}
           {p.moveRef && (
