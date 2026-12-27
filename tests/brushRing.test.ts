@@ -6,7 +6,6 @@ import { brushRing, strokeOwner, strokeRelease } from '../src/ui/brushRing';
 // The ring for a tool with its default size and colour.
 const ring = (tool: ToolId, kz = 1, rot = 1, down = false) => brushRing({ tool, pressureWidth: true, ...TOOL_INFO[tool].defaults }, kz, rot, down);
 const pens: ToolId[] = ['liner', 'pencil', 'bluepen'];
-
 describe('brushRing', () => {
   // kz carries the zoom; the floor is 6 screen px even on a shrunk, rotated paper.
   it('scales with zoom, never draws under 6 screen px and keeps the eraser size', () => {
