@@ -17,7 +17,7 @@ const render = (split: boolean, grid: boolean) => {
     refView: { opacity: 1, scale: 1, x: 0, y: 0, flip: false, gray: false, contrast: false, invert: false },
     refVisible: true,
     sheetLayers: { construction: true, forms: true, contour: true },
-    brush: { tool: 'liner' },
+    brush: { tool: 'liner', size: 4, color: '#e4e4e7' },
     guides: { done: [] },
     view: FIT_VIEW,
     rotation: 0,
