@@ -123,7 +123,8 @@ export function Toolbar(p: Props) {
         <button className="btn" title="Show / hide reference (H)" disabled={!p.hasRef} onClick={p.onToggleRef}>
           <Icon name={p.refVisible ? 'image' : 'eyeOff'} />
         </button>
-        <button className={'btn ' + (p.moveRef ? 'btn-on' : '')} title="Move / zoom reference (hold Space)" disabled={!p.hasRef} onClick={p.onMoveRef}>
+        {/* Off in split view too: the side pane's reference is fixed, so there is nothing to move. */}
+        <button className={'btn ' + (p.moveRef ? 'btn-on' : '')} title="Move / zoom reference (hold Space)" disabled={!p.hasRef || p.split} onClick={p.onMoveRef}>
           <Icon name="move" />
         </button>
         <button className={'btn ' + (p.split ? 'btn-on' : '')} title="Reference vs. canvas side by side" disabled={!p.hasRef} onClick={p.onSplit}>

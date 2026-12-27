@@ -15,7 +15,7 @@ import { loadSettings, PerspectiveSettings, saveSettings, Settings } from './sto
 import { DrillHud, LessonComplete, LessonHud } from './ui/Hud';
 import { Icon } from './ui/Icon';
 import { DrillPanel, LayersPanel, LessonList, LessonSteps, LibraryPanel, PerspectivePanel, ReferencePanel, SketchbookPanel } from './ui/Panels';
-import { ActiveRef, CanvasView, FIT_VIEW, Guides, normAngle, RefView, SheetLayers, Stage, zoomAround } from './ui/Stage';
+import { ActiveRef, CanvasView, FIT_VIEW, Guides, normAngle, RefView, SheetLayers, Stage, stagePointerMode, zoomAround } from './ui/Stage';
 import { TimelapsePlayer } from './ui/Timelapse';
 import { Toolbar } from './ui/Toolbar';
 
@@ -452,7 +452,7 @@ export default function App() {
         rightArrow();
         break;
       case ' ':
-        // With a reference loaded Space moves it; otherwise Space-drag pans the zoomed page.
+        // With an overlaid reference Space moves it; in split view or with none, Space-drag pans the zoomed page.
         e.preventDefault();
         setSpaceHeld(true);
         break;
@@ -520,6 +520,8 @@ export default function App() {
   const lessonIdx = run.lesson ? LESSONS.findIndex((l) => l.id === run.lesson!.id) : -1;
   const stageRef: ActiveRef | null = activeRef ? { id: activeRef.id, title: activeRef.title, url: activeRef.url, svg: activeRef.svg, credit: activeRef.credit } : null;
   const hasGuides = !!guides.active || guides.done.length > 0;
+  // One decision shared by the toolbar highlight and the stage, so they cannot disagree about who gets the drag.
+  const pointerMode = stagePointerMode({ hasRef: !!activeRef, split, moveRefBtn, spaceHeld, zoom: canvasView.zoom });
 
   let sidebar: React.ReactNode = null;
   if (mode === 'lessons') {
@@ -686,7 +688,7 @@ export default function App() {
         onGrid={() => setGrid((g) => !g)}
         split={split}
         onSplit={() => setSplit((s) => !s)}
-        moveRef={moveRefBtn || (spaceHeld && !!activeRef)}
+        moveRef={pointerMode.moveRef}
         onMoveRef={() => setMoveRefBtn((m) => !m)}
         guidesHidden={guidesHidden}
         onToggleGuides={() => setGuidesHidden((g) => !g)}
@@ -733,8 +735,8 @@ export default function App() {
           // The finished-lesson view has no step to correct, so the last step's marks are not passed on.
           missed={run.complete ? undefined : run.current?.segments}
           guidesHidden={stageGuidesHidden(guidesHidden, guideHeld, mode, !!activeLesson)}
-          moveRef={(moveRefBtn || spaceHeld) && !!activeRef}
-          panMode={spaceHeld && !activeRef && canvasView.zoom > 1}
+          moveRef={pointerMode.moveRef}
+          panMode={pointerMode.panMode}
           view={canvasView}
           onView={setCanvasView}
           rotation={rotation}
