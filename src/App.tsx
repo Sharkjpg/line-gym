@@ -520,7 +520,8 @@ export default function App() {
       // End the E hold regardless of modifiers or focus, so the borrowed eraser cannot stick.
       if (e.key.toLowerCase() === 'e') equip(eraserHold.release(e.timeStamp));
     };
-    const blur = () => equip(eraserHold.cancel()); // Losing focus can swallow the E keyup, so end the hold.
+    // Losing focus can swallow the E keyup, so end the hold.
+    const blur = () => equip(eraserHold.cancel());
     window.addEventListener('blur', blur);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
