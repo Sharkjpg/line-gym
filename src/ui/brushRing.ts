@@ -3,6 +3,7 @@ import type { BrushState } from '../engine/DrawingEngine';
 import { widthFor } from '../engine/brushes';
 import { TOOL_INFO } from '../engine/types';
 
+// Outline colours of the ring: the light one contrasts with dark ink, the dark one with light ink.
 const LIGHT = 'rgba(228,228,231,0.9)';
 const DARK = 'rgba(0,0,0,0.6)';
 /** `kz` is paper px per document unit (zoom included); `rotScale` is the CSS shrink of a rotated paper. */

@@ -378,6 +378,7 @@ export function Stage(p: Props) {
   const onPaperDownCapture = (e: React.PointerEvent) => {
     if (p.moveRef) return;
     const panButton = e.button === 1 || e.button === 2;
+    // Not a pan gesture: note a primary-button press as a stroke and leave the event to the drawing surface.
     if (!panButton && !p.panMode) {
       // Primary button or pen tip: a stroke starts. The first pointer down stays the owner.
       if (e.button === 0) setStrokeId((id) => id ?? e.pointerId);
@@ -580,11 +581,13 @@ export function Stage(p: Props) {
               <div
                 style={{
                   position: 'absolute',
+                  // The ring takes the computed brush diameter and is centred on the pen position by shifting it back half that size.
                   width: ring.diameter,
                   height: ring.diameter,
                   left: -ring.diameter / 2,
                   top: -ring.diameter / 2,
                   borderRadius: '50%',
+                  // Ink-coloured edge shows the pen colour; the contrasting shadow on both sides keeps it visible on similar backgrounds.
                   border: `1.5px solid ${ring.color}`,
                   boxShadow: `0 0 0 1px ${ring.outline}, inset 0 0 0 1px ${ring.outline}`,
                   // Visibility, not unmounting, so the ring keeps tracking and reappears in place.
