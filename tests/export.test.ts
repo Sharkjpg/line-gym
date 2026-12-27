@@ -20,7 +20,7 @@ function fakeCanvas() {
     drawImage: () => alphas.push(ctx.globalAlpha),
     setTransform: () => {},
   };
-  return { alphas, fills,ctx, style: {} as Record<string, string>, getContext: () => ctx, remove: () => {} };
+  return { alphas, fills, ctx, style: {} as Record<string, string>, getContext: () => ctx, remove: () => {} };
 }
 
 // The export only reads the brush at construction time, so its values do not matter here.
