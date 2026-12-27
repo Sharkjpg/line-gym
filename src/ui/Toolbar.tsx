@@ -162,6 +162,7 @@ export function Toolbar(p: Props) {
         <button className="btn" title="Save to sketchbook" onClick={p.onSave}>
           <Icon name="save" />
         </button>
+        {/* Export button: downloads the drawing as a PNG, passing on the Shift state of the activation. */}
         {/* Shift selects the transparent file. A click made with Shift+Enter carries shiftKey too. */}
         <button className="btn" title="Export PNG (Shift+click for a transparent background)" onClick={(e) => p.onExport(e.shiftKey)}>
           <Icon name="download" />
