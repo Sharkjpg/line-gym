@@ -3,7 +3,8 @@ import { DrawingEngine, BrushState, EngineEvents, screenToLocal } from '../engin
 import { guideFor } from '../engine/perspective';
 import { DOC_H, DOC_W, TOOL_INFO } from '../engine/types';
 import type { PerspectiveSettings } from '../store/settings';
-import { parsePath, Point } from '../scoring/path';
+import { parsePath, Point, sampleSvgPathDom } from '../scoring/path';
+import { demoPrefix } from '../modes/guideDemo';
 import { Icon } from './Icon';
 
 export interface RefView {
@@ -124,6 +125,9 @@ interface Props {
   /** Guide stretches the last scored lesson stroke left out, in document coordinates. */
   missed?: Point[][];
   guidesHidden: boolean;
+  /** performance.now() when "Show me" was clicked; null when no demo is playing. */
+  demoStart: number | null;
+  onDemoDone: () => void;
   moveRef: boolean;
   /** Space held with no reference loaded: drag pans the zoomed canvas. */
   panMode: boolean;
@@ -141,6 +145,36 @@ interface Props {
   constructionOpacity: number;
   topOverlay?: React.ReactNode;
   bottomOverlay?: React.ReactNode;
+}
+
+/** Draws the guide from start to end over 2 seconds, inside the guide SVG. It only renders, so ink, history and exports never see it. */
+function GuideDemo({ d, start, width, onDone }: { d: string; start: number; width: number; onDone: () => void }) {
+  // Same sampler and spacing as scoring.
+  const points = useMemo(() => sampleSvgPathDom(d, 6), [d]);
+  const [fraction, setFraction] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    // Runs once per animation frame: turns the elapsed time into the fraction of the guide to draw.
+    const tick = () => {
+      // Timed from the click, so hiding the guides (V) and showing them again does not replay it.
+      const f = (performance.now() - start) / 2000;
+      setFraction(f);
+      // Keep animating until the end, then ask the owner to remove the demo.
+      if (f < 1) raf = requestAnimationFrame(tick);
+      else onDone();
+    };
+    raf = requestAnimationFrame(tick);
+    // Unmounting or restarting cancels the pending frame.
+    return () => cancelAnimationFrame(raf);
+  }, [start, onDone]);
+  // One solid pink line per subpath, to stand out from the dashed cyan guide.
+  return (
+    <>
+      {demoPrefix(points, fraction).map((pts, i) => (
+        <polyline key={i} points={pts.map((q) => `${q.x},${q.y}`).join(' ')} fill="none" stroke="#f472b6" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+    </>
+  );
 }
 
 function refFilter(v: RefView) {
@@ -496,6 +530,10 @@ export function Stage(p: Props) {
                     {startDot?.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={guideStroke * 2.4} fill="#22d3ee" opacity={0.85} />)}
                   </>
                 )}
+                {
+                  // Keyed by click time, so a second click restarts from an empty line.
+                  p.demoStart !== null && p.guides.active && <GuideDemo key={p.demoStart} d={p.guides.active} start={p.demoStart} width={guideStroke * 2} onDone={p.onDemoDone} />
+                }
                 {
                   // Missed stretches, one amber line each, on top of the guide. This SVG handles zoom, hiding (G, V) and ignoring the pointer; exports read only the engine.
                   p.missed?.map((run, i) => (
