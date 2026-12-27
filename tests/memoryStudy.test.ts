@@ -1,7 +1,7 @@
 // Exercise the memory study transitions with explicit times, so no real or fake timers are needed.
 import { expect, it } from 'vitest';
 import { stageRefVisible } from '../src/modes/guideHold';
-import { keepStudy, pressStudy, STUDY_OFF, studyLabel, tickStudy } from '../src/modes/memoryStudy';
+import { keepStudy, pressStudy, STUDY_OFF, STUDY_SECONDS, studyLabel, tickStudy } from '../src/modes/memoryStudy';
 
 const looking = pressStudy(STUDY_OFF, 'a', 1000);
 
@@ -10,6 +10,26 @@ it('looks until exactly 30 s, then hides', () => {
   expect(tickStudy(looking, 30_999)).toBe(looking);
   expect(studyLabel(looking, 30_999)).toBe('Look: 1 s');
   expect(tickStudy(looking, 31_000).phase).toBe('hidden');
+});
+
+// Each offered length keeps the same deadline rule, including when the tick is late.
+it('hides each offered length on its own deadline', () => {
+  expect(STUDY_SECONDS).toEqual([10, 30, 60]);
+  // Start at 1000 ms, then probe just before, exactly at and well after each end time.
+  for (const seconds of STUDY_SECONDS) {
+    const s = pressStudy(STUDY_OFF, 'a', 1000, seconds);
+    const end = 1000 + seconds * 1000;
+    expect(tickStudy(s, end - 1)).toBe(s);
+    expect(tickStudy(s, end).phase).toBe('hidden');
+    expect(tickStudy(s, end + 5000).phase).toBe('hidden');
+  }
+});
+
+// The idle button must not advertise one length, and a started look must count from the chosen one.
+it('labels idle without a length, and a look with the chosen one', () => {
+  expect(studyLabel(STUDY_OFF, 1000)).toBe('Memory study');
+  // Each offered length shows in full on the first frame of its look.
+  for (const seconds of STUDY_SECONDS) expect(studyLabel(pressStudy(STUDY_OFF, 'a', 1000, seconds), 1000)).toBe(`Look: ${seconds} s`);
 });
 
 // Ticks can arrive late, so an overdue look must show zero seconds and still hide.

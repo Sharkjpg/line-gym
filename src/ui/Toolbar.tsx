@@ -1,6 +1,7 @@
 import type { PressureFeel } from '../engine/DrawingEngine';
 import { LayerId, MAX_SIZE, MIN_SIZE, PALETTE, ToolId, TOOL_INFO } from '../engine/types';
 import { Icon } from './Icon';
+import { STUDY_SECONDS } from '../modes/memoryStudy';
 
 interface Props {
   tool: ToolId;
@@ -36,6 +37,10 @@ interface Props {
   /** Memory study button text and press handler; a null label hides the button. */
   memoryLabel: string | null;
   onMemory: () => void;
+  // Look length in seconds for the next memory study, and whether a countdown is locking it.
+  studySeconds: number;
+  onStudySeconds: (seconds: number) => void;
+  studyLocked: boolean;
   grid: boolean;
   onGrid: () => void;
   split: boolean;
@@ -145,9 +150,34 @@ export function Toolbar(p: Props) {
         </button>
         {/* Memory study button: shown only with a reference to study; a click calls p.onMemory. */}
         {p.memoryLabel && (
-          <button className="btn tabular-nums" title="Draw from memory: look at the reference for 30 s, draw while it is hidden, then reveal it to compare" onClick={p.onMemory}>
+          <button className="btn tabular-nums" title="Draw from memory: look at the reference, draw while it is hidden, then reveal it to compare" onClick={p.onMemory}>
             {p.memoryLabel}
           </button>
+        )}
+        {
+          /* Look length selector: shown with the study button and disabled during the countdown. */
+          /* It depends on the same label check as that button, so both appear and disappear together. */
+        }
+        {p.memoryLabel && (
+          <select
+            className="btn bg-[#101014]"
+            aria-label="Memory study look time"
+            title="Memory study look time"
+            value={p.studySeconds}
+            disabled={p.studyLocked}
+            // Note how the select is being driven: a press marks a pointer pick, and any key marks keyboard use.
+            onPointerDown={(e) => (e.currentTarget.dataset.pointer = 'yes')}
+            onKeyDown={(e) => delete e.currentTarget.dataset.pointer}
+            onChange={(e) => {
+              p.onStudySeconds(Number(e.target.value));
+              // After a pointer pick, release focus: a focused select swallows shortcuts, even after a canvas click.
+              // Keyboard users keep focus, so arrow keys can go on stepping through the lengths.
+              if (e.currentTarget.dataset.pointer) e.currentTarget.blur();
+            }}
+          >
+            {/* One option per offered length. */}
+            {STUDY_SECONDS.map((s) => <option key={s} value={s}>{s} s</option>)}
+          </select>
         )}
         {
           /* Move reference toggle: highlighted while p.moveRef is set, and clicking it calls p.onMoveRef. */

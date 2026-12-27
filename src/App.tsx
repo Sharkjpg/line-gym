@@ -595,6 +595,8 @@ export default function App() {
   const studyRefId = mode === 'library' ? activeRef?.id : undefined;
   const [storedStudy, setStudy] = useState(STUDY_OFF);
   const [studyNow, setStudyNow] = useState(0);
+  // The chosen look length lives only for this session; saved settings never see it.
+  const [studySeconds, setStudySeconds] = useState(30);
   // Reset during render, so a new reference is never drawn with the old study's mask.
   const study = keepStudy(storedStudy, studyRefId);
   if (study !== storedStudy) setStudy(study);
@@ -806,8 +808,13 @@ export default function App() {
           // The label and the end time must start from the same instant.
           const now = Date.now();
           setStudyNow(now);
-          if (studyRefId) setStudy((s) => pressStudy(s, studyRefId, now));
+          if (studyRefId) setStudy((s) => pressStudy(s, studyRefId, now, studySeconds));
         }}
+        // The chosen look length feeds the toolbar selector and the next press of the study button.
+        studySeconds={studySeconds}
+        onStudySeconds={setStudySeconds}
+        // The length is fixed while the countdown runs.
+        studyLocked={looking}
         grid={grid}
         onGrid={() => setGrid((g) => !g)}
         split={split}
