@@ -45,6 +45,20 @@ export function clampView(v: CanvasView): CanvasView {
 }
 
 /**
+ * Decide what a drag on the stage does: move the reference, pan the zoomed page, or neither (draw).
+ * The split pane shows the reference fixed (flip only), so there is nothing to move there and Space pans instead.
+ */
+export function stagePointerMode(s: { hasRef: boolean; split: boolean; moveRefBtn: boolean; spaceHeld: boolean; zoom: number }) {
+  // Only the overlaid reference follows the reference offset and scale.
+  const canMoveRef = s.hasRef && !s.split;
+  // The toolbar toggle and held Space both ask to move it; a toggle left on is ignored while split.
+  const moveRef = (s.moveRefBtn || s.spaceHeld) && canMoveRef;
+  // Space falls back to panning, which only has somewhere to go once zoomed in.
+  const panMode = s.spaceHeld && !canMoveRef && s.zoom > 1;
+  return { moveRef, panMode };
+}
+
+/**
  * Pan by a movement given in screen pixels, so it follows the screen axes even when the paper is rotated or flipped.
  * A positive delta moves the view towards that side of the screen; `kz` is paper pixels per document unit.
  */
