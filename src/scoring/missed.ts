@@ -35,8 +35,9 @@ export function missedSegments(ink: Point[], subpaths: Point[][], tolerance?: nu
       else runs.push([p]);
     });
     // On a closed shape, a gap across the start point shows up as a run at each end. Join them before measuring length.
+    // Both end samples must be missed: if the last one is traced, the final run is a separate gap elsewhere.
     const [first, last] = [sub[0], sub[sub.length - 1]];
-    if (runs.length > 1 && !traced(first) && Math.hypot(first.x - last.x, first.y - last.y) < 1) runs[0] = [...runs.pop()!, ...runs[0]];
+    if (runs.length > 1 && !traced(first) && !traced(last) && Math.hypot(first.x - last.x, first.y - last.y) < 1) runs[0] = [...runs.pop()!, ...runs[0]];
     return runs.filter((run) => run.length >= minRun);
   });
 }

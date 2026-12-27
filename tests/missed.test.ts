@@ -87,6 +87,15 @@ it('respects subpaths and closed shapes', () => {
   expect(rest).toEqual([]);
   expect([gap[0].x, gap[gap.length - 1].y]).toEqual([0, 0]);
 });
+// The square ends 0.5 px off its start, and one ink dot reaches that end but not the start: the ends must not be joined.
+it('does not join a closed shape whose last sample is traced', () => {
+  const side = line(0, 100).map((p) => p.x);
+  const square = [...side.map((x) => ({ x, y: 0 })), ...side.map((y) => ({ x: 100, y })), ...side.map((d) => ({ x: 100 - d, y: 100 })), ...side.slice(0, -1).map((d) => ({ x: 0, y: 100 - d })), { x: 0, y: 0.5 }];
+  // The dot and the inked bottom side leave a long gap from the start and a short, separate one on the left side.
+  const [gap, ...rest] = missedSegments([{ x: 0, y: 24.3 }, ...side.map((x) => ({ x, y: 100 }))], [square]);
+  expect(rest).toEqual([]);
+  expect(gap[0]).toEqual({ x: 0, y: 0 });
+});
 // The stored stretch must appear with the score and go away when drawing resumes or the step is retried.
 it.each(['onDrawing', 'retryStep'] as const)('clears the stored stretches on %s', (clear) => {
   // Stub engine whose only stroke stops at x = 200, so scoring always finds one missed stretch at the right end.
