@@ -110,9 +110,14 @@ export default function App() {
     return () => window.removeEventListener('resize', r);
   }, []);
 
+  // The pending hide of the toast on screen.
+  const toastTimer = useRef<number | undefined>(undefined);
   const flash = useCallback((msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 2200);
+    // Cancel the earlier hide, or a repeated message would vanish on the first one's schedule.
+    window.clearTimeout(toastTimer.current);
+    // Each message, repeated or new, gets the full display time.
+    toastTimer.current = window.setTimeout(() => setToast(null), 2200);
   }, []);
 
   // ───────── brush ─────────
@@ -558,12 +563,12 @@ export default function App() {
       // End the E hold regardless of modifiers or focus, so the borrowed eraser cannot stick.
       if (e.key.toLowerCase() === 'e') equip(eraserHold.release(e.timeStamp));
     };
-    // Losing focus can swallow the E or M keyup, so end both holds.
-    const blur = () => { setMeasuring(false); equip(eraserHold.cancel()); };
+    // Losing focus can swallow the Space, E or M keyup, so end all three holds.
+    // One named handler, so the cleanup below removes everything this effect added.
+    const blur = () => { setSpaceHeld(false); setMeasuring(false); equip(eraserHold.cancel()); };
     window.addEventListener('blur', blur);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
-    window.addEventListener('blur', () => setSpaceHeld(false));
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);

@@ -36,7 +36,8 @@ function find(node: any, test: (el: any) => boolean): any {
 it('copies with paper from a click or Ctrl+Shift+C, and without it from Shift+click', async () => {
   // Capture key listeners and the blob promise given to the system clipboard.
   const keys: ((e: object) => void)[] = [], copied: Promise<Blob>[] = [];
-  vi.stubGlobal('window', { innerWidth: 1200, addEventListener: (type: string, fn: (e: object) => void) => type === 'keydown' && keys.push(fn), setTimeout: () => 0 });
+  // clearTimeout is here because the toast after a copy cancels the previous hide.
+  vi.stubGlobal('window', { innerWidth: 1200, addEventListener: (type: string, fn: (e: object) => void) => type === 'keydown' && keys.push(fn), setTimeout: () => 0, clearTimeout() {} });
   vi.stubGlobal('document', { createElement: fakeCanvas });
   vi.stubGlobal('ClipboardItem', class { constructor(public items: Record<string, Promise<Blob>>) {} });
   vi.stubGlobal('navigator', { clipboard: { write: async ([item]: any) => void copied.push(item.items['image/png']) } });
