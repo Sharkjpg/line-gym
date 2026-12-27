@@ -4,9 +4,13 @@
 export type MemoryStudy = { phase: 'off' } | { phase: 'looking'; refId: string; endsAt: number } | { phase: 'hidden'; refId: string };
 export const STUDY_OFF: MemoryStudy = { phase: 'off' };
 
-/** A button press starts a 30 s look, hides early, or reveals and ends the study. */
-export function pressStudy(s: MemoryStudy, refId: string, now: number): MemoryStudy {
-  if (s.phase === 'off') return { phase: 'looking', refId, endsAt: now + 30_000 };
+// The look lengths the toolbar offers, in seconds.
+export const STUDY_SECONDS = [10, 30, 60];
+
+/** A button press starts a look (30 s unless chosen), hides early, or reveals and ends the study. */
+export function pressStudy(s: MemoryStudy, refId: string, now: number, seconds = 30): MemoryStudy {
+  // The end time captures the length, so a later selection cannot move a running deadline.
+  if (s.phase === 'off') return { phase: 'looking', refId, endsAt: now + seconds * 1000 };
   return s.phase === 'looking' ? { phase: 'hidden', refId: s.refId } : STUDY_OFF;
 }
 
