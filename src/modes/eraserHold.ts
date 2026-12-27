@@ -21,13 +21,15 @@ export function createEraserHold() {
     },
     stroke() { // Pen down or moving: drawing with E held makes the switch temporary.
       drawing = true;
-      if (hold) hold.used = true; // A stroke rules out a tap, however short the press.
+      // A stroke rules out a tap, however short the press.
+      if (hold) hold.used = true;
     },
     strokeEnd(): Equip { // Pen up or a cancelled stroke: run the restore that a mid-stroke release postponed.
       drawing = false;
       return hold?.up ? restore() : null;
     },
     release(now: number): Equip {
+      // E up: restore the tool after a hold, or treat a quick press with no stroke as a tap.
       if (!hold) return null; // No pending press (cancelled or overridden): nothing to undo.
       if (hold.used || now - hold.at >= 250) { // A stroke or 250 ms makes it temporary.
         if (!drawing) return restore();

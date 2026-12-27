@@ -50,7 +50,8 @@ export default function App() {
   const [tool, setToolState] = useState<ToolId>('liner');
   const [layer, setLayer] = useState<LayerId>('ink');
   const lastBrush = useRef<ToolId>('liner');
-  const lastEraser = useRef<ToolId | null>(null); // Null until chosen: a tap then picks Hard, a hold borrows Soft.
+  // Last chosen eraser, null until picked: a tap then equips Hard, a hold borrows Soft.
+  const lastEraser = useRef<ToolId | null>(null);
   const [eraserHold] = useState(createEraserHold); // Tracks the E key across renders.
 
   const [vis, setVis] = useState({ reference: true, construction: true, ink: true });
@@ -441,7 +442,8 @@ export default function App() {
         break;
       case 'e':
       case 'E':
-        if (!e.repeat) equip(eraserHold.press(tool, lastEraser.current, e.timeStamp)); // Key repeat must not restart the hold.
+        // Start the E hold once per physical press; key repeat must not restart it.
+        if (!e.repeat) equip(eraserHold.press(tool, lastEraser.current, e.timeStamp));
         break;
       case '[':
         sizeStep(-1);
@@ -516,9 +518,11 @@ export default function App() {
     const down = (e: KeyboardEvent) => keyRef.current(e);
     const up = (e: KeyboardEvent) => {
       if (e.key === ' ') setSpaceHeld(false);
-      if (e.key.toLowerCase() === 'e') equip(eraserHold.release(e.timeStamp)); // Not filtered by modifiers or focus, so it cannot stick.
+      // End the E hold regardless of modifiers or focus, so the borrowed eraser cannot stick.
+      if (e.key.toLowerCase() === 'e') equip(eraserHold.release(e.timeStamp));
     };
-    const blur = () => equip(eraserHold.cancel()); // Focus loss can swallow the E keyup.
+    // Losing window focus can swallow the E keyup, so end the hold here too.
+    const blur = () => equip(eraserHold.cancel());
     window.addEventListener('blur', blur);
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
