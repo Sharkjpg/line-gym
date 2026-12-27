@@ -9,7 +9,7 @@
 //   the canvas stays sharp after resizing. Old history is baked into a bitmap
 //   once it falls past the undo limit.
 
-import { StrokeRenderer, renderStrokeFull } from './brushes';
+import { StrokeRenderer, renderStrokeFull, widthFor } from './brushes';
 import { pickDirection, projectOnLine, Pt, snapDirections } from './perspective';
 import { DOC_H, DOC_W, LayerId, LogEntry, PerspectiveGuide, Stroke, StrokePoint, ToolId, TOOL_INFO } from './types';
 
@@ -60,6 +60,32 @@ export interface EngineEvents {
 
 let strokeSeq = 1;
 
+/** Rectangle in paper coordinates. */
+export type Bounds = { x: number; y: number; w: number; h: number };
+
+/** Smallest rectangle holding both. */
+function unite(a: Bounds, b: Bounds): Bounds {
+  const [x, y] = [Math.min(a.x, b.x), Math.min(a.y, b.y)];
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+}
+
+/** Grow `box` by every pen point plus half its line width there; eraser strokes add nothing. */
+function inkBounds(box: Bounds | null, strokes: Stroke[]): Bounds | null {
+  for (const s of strokes) {
+    if (TOOL_INFO[s.tool].eraser) continue;
+    for (const p of s.points) {
+      // widthFor covers pressure and pencil tilt, so this matches the painted width.
+      const r = widthFor(s, p.p, p.tilt) / 2;
+      const x = Math.min(box?.x ?? Infinity, p.x - r);
+      const y = Math.min(box?.y ?? Infinity, p.y - r);
+      const right = Math.max(box ? box.x + box.w : -Infinity, p.x + r);
+      const bottom = Math.max(box ? box.y + box.h : -Infinity, p.y + r);
+      box = { x, y, w: right - x, h: bottom - y };
+    }
+  }
+  return box;
+}
+
 export class DrawingEngine {
   readonly layers: Record<LayerId, LayerState>;
   private live: HTMLCanvasElement;
@@ -78,6 +104,8 @@ export class DrawingEngine {
   /** Every committed change in order, for the timelapse (not capped like undo). */
   private log: LogEntry[] = [];
   private ops: Op[] = [];
+  /** Ink bounds of each baked bitmap. Keyed by the bitmap, so clear, undo and redo carry them along. */
+  private bakedBounds = new WeakMap<HTMLCanvasElement, Bounds | null>();
   private redoStack: Op[] = [];
   private brush: BrushState;
   private events: EngineEvents;
@@ -428,6 +456,8 @@ export class DrawingEngine {
     const bctx = layer.baked.getContext('2d')!;
     bctx.setTransform(BAKE_SCALE, 0, 0, BAKE_SCALE, 0, 0);
     this.paintStroke(bctx, op.stroke);
+    // The stroke leaves the vector list here, so remember where it was painted.
+    this.bakedBounds.set(layer.baked, inkBounds(this.bakedBounds.get(layer.baked) ?? null, [op.stroke]));
   }
 
   private emitHistory() {
@@ -584,6 +614,22 @@ export class DrawingEngine {
     for (const l of Object.values(this.layers))
       for (const s of l.strokes) if (s.id >= since && !TOOL_INFO[s.tool].eraser) out.push(s);
     return out.sort((a, b) => a.id - b.id);
+  }
+
+  /** Box around the pen ink still on either layer, cut to the page; null when there is none. Read only. */
+  drawnBounds(): Bounds | null {
+    let box: Bounds | null = null;
+    for (const l of Object.values(this.layers)) {
+      // Strokes past the undo limit live only in the baked bitmap, so start from its bounds.
+      const b = l.baked && this.bakedBounds.get(l.baked);
+      if (b) box = box ? unite(box, b) : b;
+      box = inkBounds(box, l.strokes);
+    }
+    if (!box) return null;
+    // A captured pen can leave the page; ink out there is invisible and must not count.
+    const [x, y] = [Math.max(0, box.x), Math.max(0, box.y)];
+    const [w, h] = [Math.min(DOC_W, box.x + box.w) - x, Math.min(DOC_H, box.y + box.h) - y];
+    return w > 0 && h > 0 ? { x, y, w, h } : null;
   }
 
   /** Id the next stroke will get. */

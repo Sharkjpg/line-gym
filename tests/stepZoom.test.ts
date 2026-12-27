@@ -2,8 +2,9 @@
  * Purpose: regression tests for zooming to the active lesson step.
  * Responsibility: check the guide box, framing math and the restore / drop rules.
  */
-import { describe, expect, it } from 'vitest';
-import { DOC_H, DOC_W } from '../src/engine/types';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DrawingEngine, UNDO_LIMIT, type BrushState } from '../src/engine/DrawingEngine';
+import { DOC_H, DOC_W, type Stroke, type ToolId } from '../src/engine/types';
 import { frameView, guideBox, keptStepZoom, pressStepZoom } from '../src/modes/stepZoom';
 import { FIT_VIEW, MAX_ZOOM, rotationFit } from '../src/ui/Stage';
 const step = { path: 'M 400 300 L 600 400' };
@@ -42,5 +43,56 @@ describe('step zoom', () => {
     expect(keptStepZoom(first.saved, { ...first.view }, step)).toBeNull(); // A hand move yields a new object.
     expect(keptStepZoom(first.saved, first.view, { ...step })).toBeNull();
     expect(keptStepZoom(first.saved, first.view, undefined)).toBeNull();
+  });
+});
+
+// Z outside lesson steps: what counts as drawn, and the frame / restore round trip.
+describe('drawing zoom', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** Engine on a fake DOM whose 2D context accepts every call. */
+  function makeEngine() {
+    const ctx: object = new Proxy({}, { get: () => () => ctx, set: () => true });
+    vi.stubGlobal('document', { createElement: () => ({ style: {}, getContext: () => ctx }) });
+    return new DrawingEngine({ style: {}, appendChild: () => {}, addEventListener: () => {} } as unknown as HTMLElement, {} as BrushState);
+  }
+  /** Commit a stroke the way pen up does, so undo, clear and baking see it. */
+  function draw(engine: DrawingEngine, points: [number, number][], tool: ToolId = 'liner') {
+    const stroke = { tool, layer: 'ink', size: 10, pressureWidth: false, points: points.map(([x, y]) => ({ x, y, p: 1, tilt: 0 })) } as Stroke;
+    engine.layers.ink.strokes.push(stroke);
+    engine['pushOp']({ kind: 'stroke', layer: 'ink', stroke });
+  }
+
+  it('bounds pen ink with half the width and ignores erasers', () => {
+    const engine = makeEngine();
+    draw(engine, [[100, 200], [300, 400]]);
+    draw(engine, [[900, 900]], 'hardEraser');
+    expect(engine.drawnBounds()).toEqual({ x: 95, y: 195, w: 210, h: 210 });
+  });
+  it('ignores empty, undone and cleared pages, saving no view', () => {
+    const engine = makeEngine();
+    const target = { bounds: () => engine.drawnBounds() };
+    expect(pressStepZoom(null, FIT_VIEW, target)).toEqual({ view: FIT_VIEW, saved: null });
+    draw(engine, [[100, 200]]);
+    engine.undo();
+    expect(engine.drawnBounds()).toBeNull();
+    engine.redo();
+    engine.clearLayer('ink');
+    expect(engine.drawnBounds()).toBeNull();
+  });
+  it('frames a single dot within the limits, then restores', () => {
+    const engine = makeEngine();
+    draw(engine, [[800, 500]]);
+    const target = { bounds: () => engine.drawnBounds() };
+    const first = pressStepZoom(null, FIT_VIEW, target);
+    expect(first.view.zoom).toBe(MAX_ZOOM);
+    for (const n of Object.values(first.view)) expect(Number.isFinite(n)).toBe(true);
+    expect(pressStepZoom(first.saved, first.view, target)).toEqual({ view: FIT_VIEW, saved: null });
+  });
+  it('keeps strokes baked past the undo limit', () => {
+    const engine = makeEngine();
+    draw(engine, [[100, 100]]);
+    for (let i = 0; i < UNDO_LIMIT; i++) draw(engine, [[500, 500]]);
+    expect(engine.drawnBounds()).toEqual({ x: 95, y: 95, w: 410, h: 410 });
   });
 });
