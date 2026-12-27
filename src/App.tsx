@@ -69,6 +69,9 @@ export default function App() {
   const [guidesHidden, setGuidesHidden] = useState(false);
   // V masks the stage only, leaving the toolbar and G toggle unchanged.
   const [guideHeld, setGuideHeld] = useState(false);
+  // Click time of the running "Show me" demo; null when none is playing.
+  const [demoStart, setDemoStart] = useState<number | null>(null);
+  const endDemo = useCallback(() => setDemoStart(null), []);
   // Faint preview of the whole lesson drawing; off by default and kept only for this session.
   const [showGhost, setShowGhost] = useState(false);
   const [history, setHistory] = useState({ undo: false, redo: false });
@@ -259,6 +262,8 @@ export default function App() {
     (id: string) => {
       // Restarting the same lesson can reuse its object and skip effect cleanup.
       setGuideHeld(false);
+      // Restarting on step 1 changes neither lesson nor step, so end the demo here.
+      endDemo();
       loadRef(null);
       setGuidesHidden(false);
       if (id === REVIEW_ID) {
@@ -274,7 +279,7 @@ export default function App() {
       }
       lesson.start(id);
     },
-    [lesson, loadRef, progress, setProgress, flash]
+    [lesson, loadRef, progress, setProgress, flash, endDemo]
   );
   const weak = useMemo(() => weakSpots(progress, LESSONS), [progress]);
   const reviewToday = progress.review?.day === dayKey() ? progress.review : undefined;
@@ -303,10 +308,12 @@ export default function App() {
       // The engine sends this only while a stroke is being drawn, starting with pen down, so panning keeps the marks.
       onPointerInfo: (i: { type: string; pressure: number; tilt: number }) => {
         setPointer(i);
+        // The user has started drawing, so the demo gets out of the way.
+        endDemo();
         if (mode === 'lessons') lesson.onDrawing();
       },
     }),
-    [mode, lesson, drill]
+    [mode, lesson, drill, endDemo]
   );
 
   // ───────── actions ─────────
@@ -519,6 +526,8 @@ export default function App() {
   useEffect(() => {
     if (activeLesson) return bindGuideHold(window, mode, setGuideHeld);
   }, [activeLesson, mode]);
+  // A new step, lesson or mode (or leaving the lesson for replay or results) ends the demo.
+  useEffect(endDemo, [activeLesson, run.stepIdx, mode, endDemo]);
   const lessonIdx = run.lesson ? LESSONS.findIndex((l) => l.id === run.lesson!.id) : -1;
   const stageRef: ActiveRef | null = activeRef ? { id: activeRef.id, title: activeRef.title, url: activeRef.url, svg: activeRef.svg, credit: activeRef.credit } : null;
   const hasGuides = !!guides.active || guides.done.length > 0;
@@ -543,6 +552,14 @@ export default function App() {
                 <input type="checkbox" checked={showGhost} onChange={(e) => setShowGhost(e.target.checked)} />
                 Show faint full preview
               </label>
+            )
+          }
+          {
+            // Only an unfinished step has a guide to demonstrate; with guides toggled off (G) it could not be seen.
+            activeLesson && (
+              <button className="btn" disabled={guidesHidden} onClick={() => setDemoStart(performance.now())}>
+                Show me
+              </button>
             )
           }
           <p className="text-[11px] text-muted">Trace the dashed cyan guide. Steps pass at 75% accuracy. → checks the step and moves on, G peeks the guide away so you can draw from memory.</p>
@@ -747,6 +764,8 @@ export default function App() {
           // The finished-lesson view has no step to correct, so the last step's marks are not passed on.
           missed={run.complete ? undefined : run.current?.segments}
           guidesHidden={stageGuidesHidden(guidesHidden, guideHeld, mode, !!activeLesson)}
+          demoStart={demoStart}
+          onDemoDone={endDemo}
           moveRef={pointerMode.moveRef}
           panMode={pointerMode.panMode}
           view={canvasView}
