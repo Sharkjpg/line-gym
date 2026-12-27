@@ -110,9 +110,14 @@ export default function App() {
     return () => window.removeEventListener('resize', r);
   }, []);
 
+  // The pending hide of the toast on screen.
+  const toastTimer = useRef<number | undefined>(undefined);
   const flash = useCallback((msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 2200);
+    // Cancel the earlier hide, or a repeated message would vanish on the first one's schedule.
+    window.clearTimeout(toastTimer.current);
+    // Each message, repeated or new, gets the full display time.
+    toastTimer.current = window.setTimeout(() => setToast(null), 2200);
   }, []);
 
   // ───────── brush ─────────
