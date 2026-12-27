@@ -24,7 +24,7 @@ The installers are not code-signed, so Windows SmartScreen may warn on first lau
 - At least 100 undo steps, clear layer, export to PNG, and saved sketches.
 - **Copy image:** press Ctrl+Shift+C (Cmd+Shift+C on macOS) or the Copy button to put the drawing on the clipboard as a PNG, identical to the exported one, ready to paste into a chat, document or image editor.
 - **Zoom** up to 1600% for detail work: scroll to zoom at the cursor, + and − keys, or the zoom control in the corner. Pan with Shift+scroll, the middle or right mouse button, the pen's barrel button, or by holding Space while zoomed in.
-- The erasers show a circle at the pen position, sized to the eraser, so you can see exactly what will be erased.
+- A circle at the pen position shows the tool's size: the erasers' circle marks what will be erased; the Fine Liner, Sketch Pencil and Blue Pen show a ring in the ink colour at full-pressure width (at least 6 px), hidden while you draw.
 - **Rotate the canvas** in 15° steps with R and Shift+R, or the arrows in the corner control. Click the angle to put it back to 0°. Strokes still land where the pen is.
 - **Flip the canvas** with F or the mirror button in the corner control to check proportions with fresh eyes. It mirrors the view only (the split reference pane flips with it), and strokes still land under the pen at any rotation or zoom.
 - **Perspective ruler:** 1, 2 or 3 vanishing points that you drag into place, with optional guide lines and horizon. Hold Shift (or turn on Always snap) and a stroke locks to the line toward the vanishing point it heads for, or to an upright line (and a level line in 1-point).

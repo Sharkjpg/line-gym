@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DrawingEngine, BrushState, EngineEvents, screenToLocal } from '../engine/DrawingEngine';
 import { guideFor } from '../engine/perspective';
-import { DOC_H, DOC_W, TOOL_INFO } from '../engine/types';
+import { DOC_H, DOC_W } from '../engine/types';
 import type { PerspectiveSettings } from '../store/settings';
 import { parsePath, Point, sampleSvgPathDom } from '../scoring/path';
 import { demoPrefix } from '../modes/guideDemo';
 import { Icon } from './Icon';
+import { brushRing } from './brushRing';
 
 export interface RefView {
   opacity: number;
@@ -367,6 +368,8 @@ export function Stage(p: Props) {
   // Canvas pan: Space-drag (no reference), middle / right button or a pen's barrel button.
   const pan = useRef<{ id: number; x: number; y: number; ox: number; oy: number } | null>(null);
   const [panning, setPanning] = useState(false);
+  // Id of the pointer that is down drawing, or null while hovering.
+  const [strokeId, setStrokeId] = useState<number | null>(null);
   const startPan = (e: React.PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     pan.current = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: p.view.ox, oy: p.view.oy };
@@ -375,7 +378,11 @@ export function Stage(p: Props) {
   const onPaperDownCapture = (e: React.PointerEvent) => {
     if (p.moveRef) return;
     const panButton = e.button === 1 || e.button === 2;
-    if (!panButton && !p.panMode) return;
+    if (!panButton && !p.panMode) {
+      // Primary button or pen tip: a stroke starts. The first pointer down stays the owner.
+      if (e.button === 0) setStrokeId((id) => id ?? e.pointerId);
+      return;
+    }
     e.preventDefault();
     startPan(e);
   };
@@ -386,6 +393,8 @@ export function Stage(p: Props) {
     p.onView(panViewByScreenDelta({ ...p.view, ox: d.ox, oy: d.oy }, d.x - e.clientX, d.y - e.clientY, kz, screen));
   };
   const endPan = (e: React.PointerEvent) => {
+    // Lift or cancel also ends the stroke, but only for its own pointer, so a resting palm changes nothing.
+    setStrokeId((id) => (id === e.pointerId ? null : id));
     if (pan.current && e.pointerId === pan.current.id) {
       pan.current = null;
       setPanning(false);
@@ -409,11 +418,11 @@ export function Stage(p: Props) {
     p.onView(zoomAround(p.view, factor, l.x / paper.w, l.y / paper.h));
   };
 
-  // Eraser circle: follows the pen (hovering or drawing) at the eraser's real size.
+  // Brush ring: follows the pen at the tool's width; brushRing decides its size, colour and visibility.
   const cursorRef = useRef<HTMLDivElement>(null);
-  const eraser = TOOL_INFO[p.brush.tool].eraser;
-  const showCursor = eraser && !p.moveRef && !p.panMode && !panning;
-  const cursorD = Math.max(4, p.brush.size * kz);
+  const ring = brushRing(p.brush, kz, rotScale, strokeId !== null);
+  // No ring while moving the reference or panning.
+  const showCursor = !p.moveRef && !p.panMode && !panning;
   const onPaperMove = (e: React.PointerEvent) => {
     if (pan.current) return onPanMove(e);
     const c = cursorRef.current;
@@ -433,7 +442,7 @@ export function Stage(p: Props) {
   }, [p.guides.active]);
 
   const guideStroke = Math.max(2.5 / z, 2.2 / kz);
-  const cursor = p.moveRef ? 'grab' : panning ? 'grabbing' : p.panMode ? 'grab' : showCursor ? 'none' : 'crosshair';
+  const cursor = p.moveRef ? 'grab' : panning ? 'grabbing' : p.panMode ? 'grab' : showCursor && ring.eraser ? 'none' : 'crosshair';
   const viewTransform = `translate(${-p.view.ox * kz}px, ${-p.view.oy * kz}px) scale(${z})`;
   const setZoom = (factor: number) => p.onView(zoomAround(p.view, factor));
 
@@ -571,16 +580,21 @@ export function Stage(p: Props) {
               <div
                 style={{
                   position: 'absolute',
-                  width: cursorD,
-                  height: cursorD,
-                  left: -cursorD / 2,
-                  top: -cursorD / 2,
+                  width: ring.diameter,
+                  height: ring.diameter,
+                  left: -ring.diameter / 2,
+                  top: -ring.diameter / 2,
                   borderRadius: '50%',
-                  border: '1.5px solid rgba(228,228,231,0.9)',
-                  boxShadow: '0 0 0 1px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(0,0,0,0.6)',
+                  border: `1.5px solid ${ring.color}`,
+                  boxShadow: `0 0 0 1px ${ring.outline}, inset 0 0 0 1px ${ring.outline}`,
+                  // Visibility, not unmounting, so the ring keeps tracking and reappears in place.
+                  visibility: ring.hidden ? 'hidden' : 'visible',
                 }}
               />
-              <div style={{ position: 'absolute', width: 3, height: 3, left: -1.5, top: -1.5, borderRadius: '50%', background: 'rgba(228,228,231,0.9)' }} />
+              {
+                // The centre dot belongs to the eraser; on a small pen ring it would fill the hole.
+                ring.eraser && <div style={{ position: 'absolute', width: 3, height: 3, left: -1.5, top: -1.5, borderRadius: '50%', background: ring.color }} />
+              }
             </div>
           )}
           {p.moveRef && (

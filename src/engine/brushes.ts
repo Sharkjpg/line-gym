@@ -25,7 +25,8 @@ export function pressureCurve(p: number): number {
   return Math.pow(c, 1.25);
 }
 
-function widthFor(s: Stroke, p: number, tilt: number): number {
+/** Line width in document units at pressure `p`; exported so the pen ring shows the same width. */
+export function widthFor(s: Pick<Stroke, 'tool' | 'size' | 'pressureWidth'>, p: number, tilt: number): number {
   let w = s.size;
   if (s.pressureWidth) w = s.size * (0.12 + 0.88 * pressureCurve(p));
   if (s.tool === 'pencil' && tilt > 0) w *= 1 + Math.min(tilt, 70) / 70; // tilt the pen to shade wider
