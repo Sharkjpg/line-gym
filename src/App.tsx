@@ -801,6 +801,7 @@ export default function App() {
           setStudyNow(now);
           if (studyRefId) setStudy((s) => pressStudy(s, studyRefId, now, studySeconds));
         }}
+        // The chosen look length feeds the toolbar selector and the next press of the study button.
         studySeconds={studySeconds}
         onStudySeconds={setStudySeconds}
         // The length is fixed while the countdown runs.

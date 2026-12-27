@@ -154,7 +154,10 @@ export function Toolbar(p: Props) {
             {p.memoryLabel}
           </button>
         )}
-        {/* Look length selector: shown with the study button and disabled during the countdown. */}
+        {
+          /* Look length selector: shown with the study button and disabled during the countdown. */
+          /* It depends on the same label check as that button, so both appear and disappear together. */
+        }
         {p.memoryLabel && (
           <select
             className="btn bg-[#101014]"
