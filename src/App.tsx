@@ -8,6 +8,7 @@ import { LIBRARY, RefItem } from './library';
 import { bindGuideHold, bindVHold, stageGuidesHidden, stageRefVisible } from './modes/guideHold';
 import { createEraserHold, Equip } from './modes/eraserHold';
 import { useDrillRunner } from './modes/useDrillRunner';
+import { keepStudy, pressStudy, STUDY_OFF, studyLabel, tickStudy } from './modes/memoryStudy';
 import { keptStepZoom, pressStepZoom, StepZoom } from './modes/stepZoom';
 import { shownHint } from './scoring/missed';
 import { useLessonRunner } from './modes/useLessonRunner';
@@ -581,6 +582,25 @@ export default function App() {
   useEffect(() => {
     if (canHideRef) return bindVHold(window, setRefHeld);
   }, [canHideRef, mode, activeRef]);
+  // Only a reference loaded in the tracing studio can be studied from memory.
+  const studyRefId = mode === 'library' ? activeRef?.id : undefined;
+  const [storedStudy, setStudy] = useState(STUDY_OFF);
+  const [studyNow, setStudyNow] = useState(0);
+  // Reset during render, so a new reference is never drawn with the old study's mask.
+  const study = keepStudy(storedStudy, studyRefId);
+  if (study !== storedStudy) setStudy(study);
+  const looking = study.phase === 'looking';
+  // Tick only while looking; cleanup clears the interval on hide, reset or unmount.
+  useEffect(() => {
+    if (!looking) return;
+    // Each tick refreshes the countdown and hides once the end time has passed.
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      setStudyNow(now);
+      setStudy((s) => tickStudy(s, now));
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [looking]);
   // A new step, lesson or mode (or leaving the lesson for replay or results) ends the demo.
   useEffect(endDemo, [activeLesson, run.stepIdx, mode, endDemo]);
   const lessonIdx = run.lesson ? LESSONS.findIndex((l) => l.id === run.lesson!.id) : -1;
@@ -771,6 +791,14 @@ export default function App() {
         hasRef={!!activeRef}
         refVisible={vis.reference}
         onToggleRef={() => setVis((v) => ({ ...v, reference: !v.reference }))}
+        // A null label removes the button outside the tracing studio or without a reference.
+        memoryLabel={studyRefId ? studyLabel(study, studyNow) : null}
+        onMemory={() => {
+          // The label and the end time must start from the same instant.
+          const now = Date.now();
+          setStudyNow(now);
+          if (studyRefId) setStudy((s) => pressStudy(s, studyRefId, now));
+        }}
         grid={grid}
         onGrid={() => setGrid((g) => !g)}
         split={split}
@@ -815,7 +843,9 @@ export default function App() {
           refView={refView}
           onRefView={setRefView}
           // canHideRef also discards a stale hold while the effect cleanup is still pending.
-          refVisible={stageRefVisible(vis.reference, refHeld && canHideRef, split)}
+          refVisible={stageRefVisible(vis.reference, refHeld && canHideRef, split, study.phase)}
+          // A studied reference must vanish from the split pane too, not merely dim.
+          refConcealed={study.phase === 'hidden'}
           sheetLayers={sheetLayers}
           split={split}
           grid={grid}

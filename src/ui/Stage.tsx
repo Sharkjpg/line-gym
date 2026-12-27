@@ -119,6 +119,8 @@ interface Props {
   refView: RefView;
   onRefView: (v: RefView) => void;
   refVisible: boolean;
+  /** Blank the split pane completely (memory study), instead of the usual faint hidden state. */
+  refConcealed?: boolean;
   sheetLayers: SheetLayers;
   split: boolean;
   grid: boolean;
@@ -493,7 +495,7 @@ export function Stage(p: Props) {
       {p.topOverlay}
       <div className="flex items-center justify-center gap-3" style={{ width: '100%', height: '100%' }}>
         {splitActive && p.activeRef && (
-          <div className="relative overflow-hidden rounded-md bg-[#101014] ring-1 ring-edge" style={{ width: paper.w, height: paper.h, opacity: p.refVisible ? 1 : 0.06 }}>
+          <div className="relative overflow-hidden rounded-md bg-[#101014] ring-1 ring-edge" style={{ width: paper.w, height: paper.h, opacity: p.refConcealed ? 0 : p.refVisible ? 1 : 0.06 }}>
             <RefContent r={p.activeRef} view={{ ...p.refView, opacity: 1, flip: p.refView.flip !== p.flipped }} sheetLayers={p.sheetLayers} k={k} inPane />
             {
               // Drawn only while the grid is on, to compare proportions with the canvas; the pane is never zoomed, so scale is k.
