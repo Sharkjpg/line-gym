@@ -95,7 +95,10 @@ export function Toolbar(p: Props) {
         <button className={'btn ' + (p.pressureOpacity ? 'btn-on' : '')} title="Pressure controls opacity" onClick={() => p.onPressureOpacity(!p.pressureOpacity)}>
           P<span className="text-[10px] opacity-70">opac</span>
         </button>
-        {/* How hard to press; disabled when pressure drives neither width nor opacity. */}
+        {
+          /* How hard to press: one button per pressure feel, highlighted when it equals p.pressureFeel; clicking calls p.onPressureFeel. */
+          /* All three are disabled when pressure drives neither width nor opacity, since the feel would have no effect. */
+        }
         <div className="flex items-center rounded-lg bg-chrome p-0.5" role="group" aria-label="Pen pressure feel">
           {(['soft', 'normal', 'firm'] as PressureFeel[]).map((f) => (
             <button key={f} className={'btn !px-1.5 !text-xs capitalize ' + (p.pressureFeel === f ? 'btn-on' : '')} aria-pressed={p.pressureFeel === f} disabled={!p.pressureWidth && !p.pressureOpacity} onClick={() => p.onPressureFeel(f)}>
