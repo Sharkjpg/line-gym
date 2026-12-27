@@ -25,7 +25,8 @@ interface Props {
   onUndo: () => void;
   onRedo: () => void;
   onClear: () => void;
-  onExport: () => void;
+  /** Download the drawing as a PNG, without the paper colour when `transparent` is true. */
+  onExport: (transparent: boolean) => void;
   /** Copy the flattened drawing to the clipboard as a PNG. */
   onCopy: () => void;
   onSave: () => void;
@@ -161,7 +162,12 @@ export function Toolbar(p: Props) {
         <button className="btn" title="Save to sketchbook" onClick={p.onSave}>
           <Icon name="save" />
         </button>
-        <button className="btn" title="Export PNG" onClick={p.onExport}>
+        {
+          /* One Export button serves both PNG variants, so its tooltip has to reveal the Shift+click option. */
+          /* Export button: downloads the drawing as a PNG, passing on the Shift state of the activation. */
+          /* Shift selects the transparent file. A click made with Shift+Enter carries shiftKey too. */
+        }
+        <button className="btn" title="Export PNG (Shift+click for a transparent background)" onClick={(e) => p.onExport(e.shiftKey)}>
           <Icon name="download" />
         </button>
         {/*

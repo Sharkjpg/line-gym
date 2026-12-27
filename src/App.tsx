@@ -346,16 +346,19 @@ export default function App() {
     flash(`Cleared the ${layer === 'ink' ? 'ink' : 'construction'} layer (Ctrl+Z to undo)`);
   }, [layer, flash]);
 
-  const exportPng = useCallback(() => {
+  /** Download the page as a PNG; `transparent` leaves out the paper colour. */
+  const exportPng = useCallback((transparent = false) => {
     const e = engineRef.current;
     if (!e) return;
-    const c = e.exportCanvas(EXPORT_OPTS);
+    // Same options as Copy image, plus the flag, so size and layers cannot drift apart.
+    const c = e.exportCanvas({ ...EXPORT_OPTS, transparent });
     c.toBlob((blob) => {
       if (!blob) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
-      a.download = `linegym-${stamp}.png`;
+      // The suffix keeps a transparent file from replacing a normal export made in the same second.
+      a.download = `linegym-${stamp}${transparent ? '-transparent' : ''}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }, 'image/png');

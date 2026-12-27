@@ -6,16 +6,21 @@ import { DrawingEngine, type BrushState } from '../src/engine/DrawingEngine';
 /** Minimal canvas whose 2D context logs globalAlpha per drawImage and honours save/restore. */
 function fakeCanvas() {
   const alphas: number[] = [];
+  // Colour of every background fill, so tests can tell whether the paper was painted.
+  const fills: string[] = [];
   const saved: number[] = [];
   const ctx = {
     globalAlpha: 1,
+    fillStyle: '',
+    // Record the colour in effect when the fill happens.
+    fillRect: () => fills.push(ctx.fillStyle),
     save: () => saved.push(ctx.globalAlpha),
     // Restore the alpha from the matching save so a leak would show up in later draws.
     restore: () => (ctx.globalAlpha = saved.pop()!),
     drawImage: () => alphas.push(ctx.globalAlpha),
     setTransform: () => {},
   };
-  return { alphas, ctx, style: {} as Record<string, string>, getContext: () => ctx, remove: () => {} };
+  return { alphas, fills, ctx, style: {} as Record<string, string>, getContext: () => ctx, remove: () => {} };
 }
 
 // The export only reads the brush at construction time, so its values do not matter here.
@@ -69,5 +74,39 @@ describe('exportCanvas layer opacity', () => {
     engine.setLayerOpacity('construction', 0.25);
     engine.setLayerVisible('construction', false);
     expect(exportAlphas(engine)).toEqual([1]);
+  });
+});
+
+// The transparent flag may only remove the paper fill.
+describe('exportCanvas transparent background', () => {
+  let engine: DrawingEngine;
+
+  // Same fake DOM as above, rebuilt for every test.
+  beforeEach(() => {
+    vi.stubGlobal('document', { createElement: fakeCanvas });
+    engine = new DrawingEngine(host(), brush);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** Export with a paper colour and return the recording canvas. */
+  const exportWith = (transparent?: boolean) =>
+    engine.exportCanvas({ background: '#16161a', transparent }) as unknown as ReturnType<typeof fakeCanvas>;
+
+  // Leaving the flag out, or passing false, keeps the painted paper.
+  it('fills the background by default', () => {
+    expect(exportWith().fills).toEqual(['#16161a']);
+    expect(exportWith(false).fills).toEqual(['#16161a']);
+  });
+
+  // With the flag on nothing is filled, even though a colour was supplied.
+  it('skips the background fill when transparent', () => {
+    expect(exportWith(true).fills).toEqual([]);
+  });
+
+  // Both layers keep their own opacity, composited in the usual order.
+  it('keeps both layer opacities when transparent', () => {
+    engine.setLayerOpacity('construction', 0.25);
+    engine.setLayerOpacity('ink', 0.5);
+    expect(exportWith(true).alphas).toEqual([0.25, 0.5]);
   });
 });

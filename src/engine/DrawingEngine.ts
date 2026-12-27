@@ -598,14 +598,16 @@ export class DrawingEngine {
   /**
    * Render the drawing at `scale` × document size.
    * Construction layer is included only if requested and visible.
+   * `transparent` (default false) leaves the paper unfilled, even when a background colour is given.
    */
-  exportCanvas(opts: { scale?: number; background?: string | null; includeConstruction?: boolean } = {}): HTMLCanvasElement {
+  exportCanvas(opts: { scale?: number; background?: string | null; includeConstruction?: boolean; transparent?: boolean } = {}): HTMLCanvasElement {
     const scale = opts.scale ?? 2;
     const out = document.createElement('canvas');
     out.width = DOC_W * scale;
     out.height = DOC_H * scale;
     const ctx = out.getContext('2d')!;
-    if (opts.background) {
+    // Only the paper fill depends on the flag. Erasers cut alpha inside each layer bitmap, so erased areas stay see-through.
+    if (opts.background && !opts.transparent) {
       ctx.fillStyle = opts.background;
       ctx.fillRect(0, 0, out.width, out.height);
     }
