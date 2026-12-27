@@ -5,17 +5,20 @@ import { keepStudy, pressStudy, STUDY_OFF, studyLabel, tickStudy } from '../src/
 
 const looking = pressStudy(STUDY_OFF, 'a', 1000);
 
+// The look lasts through the last millisecond before the end time and hides exactly on it.
 it('looks until exactly 30 s, then hides', () => {
   expect(tickStudy(looking, 30_999)).toBe(looking);
   expect(studyLabel(looking, 30_999)).toBe('Look: 1 s');
   expect(tickStudy(looking, 31_000).phase).toBe('hidden');
 });
 
+// Ticks can arrive late, so an overdue look must show zero seconds and still hide.
 it('hides on a late tick, and never counts below zero before it', () => {
   expect(studyLabel(looking, 90_000)).toBe('Look: 0 s');
   expect(tickStudy(looking, 90_000).phase).toBe('hidden');
 });
 
+// Two more presses walk a running look through hidden and back to off.
 it('hides early, then reveals and ends', () => {
   const hidden = pressStudy(looking, 'a', 2000);
   expect(studyLabel(hidden, 2000)).toBe('Reveal');
@@ -23,6 +26,7 @@ it('hides early, then reveals and ends', () => {
   expect(studyLabel(done, 3000)).toBe('Memory study');
 });
 
+// A study belongs to one reference: keep it for the same id, drop it for another or none.
 it('resets when the reference changes or goes away', () => {
   expect(keepStudy(looking, 'a')).toBe(looking);
   expect(keepStudy(looking, 'b')).toBe(STUDY_OFF);

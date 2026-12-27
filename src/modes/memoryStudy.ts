@@ -1,5 +1,6 @@
 // Memory study: the pure off -> looking -> hidden -> off state machine. Callers pass the time in and own the timer.
 
+// One state per phase: only a look carries an end time, and every active phase remembers which reference it belongs to.
 export type MemoryStudy = { phase: 'off' } | { phase: 'looking'; refId: string; endsAt: number } | { phase: 'hidden'; refId: string };
 export const STUDY_OFF: MemoryStudy = { phase: 'off' };
 
