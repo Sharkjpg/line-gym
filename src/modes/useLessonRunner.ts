@@ -3,15 +3,15 @@ import type { DrawingEngine } from '../engine/DrawingEngine';
 import { Lesson, lessonById } from '../lessons';
 import { gradeFor, lessonScore, scoreStrokes, StrokeScore } from '../scoring/accuracy';
 import { driftHint } from '../scoring/drift';
-import { missedHint } from '../scoring/missed';
+import { missedHint, missedSegments } from '../scoring/missed';
 import { sampleSvgPathDom, Point } from '../scoring/path';
 import { Progress, recordLesson, recordReview } from '../store/progress';
 import type { Guides } from '../ui/Stage';
 
 export type StepStatus = 'drawing' | 'passed' | 'failed';
 
-/** A step's score plus its drift and missed-part hints (null: none). One object, so clearing the score clears both. */
-export type StepScore = StrokeScore & { hint: string | null; missed: string | null };
+/** A step's score plus its drift and missed-part hints (null: none) and missed guide stretches. One object, so clearing the score clears all. */
+export type StepScore = StrokeScore & { hint: string | null; missed: string | null; segments: Point[][] };
 
 export interface LessonRun {
   lesson: Lesson | null;
@@ -96,7 +96,9 @@ export function useLessonRunner(opts: {
       const scored = scoreEngineStrokes(e, stepStart.current, targets[r.stepIdx], step.tolerance);
       // The view is read once, at scoring time, and both texts are stored, so turning the canvas later leaves them as shown.
       const view = e.screenTransform();
-      const s = scored && { ...scored, hint: driftHint(scored.samples.ink, scored.samples.guide, view), missed: missedHint(scored.samples.ink, scored.samples.guide, step.tolerance, view) };
+      const s = scored && { ...scored, hint: driftHint(scored.samples.ink, scored.samples.guide, view), missed: missedHint(scored.samples.ink, scored.samples.guide, step.tolerance, view),
+        // Uses the per-subpath targets, because samples.guide is one flat list without subpath boundaries.
+        segments: missedSegments(scored.samples.ink, targets[r.stepIdx], step.tolerance) };
       setRun((prev) => {
         if (prev.lesson !== r.lesson || prev.stepIdx !== r.stepIdx) return prev;
         const status: StepStatus = s?.passed ? 'passed' : final && s ? 'failed' : 'drawing';
@@ -177,6 +179,13 @@ export function useLessonRunner(opts: {
     }
   }, [advance, evaluate]);
 
+  /** Drops the missed stretches once a new stroke is under way; score and hints stay until that stroke is scored. */
+  const onDrawing = useCallback(() => {
+    // Runs on every pen sample, so skip the state update when nothing is marked.
+    if (!runRef.current.current?.segments.length) return;
+    setRun((prev) => (prev.current ? { ...prev, current: { ...prev.current, segments: [] } } : prev));
+  }, []);
+
   /** Re-score after undo/redo so the HUD stays honest. */
   const onHistory = useCallback(() => {
     const r = runRef.current;
@@ -187,5 +196,5 @@ export function useLessonRunner(opts: {
 
   useEffect(() => clearTimer, []);
 
-  return { run, start, exit, next, skip, retryStep, onStroke, onHistory };
+  return { run, start, exit, next, skip, retryStep, onStroke, onDrawing, onHistory };
 }
