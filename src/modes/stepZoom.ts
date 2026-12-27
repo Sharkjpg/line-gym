@@ -34,12 +34,16 @@ export function keptStepZoom(saved: StepZoom | null, view: CanvasView, step: obj
   return saved && saved.framed === view && saved.step === step ? saved : null;
 }
 
-/** One key press: restore a still valid saved view, otherwise frame the step and remember this view. */
-export function pressStepZoom(saved: StepZoom | null, view: CanvasView, step: { path: string }): { view: CanvasView; saved: StepZoom | null } {
+/** What one press can frame: a lesson step's guide, or the drawing itself (one stable object, so restore works). */
+export type ZoomTarget = { path: string } | { bounds: () => Box | null };
+
+/** One key press: restore a still valid saved view, otherwise frame the target and remember this view. */
+export function pressStepZoom(saved: StepZoom | null, view: CanvasView, step: ZoomTarget): { view: CanvasView; saved: StepZoom | null } {
   const kept = keptStepZoom(saved, view, step);
   if (kept) return { view: kept.back, saved: null };
-  const box = guideBox(step.path);
-  // An empty guide has nothing to frame, so the view stays.
+  // The drawing is measured at press time, so it includes the latest strokes.
+  const box = 'path' in step ? guideBox(step.path) : step.bounds();
+  // An empty guide or page has nothing to frame, so the view stays and nothing is saved.
   if (!box) return { view, saved: null };
   const framed = frameView(box);
   return { view: framed, saved: { back: view, framed, step } };

@@ -305,6 +305,8 @@ export default function App() {
   // True while the pen draws, so the step zoom cannot move the page under it.
   const stroking = useRef(false);
   const stepZoom = useRef<StepZoom | null>(null);
+  // Z's target outside lesson steps: created once, because the saved view is matched by object identity.
+  const [drawingTarget] = useState(() => ({ bounds: () => engineRef.current?.drawnBounds() ?? null }));
 
   // ───────── engine events ─────────
   const events = useMemo(
@@ -521,9 +523,9 @@ export default function App() {
       // Z toggles between the lesson step and the view held before it; 'Z' covers Caps Lock.
       case 'z':
       case 'Z': {
-        // Plain Z only, once per press, between strokes and inside an unfinished guided lesson.
-        if (e.shiftKey || e.repeat || stroking.current || !zoomStep) break;
-        const zoomed = pressStepZoom(stepZoom.current, canvasView, zoomStep);
+        // Plain Z only, once per press, between strokes and outside a running drill.
+        if (e.shiftKey || e.repeat || stroking.current || !zoomTarget) break;
+        const zoomed = pressStepZoom(stepZoom.current, canvasView, zoomTarget);
         stepZoom.current = zoomed.saved;
         setCanvasView(zoomed.view);
         break;
@@ -562,8 +564,10 @@ export default function App() {
   const streak = liveStreak(progress);
   const run = lesson.run;
   const zoomStep = mode === 'lessons' && !run.complete ? run.lesson?.steps[run.stepIdx] : undefined;
-  // Forget the saved view once the step or lesson changes, or the view was moved by hand.
-  stepZoom.current = keptStepZoom(stepZoom.current, canvasView, zoomStep);
+  // Without a lesson step Z frames the drawing, except while a drill runs (paused included).
+  const zoomTarget = zoomStep ?? (mode === 'drills' && drill.running ? undefined : drawingTarget);
+  // Forget the saved view once the target changes, or the view was moved by hand.
+  stepZoom.current = keptStepZoom(stepZoom.current, canvasView, zoomTarget);
   // Scope listeners to the current unfinished lesson and suspend them during replay.
   const activeLesson = !run.complete && !timelapse ? run.lesson : null;
   useEffect(() => {
