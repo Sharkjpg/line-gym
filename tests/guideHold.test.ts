@@ -59,6 +59,7 @@ it.each([true, false])('hides a traced reference only during the hold (visible: 
   // setup binds nothing outside lessons, so bind the reference hold on the same target.
   let held = false;
   const end = bindVHold(target, (h) => (held = h));
+  // Read the reference visibility on the stage under the drawing (not the split pane) with the latest hold state.
   const shown = () => stageRefVisible(visible, held, false);
   key('keydown');
   expect(shown()).toBe(false);
