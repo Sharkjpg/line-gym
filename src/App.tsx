@@ -46,6 +46,7 @@ function isTyping(t: EventTarget | null) {
   return false;
 }
 
+// Coordinate drawing controls, lesson steps and the canvas.
 export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [progress, setProgressState] = useState<Progress>(loadProgress);
@@ -138,14 +139,17 @@ export default function App() {
     [tool, layer, ts.color, ts.size, ts.opacity, settings.pressureWidth, settings.pressureOpacity, settings.smoothing, settings.pressureFeel]
   );
 
-  const setTool = useCallback((t: ToolId) => {
+  // A lesson can request the default layer even when its brush is already active.
+  const setTool = useCallback((t: ToolId, applyDefault = t !== tool) => {
     eraserHold.override(); // A newer choice (toolbar, key or lesson step) replaces an E hold's restore.
     setToolState(t);
+    // Remember explicit choices for the brush and eraser shortcuts.
     if (TOOL_INFO[t].eraser) lastEraser.current = t;
     else lastBrush.current = t;
     const dl = TOOL_INFO[t].defaultLayer;
-    if (dl) setLayer(dl);
-  }, [eraserHold]);
+    // Keep manual layer choices on reselection and for tools without a default.
+    if (applyDefault && dl) setLayer(dl);
+  }, [eraserHold, tool]);
   // Temporary switches bypass setTool, so they record no choice and leave the layer alone.
   const equip = useCallback((next: Equip) => {
     if (next) (next.pick ? setTool : setToolState)(next.tool);
@@ -262,7 +266,12 @@ export default function App() {
   }, [importFiles]);
 
   // ───────── modes ─────────
-  const lesson = useLessonRunner({ engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides, showGhost, onStepTool: setTool });
+  // Lesson steps select both the brush and its intended layer.
+  const lesson = useLessonRunner({
+    engine: getEngine, progress, setProgress, autoAdvance: settings.autoAdvance, setGuides, showGhost,
+    // Apply the step default even for consecutive steps using the same tool.
+    onStepTool: (t) => setTool(t, true),
+  });
   const drill = useDrillRunner({ engine: getEngine, refs: allRefs, setRef: (r) => loadRef(r), setGuides, progress, setProgress });
 
   const switchMode = useCallback(
