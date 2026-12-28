@@ -198,7 +198,9 @@ export function Toolbar(p: Props) {
             {!p.compact && <span className="hidden lg:inline">Guide</span>}
           </button>
         )}
-        {/* Icon-only, so name it and report whether the reference is showing. */}
+        {
+          /* Icon-only, so name it and report whether the reference is showing. */
+        }
         <button aria-label="Show / hide reference" aria-pressed={p.refVisible} className="btn" title="Show / hide reference (H)" disabled={!p.hasRef} onClick={p.onToggleRef}>
           <Icon name={p.refVisible ? 'image' : 'eyeOff'} />
         </button>
@@ -241,15 +243,21 @@ export function Toolbar(p: Props) {
         <button aria-label="Move / zoom reference" aria-pressed={p.moveRef} className={'btn ' + (p.moveRef ? 'btn-on' : '')} title="Move / zoom reference (hold Space)" disabled={!p.hasRef || p.split} onClick={p.onMoveRef}>
           <Icon name="move" />
         </button>
-        {/* Announce the icon-only split toggle and whether the view is split. */}
+        {
+          /* Announce the icon-only split toggle and whether the view is split. */
+        }
         <button aria-label="Reference vs. canvas side by side" aria-pressed={p.split} className={'btn ' + (p.split ? 'btn-on' : '')} title="Reference vs. canvas side by side" disabled={!p.hasRef} onClick={p.onSplit}>
           <Icon name="split" />
         </button>
-        {/* Announce the icon-only grid toggle and whether the grid is on. */}
+        {
+          /* Announce the icon-only grid toggle and whether the grid is on. */
+        }
         <button aria-label="Construction grid" aria-pressed={p.grid} className={'btn ' + (p.grid ? 'btn-on' : '')} title="Construction grid" onClick={p.onGrid}>
           <Icon name="grid" />
         </button>
-        {/* Announce the icon-only ruler toggle and whether the ruler is on. */}
+        {
+          /* Announce the icon-only ruler toggle and whether the ruler is on. */
+        }
         <button aria-label="Perspective ruler" aria-pressed={p.ruler} className={'btn ' + (p.ruler ? 'btn-on' : '')} title="Perspective ruler (P). Hold Shift while drawing to snap" onClick={p.onRuler}>
           <Icon name="ruler" />
         </button>
