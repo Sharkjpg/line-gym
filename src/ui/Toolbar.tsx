@@ -61,6 +61,8 @@ const TOOLS: ToolId[] = ['liner', 'pencil', 'bluepen', 'softEraser', 'hardEraser
 
 // Keep pressed states in sync with tool, layer and pressure highlights.
 export function Toolbar(p: Props) {
+  // Share the rounded percentage between the slider and its readout.
+  const opacityText = `${Math.round(p.opacity * 100)}%`;
   const isEraser = TOOL_INFO[p.tool].eraser;
   // Keep the first swatch reachable for custom colors without marking it checked.
   const selected = PALETTE.findIndex((c) => c.value === p.color);
@@ -96,9 +98,11 @@ export function Toolbar(p: Props) {
       <label className="flex items-center gap-1.5" title="Opacity">
         <span className="label">Opacity</span>
         <input type="range" min={0.05} max={1} step={0.05} onKeyDown={enterPalette} value={p.opacity}
+          // Keep the name stable as the announced percentage changes.
+          aria-label="Brush opacity" aria-valuetext={opacityText}
           // Send numeric opacity changes and let Tab reach the palette.
           onChange={(e) => p.onOpacity(+e.target.value)} className="w-16" />
-        <span className="w-8 text-xs tabular-nums text-muted">{Math.round(p.opacity * 100)}%</span>
+        <span className="w-8 text-xs tabular-nums text-muted">{opacityText}</span>
       </label>
 
       {/* Erasers have no ink color. */}
