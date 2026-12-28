@@ -91,16 +91,18 @@ export function Toolbar(p: Props) {
       </label>
       <label className="flex items-center gap-1.5" title="Opacity">
         <span className="label">Opacity</span>
-        {/* Let Tab move from opacity to the swatches without toggling the sidebar. */}
-        <input type="range" min={0.05} max={1} step={0.05} onKeyDown={enterPalette} value={p.opacity} onChange={(e) => p.onOpacity(+e.target.value)} className="w-16" />
+        <input type="range" min={0.05} max={1} step={0.05} onKeyDown={enterPalette} value={p.opacity}
+          // Send numeric opacity changes and let Tab reach the palette.
+          onChange={(e) => p.onOpacity(+e.target.value)} className="w-16" />
         <span className="w-8 text-xs tabular-nums text-muted">{Math.round(p.opacity * 100)}%</span>
       </label>
 
       {/* Erasers have no ink color. */}
       {!isEraser && (
         <div className="flex items-center gap-1" role="radiogroup" aria-label="Ink color">
-          {/* Expose the checked color by name and keep one Tab stop for the group. */}
-          {PALETTE.map((c, i) => (
+          {
+            // Give each color a named radio and the group a single Tab stop.
+            PALETTE.map((c, i) => (
             // Keep native button activation for clicks, Space and Enter.
             <button
               key={c.value}
@@ -133,8 +135,9 @@ export function Toolbar(p: Props) {
       )}
 
       <div className="flex items-center gap-1">
-        {/* Let Shift+Tab return from pressure width to the swatches without toggling the sidebar. */}
-        <button onKeyDown={enterPalette} className={'btn ' + (p.pressureWidth ? 'btn-on' : '')} title="Pressure controls width" onClick={() => p.onPressureWidth(!p.pressureWidth)}>
+        <button onKeyDown={enterPalette} className={'btn ' + (p.pressureWidth ? 'btn-on' : '')} title="Pressure controls width"
+          // Toggle pressure width on click and let Shift+Tab return to the palette.
+          onClick={() => p.onPressureWidth(!p.pressureWidth)}>
           P<span className="text-[10px] opacity-70">size</span>
         </button>
         <button className={'btn ' + (p.pressureOpacity ? 'btn-on' : '')} title="Pressure controls opacity" onClick={() => p.onPressureOpacity(!p.pressureOpacity)}>
