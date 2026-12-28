@@ -59,7 +59,7 @@ interface Props {
 
 const TOOLS: ToolId[] = ['liner', 'pencil', 'bluepen', 'softEraser', 'hardEraser'];
 
-// Keep the pressed states in sync with the highlighted tool and layer.
+// Keep pressed states in sync with tool, layer and pressure highlights.
 export function Toolbar(p: Props) {
   const isEraser = TOOL_INFO[p.tool].eraser;
   // Keep the first swatch reachable for custom colors without marking it checked.
@@ -138,13 +138,18 @@ export function Toolbar(p: Props) {
         </div>
       )}
 
+      {/* Announce each pressure setting independently of its abbreviated label. */}
       <div className="flex items-center gap-1">
         <button onKeyDown={enterPalette} className={'btn ' + (p.pressureWidth ? 'btn-on' : '')} title="Pressure controls width"
+          aria-label="Pressure controls width" aria-pressed={p.pressureWidth}
           // Toggle pressure width on click and let Shift+Tab return to the palette.
           onClick={() => p.onPressureWidth(!p.pressureWidth)}>
           P<span className="text-[10px] opacity-70">size</span>
         </button>
-        <button className={'btn ' + (p.pressureOpacity ? 'btn-on' : '')} title="Pressure controls opacity" onClick={() => p.onPressureOpacity(!p.pressureOpacity)}>
+        <button className={'btn ' + (p.pressureOpacity ? 'btn-on' : '')} title="Pressure controls opacity"
+          aria-label="Pressure controls opacity" aria-pressed={p.pressureOpacity}
+          // Toggle opacity without changing pressure width.
+          onClick={() => p.onPressureOpacity(!p.pressureOpacity)}>
           P<span className="text-[10px] opacity-70">opac</span>
         </button>
         {
