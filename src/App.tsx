@@ -210,6 +210,7 @@ export default function App() {
     try {
       const list = await db.listSketches();
       setSketches(list);
+      // Keep the URLs of saved sketches and publish the updated set to the view.
       syncUrls(sketchUrlCache, list.map((s) => ({ id: s.id, blob: s.png })));
       setSketchUrls(Object.fromEntries(sketchUrlCache));
     } catch {
@@ -235,6 +236,7 @@ export default function App() {
     async (files: File[] | Blob[], names?: string[]) => {
       const images = files.filter((f) => f.type.startsWith('image/'));
       if (!images.length) return;
+      // Remember the last image's ID so it can be selected after the loop.
       let lastId = '';
       let unsaved: RefItem | null = null; // Set only when the last image could not be stored.
       // Store every image; the last one is shown afterwards.
