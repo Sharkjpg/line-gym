@@ -46,6 +46,21 @@ function isTyping(t: EventTarget | null) {
   return false;
 }
 
+// Match cached blob URLs to the stored rows. Kept IDs keep their URL, so the loaded reference stays readable.
+function syncUrls(cache: Map<string, string>, rows: { id: string; blob: Blob }[]) {
+  const ids = new Set(rows.map((r) => r.id));
+  // Revoke only the URLs whose rows are gone.
+  for (const [id, url] of cache) {
+    // A deleted row frees its URL and leaves the cache.
+    if (!ids.has(id)) {
+      URL.revokeObjectURL(url);
+      cache.delete(id);
+    }
+  }
+  // Only rows seen for the first time get a new URL.
+  for (const r of rows) if (!cache.has(r.id)) cache.set(r.id, URL.createObjectURL(r.blob));
+}
+
 // Coordinate drawing controls, lesson steps and the canvas.
 export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
@@ -173,30 +188,35 @@ export default function App() {
   );
 
   // ───────── references ─────────
+  // Blob URLs by database ID, kept across refreshes.
+  const [importUrls] = useState(() => new Map<string, string>());
+  const [sketchUrlCache] = useState(() => new Map<string, string>());
+
+  // Reload the imports and return them, so a new import can be shown with its listed URL.
   const refreshImports = useCallback(async () => {
     try {
       const list = await db.listImports();
-      setImports((old) => {
-        old.forEach((o) => URL.revokeObjectURL(o.url));
-        return list.map((r) => ({ id: 'imp-' + r.id, title: r.name, category: 'My Imports', kind: 'import', url: URL.createObjectURL(r.blob) }));
-      });
+      syncUrls(importUrls, list);
+      const items: RefItem[] = list.map((r) => ({ id: 'imp-' + r.id, title: r.name, category: 'My Imports', kind: 'import', url: importUrls.get(r.id)! }));
+      setImports(items);
+      return items;
     } catch {
       /* IndexedDB unavailable */
     }
-  }, []);
+  }, [importUrls]);
 
+  // Reload the sketchbook without replacing the URLs of sketches that are still saved.
   const refreshSketches = useCallback(async () => {
     try {
       const list = await db.listSketches();
       setSketches(list);
-      setSketchUrls((old) => {
-        Object.values(old).forEach((u) => URL.revokeObjectURL(u));
-        return Object.fromEntries(list.map((s) => [s.id, URL.createObjectURL(s.png)]));
-      });
+      // Keep the URLs of saved sketches and publish the updated set to the view.
+      syncUrls(sketchUrlCache, list.map((s) => ({ id: s.id, blob: s.png })));
+      setSketchUrls(Object.fromEntries(sketchUrlCache));
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [sketchUrlCache]);
 
   useEffect(() => {
     refreshImports();
@@ -211,23 +231,32 @@ export default function App() {
     if (r) setVis((v) => ({ ...v, reference: true }));
   }, []);
 
+  // Store dropped, pasted or picked images and show the last one.
   const importFiles = useCallback(
     async (files: File[] | Blob[], names?: string[]) => {
       const images = files.filter((f) => f.type.startsWith('image/'));
       if (!images.length) return;
-      let last: RefItem | null = null;
+      // Remember the last image's ID so it can be selected after the loop.
+      let lastId = '';
+      let unsaved: RefItem | null = null; // Set only when the last image could not be stored.
+      // Store every image; the last one is shown afterwards.
       for (let i = 0; i < images.length; i++) {
         const f = images[i];
         const id = newId();
         const name = names?.[i] ?? (f as File).name ?? 'Pasted image';
+        lastId = 'imp-' + id;
+        // Storage can be unavailable or full.
         try {
           await db.putImport({ id, name, blob: f, addedAt: Date.now() });
         } catch {
-          /* keep it for this session at least */
+          // Keep it for this session at least; only the last image is ever shown.
+          if (i === images.length - 1) unsaved = { id: lastId, title: name, category: 'My Imports', kind: 'import', url: URL.createObjectURL(f) };
         }
-        last = { id: 'imp-' + id, title: name, category: 'My Imports', kind: 'import', url: URL.createObjectURL(f) };
       }
-      await refreshImports();
+      // Reuse the listed item, so a stored image has exactly one URL.
+      const items = await refreshImports();
+      const last = unsaved ?? items?.find((r) => r.id === lastId);
+      // Nothing to show if the stored image could not be listed.
       if (last) {
         loadRef(last);
         flash('Image added to the reference layer');
@@ -696,8 +725,11 @@ export default function App() {
         onNew={() => engineRef.current?.reset()}
         onOpen={(s) => loadRef({ id: 'sk-' + s.id, title: s.name, category: 'My Imports', kind: 'import', url: sketchUrls[s.id] })}
         onReplay={(s) => s.timelapse?.length && setTimelapse({ log: s.timelapse, title: s.name })}
+        // Delete a sketch, unloading it first if it is the active reference.
         onDelete={async (id) => {
           await db.deleteSketch(id);
+          // Unload the deleted sketch before its URL is revoked.
+          if (activeRef?.id === 'sk-' + id) loadRef(null);
           refreshSketches();
         }}
       />
