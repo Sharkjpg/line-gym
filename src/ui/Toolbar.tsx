@@ -76,8 +76,7 @@ export function Toolbar(p: Props) {
       <label className="flex items-center gap-1.5" title="Brush size ([ and ])">
         <span className="label">Size</span>
         <input type="range" min={MIN_SIZE} max={MAX_SIZE} step={0.5} value={p.size} onChange={(e) => p.onSize(+e.target.value)} className="w-20" />
-        {/* Shown unrounded so half steps stay visible; whole sizes print without a decimal. */}
-        <span className="w-8 text-xs tabular-nums text-muted">{p.size}</span>
+        <span className="w-8 text-xs tabular-nums text-muted">{p.size}</span>{/* Shown unrounded so half steps stay visible; whole sizes print without a decimal. */}
       </label>
       <label className="flex items-center gap-1.5" title="Opacity">
         <span className="label">Opacity</span>
