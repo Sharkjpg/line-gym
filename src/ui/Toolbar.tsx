@@ -91,7 +91,7 @@ export function Toolbar(p: Props) {
       </label>
       <label className="flex items-center gap-1.5" title="Opacity">
         <span className="label">Opacity</span>
-        {/* Allow forward Tab into the palette. */}
+        {/* Let Tab move from opacity to the swatches without toggling the sidebar. */}
         <input type="range" min={0.05} max={1} step={0.05} onKeyDown={enterPalette} value={p.opacity} onChange={(e) => p.onOpacity(+e.target.value)} className="w-16" />
         <span className="w-8 text-xs tabular-nums text-muted">{Math.round(p.opacity * 100)}%</span>
       </label>
@@ -99,7 +99,7 @@ export function Toolbar(p: Props) {
       {/* Erasers have no ink color. */}
       {!isEraser && (
         <div className="flex items-center gap-1" role="radiogroup" aria-label="Ink color">
-          {/* Give each color a named radio and the group one Tab stop. */}
+          {/* Expose the checked color by name and keep one Tab stop for the group. */}
           {PALETTE.map((c, i) => (
             // Keep native button activation for clicks, Space and Enter.
             <button
@@ -133,7 +133,7 @@ export function Toolbar(p: Props) {
       )}
 
       <div className="flex items-center gap-1">
-        {/* Allow reverse Tab into the palette. */}
+        {/* Let Shift+Tab return from pressure width to the swatches without toggling the sidebar. */}
         <button onKeyDown={enterPalette} className={'btn ' + (p.pressureWidth ? 'btn-on' : '')} title="Pressure controls width" onClick={() => p.onPressureWidth(!p.pressureWidth)}>
           P<span className="text-[10px] opacity-70">size</span>
         </button>
