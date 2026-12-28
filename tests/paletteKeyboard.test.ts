@@ -8,7 +8,8 @@ type Control = React.ReactElement<{ onKeyDown: (event: object) => void; onClick:
 function palette(color: string, tool: ToolId = 'liner') {
   // Supply the controlled ink settings and capture changes.
   const onColor = vi.fn<(color: string) => void>();
-  const controls = Toolbar({ color, tool, onColor } as Parameters<typeof Toolbar>[0]).props.children;
+  const props: Partial<Parameters<typeof Toolbar>[0]> = { color, tool, onColor };
+  const controls = Toolbar(props as Parameters<typeof Toolbar>[0]).props.children;
   // Locate the group by role so an eraser yields no swatches.
   const index = controls.findIndex((el: React.ReactElement<{ role?: string }>) => el?.props?.role === 'radiogroup');
   const group = controls[index]?.props;
