@@ -59,8 +59,19 @@ interface Props {
 
 const TOOLS: ToolId[] = ['liner', 'pencil', 'bluepen', 'softEraser', 'hardEraser'];
 
+// Keep the pressed states in sync with the highlighted tool and layer.
 export function Toolbar(p: Props) {
   const isEraser = TOOL_INFO[p.tool].eraser;
+  // Keep the first swatch reachable for custom colors without marking it checked.
+  const selected = PALETTE.findIndex((c) => c.value === p.color);
+
+  // Let Tab enter the palette from either neighbor before the sidebar shortcut runs.
+  function enterPalette(e: React.KeyboardEvent) {
+    // Opacity precedes the palette and the pressure button follows it.
+    if (!isEraser && e.key === 'Tab' && e.shiftKey === (e.currentTarget.tagName === 'BUTTON')) e.stopPropagation();
+  }
+
+  // Keep the controls in their visual tab order.
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1.5 border-b border-edge bg-panel text-sm">
       <div className="flex items-center rounded-lg bg-chrome p-0.5">
@@ -80,16 +91,39 @@ export function Toolbar(p: Props) {
       </label>
       <label className="flex items-center gap-1.5" title="Opacity">
         <span className="label">Opacity</span>
-        <input type="range" min={0.05} max={1} step={0.05} value={p.opacity} onChange={(e) => p.onOpacity(+e.target.value)} className="w-16" />
+        {/* Allow forward Tab into the palette. */}
+        <input type="range" min={0.05} max={1} step={0.05} onKeyDown={enterPalette} value={p.opacity} onChange={(e) => p.onOpacity(+e.target.value)} className="w-16" />
         <span className="w-8 text-xs tabular-nums text-muted">{Math.round(p.opacity * 100)}%</span>
       </label>
 
+      {/* Erasers have no ink color. */}
       {!isEraser && (
         <div className="flex items-center gap-1" role="radiogroup" aria-label="Ink color">
-          {PALETTE.map((c) => (
+          {/* Give each color a named radio and the group one Tab stop. */}
+          {PALETTE.map((c, i) => (
+            // Keep native button activation for clicks, Space and Enter.
             <button
               key={c.value}
+              role="radio"
+              aria-label={c.name}
+              aria-checked={selected === i}
+              tabIndex={i === Math.max(0, selected) ? 0 : -1}
               title={c.name}
+              // Isolate radio navigation from the app's sidebar, pan and next-activity shortcuts.
+              onKeyDown={(e) => {
+                // Leave Tab and Space to the browser.
+                if (e.key === 'Tab' || e.key === ' ') return e.stopPropagation();
+                const forward = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+                // Only arrows change color on keydown.
+                if (!forward && e.key !== 'ArrowLeft' && e.key !== 'ArrowUp') return;
+                e.preventDefault();
+                e.stopPropagation();
+                // Wrap in palette order and focus the corresponding sibling button.
+                const next = (i + (forward ? 1 : -1) + PALETTE.length) % PALETTE.length;
+                p.onColor(PALETTE[next].value);
+                (e.currentTarget.parentElement!.children[next] as HTMLButtonElement).focus();
+              }}
+              // Pointer and native keyboard clicks use the same color setter.
               onClick={() => p.onColor(c.value)}
               className={'h-5 w-5 rounded-full ring-offset-2 ring-offset-panel transition ' + (p.color === c.value ? 'ring-2 ring-cyan' : 'ring-1 ring-edge')}
               style={{ background: c.value }}
@@ -99,7 +133,8 @@ export function Toolbar(p: Props) {
       )}
 
       <div className="flex items-center gap-1">
-        <button className={'btn ' + (p.pressureWidth ? 'btn-on' : '')} title="Pressure controls width" onClick={() => p.onPressureWidth(!p.pressureWidth)}>
+        {/* Allow reverse Tab into the palette. */}
+        <button onKeyDown={enterPalette} className={'btn ' + (p.pressureWidth ? 'btn-on' : '')} title="Pressure controls width" onClick={() => p.onPressureWidth(!p.pressureWidth)}>
           P<span className="text-[10px] opacity-70">size</span>
         </button>
         <button className={'btn ' + (p.pressureOpacity ? 'btn-on' : '')} title="Pressure controls opacity" onClick={() => p.onPressureOpacity(!p.pressureOpacity)}>
