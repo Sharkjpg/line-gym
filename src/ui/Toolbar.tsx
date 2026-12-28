@@ -192,12 +192,16 @@ export function Toolbar(p: Props) {
 
       <div className="ml-auto flex items-center">
         {p.hasGuides && (
-          <button className={'btn ' + (p.guidesHidden ? '' : 'btn-on')} title="Peek / hide guide (G)" onClick={p.onToggleGuides}>
+          // Named for compact mode, which drops the text; pressed means the guide is showing.
+          <button aria-label="Peek / hide guide" aria-pressed={!p.guidesHidden} className={'btn ' + (p.guidesHidden ? '' : 'btn-on')} title="Peek / hide guide (G)" onClick={p.onToggleGuides}>
             <Icon name={p.guidesHidden ? 'eyeOff' : 'eye'} />
             {!p.compact && <span className="hidden lg:inline">Guide</span>}
           </button>
         )}
-        <button className="btn" title="Show / hide reference (H)" disabled={!p.hasRef} onClick={p.onToggleRef}>
+        {
+          /* Icon-only, so name it and report whether the reference is showing. */
+        }
+        <button aria-label="Show / hide reference" aria-pressed={p.refVisible} className="btn" title="Show / hide reference (H)" disabled={!p.hasRef} onClick={p.onToggleRef}>
           <Icon name={p.refVisible ? 'image' : 'eyeOff'} />
         </button>
         {/* Memory study button: shown only with a reference to study; a click calls p.onMemory. */}
@@ -234,17 +238,27 @@ export function Toolbar(p: Props) {
         {
           /* Move reference toggle: highlighted while p.moveRef is set, and clicking it calls p.onMoveRef. */
           /* Usable only with a reference loaded and split off: the side pane's reference is fixed, so there is nothing to move. */
+          /* Its aria attributes give the icon a spoken name and report the toggle state. */
         }
-        <button className={'btn ' + (p.moveRef ? 'btn-on' : '')} title="Move / zoom reference (hold Space)" disabled={!p.hasRef || p.split} onClick={p.onMoveRef}>
+        <button aria-label="Move / zoom reference" aria-pressed={p.moveRef} className={'btn ' + (p.moveRef ? 'btn-on' : '')} title="Move / zoom reference (hold Space)" disabled={!p.hasRef || p.split} onClick={p.onMoveRef}>
           <Icon name="move" />
         </button>
-        <button className={'btn ' + (p.split ? 'btn-on' : '')} title="Reference vs. canvas side by side" disabled={!p.hasRef} onClick={p.onSplit}>
+        {
+          /* Announce the icon-only split toggle and whether the view is split. */
+        }
+        <button aria-label="Reference vs. canvas side by side" aria-pressed={p.split} className={'btn ' + (p.split ? 'btn-on' : '')} title="Reference vs. canvas side by side" disabled={!p.hasRef} onClick={p.onSplit}>
           <Icon name="split" />
         </button>
-        <button className={'btn ' + (p.grid ? 'btn-on' : '')} title="Construction grid" onClick={p.onGrid}>
+        {
+          /* Announce the icon-only grid toggle and whether the grid is on. */
+        }
+        <button aria-label="Construction grid" aria-pressed={p.grid} className={'btn ' + (p.grid ? 'btn-on' : '')} title="Construction grid" onClick={p.onGrid}>
           <Icon name="grid" />
         </button>
-        <button className={'btn ' + (p.ruler ? 'btn-on' : '')} title="Perspective ruler (P). Hold Shift while drawing to snap" onClick={p.onRuler}>
+        {
+          /* Announce the icon-only ruler toggle and whether the ruler is on. */
+        }
+        <button aria-label="Perspective ruler" aria-pressed={p.ruler} className={'btn ' + (p.ruler ? 'btn-on' : '')} title="Perspective ruler (P). Hold Shift while drawing to snap" onClick={p.onRuler}>
           <Icon name="ruler" />
         </button>
         <button className="btn" title="Timelapse replay (T)" disabled={!p.canTimelapse} onClick={p.onTimelapse}>
