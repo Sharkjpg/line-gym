@@ -59,14 +59,19 @@ interface Props {
 
 const TOOLS: ToolId[] = ['liner', 'pencil', 'bluepen', 'softEraser', 'hardEraser'];
 
+// Keep the pressed states in sync with the highlighted tool and layer.
 export function Toolbar(p: Props) {
   const isEraser = TOOL_INFO[p.tool].eraser;
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2 py-1.5 border-b border-edge bg-panel text-sm">
       <div className="flex items-center rounded-lg bg-chrome p-0.5">
+        {/* Full names remain available when compact mode hides the text. */}
         {TOOLS.map((t) => (
           // The title names each shortcut: B on the liner, tap or hold E on both erasers.
-          <button key={t} className={'btn !px-2 ' + (p.tool === t ? 'btn-on' : '')} title={`${TOOL_INFO[t].label}${t === 'liner' ? ' (B)' : TOOL_INFO[t].eraser ? ' (tap E; hold E to erase temporarily)' : ''}`} onClick={() => p.onTool(t)}>
+          <button key={t}
+            aria-label={TOOL_INFO[t].label}
+            aria-pressed={p.tool === t}
+            className={'btn !px-2 ' + (p.tool === t ? 'btn-on' : '')} title={`${TOOL_INFO[t].label}${t === 'liner' ? ' (B)' : TOOL_INFO[t].eraser ? ' (tap E; hold E to erase temporarily)' : ''}`} onClick={() => p.onTool(t)}>
             <Icon name={t} />
             {!p.compact && <span className="hidden 2xl:inline">{TOOL_INFO[t].short}</span>}
           </button>
@@ -119,8 +124,9 @@ export function Toolbar(p: Props) {
       </div>
 
       <div className="flex items-center rounded-lg bg-chrome p-0.5" title="Active layer">
+        {/* Expose the active layer with the same condition as its highlight. */}
         {(['construction', 'ink'] as LayerId[]).map((l) => (
-          <button key={l} className={'btn !text-xs ' + (p.layer === l ? 'btn-on' : '')} onClick={() => p.onLayer(l)}>
+          <button key={l} aria-pressed={p.layer === l} className={'btn !text-xs ' + (p.layer === l ? 'btn-on' : '')} onClick={() => p.onLayer(l)}>
             {l === 'construction' ? 'Construction' : 'Ink'}
           </button>
         ))}
