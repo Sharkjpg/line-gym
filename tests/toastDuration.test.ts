@@ -50,17 +50,12 @@ function expectHideAt(ms: number, before = ms - 1) {
   expect(update).toHaveBeenCalledWith(null);
 }
 
-// Routine confirmations keep the short default.
-it('hides a default message at 2200 ms', async () => {
+// Confirmations keep the short default; the failed-save warning, about lost work, stays longer.
+it.each([[false, 2200, 2199], [true, 8000, 7900]])('with a failed save: %s, hides at %i ms', async (fails, ms, before) => {
+  // Only the warning case rejects the write.
+  if (fails) vi.mocked(db.putImport).mockRejectedValueOnce(new Error('Storage full'));
   await picker()();
-  expectHideAt(2200);
-});
-
-// The failed-save warning is longer text about lost work.
-it('keeps a failed-save warning up until 8000 ms', async () => {
-  vi.mocked(db.putImport).mockRejectedValueOnce(new Error('Storage full'));
-  await picker()();
-  expectHideAt(8000, 7900);
+  expectHideAt(ms, before);
 });
 
 // The warning's longer timer must not carry over to the message that replaces it.
