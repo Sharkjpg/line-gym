@@ -13,6 +13,7 @@ vi.mock('react', async (original) => ({
   // Initialise each slot once and apply both value and updater forms.
   useState: (initial: unknown) => {
     const i = state.next++;
+    // Only an empty slot takes the initial value, so updates survive a re-render.
     if (!(i in state.slots)) state.slots[i] = typeof initial === 'function' ? initial() : initial;
     // Store the update for the next render.
     const set = (value: unknown) => {
