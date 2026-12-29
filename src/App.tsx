@@ -102,6 +102,8 @@ export default function App() {
   const [pointer, setPointer] = useState<{ type: string; pressure: number; tilt: number } | null>(null);
   const [libCategory, setLibCategory] = useState('All');
   const [imports, setImports] = useState<RefItem[]>([]);
+  // Imports that storage rejected. They live apart from stored ones, so a refresh cannot drop them.
+  const [unsavedImports, setUnsavedImports] = useState<RefItem[]>([]);
   const [sketches, setSketches] = useState<SavedSketch[]>([]);
   const [sketchUrls, setSketchUrls] = useState<Record<string, string>>({});
   const [toast, setToast] = useState<string | null>(null);
@@ -223,7 +225,8 @@ export default function App() {
     refreshSketches();
   }, [refreshImports, refreshSketches]);
 
-  const allRefs = useMemo(() => [...LIBRARY, ...imports], [imports]);
+  // Session-only imports are listed and picked like stored ones.
+  const allRefs = useMemo(() => [...LIBRARY, ...unsavedImports, ...imports], [unsavedImports, imports]);
 
   const loadRef = useCallback((r: RefItem | null, keepView = false) => {
     setActiveRef(r);
@@ -241,7 +244,7 @@ export default function App() {
       // Remember the last image's ID so it can be selected after the loop.
       let failed = 0;
       let lastId = '';
-      let unsaved: RefItem | null = null; // Set only when the last image could not be stored.
+      const unsaved: RefItem[] = []; // Every image that could not be stored, newest first.
       // Store every image; the last one is shown afterwards.
       for (let i = 0; i < images.length; i++) {
         const f = images[i];
@@ -254,13 +257,15 @@ export default function App() {
         } catch {
           // Count each rejected write once.
           failed++;
-          // Only the last image needs a temporary URL.
-          if (i === images.length - 1) unsaved = { id: lastId, title: name, category: 'My Imports', kind: 'import', url: URL.createObjectURL(f) };
+          // Each rejected image gets its own temporary URL and stays usable this session.
+          unsaved.unshift({ id: lastId, title: name, category: 'My Imports', kind: 'import', url: URL.createObjectURL(f) });
         }
       }
+      // List the session items before the refresh, which may fail.
+      if (unsaved.length) setUnsavedImports((prev) => [...unsaved, ...prev]);
       // Reuse the listed item, so a stored image has exactly one URL.
       const items = await refreshImports();
-      const last = unsaved ?? items?.find((r) => r.id === lastId);
+      const last = unsaved.find((r) => r.id === lastId) ?? items?.find((r) => r.id === lastId);
       // Report failures even if refreshing the list also failed.
       if (last) loadRef(last);
       if (failed) {
@@ -714,8 +719,15 @@ export default function App() {
         activeId={activeRef?.id}
         onPick={(r) => loadRef(r)}
         onImport={() => fileInput.current?.click()}
+        // Remove a session or stored import, clearing the selection if it was active.
         onDeleteImport={async (id) => {
-          await db.deleteImport(id.replace(/^imp-/, ''));
+          // A session item has no database row; its temporary URL is freed here.
+          const temp = unsavedImports.find((r) => r.id === id);
+          if (temp) {
+            URL.revokeObjectURL(temp.url);
+            setUnsavedImports((prev) => prev.filter((r) => r.id !== id));
+          // Stored imports are removed from the database.
+          } else await db.deleteImport(id.replace(/^imp-/, ''));
           if (activeRef?.id === id) loadRef(null);
           refreshImports();
         }}

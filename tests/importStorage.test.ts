@@ -52,9 +52,9 @@ it.each([0, 1, 3])('reports %i failed saves out of three and shows the last imag
   input.props.onChange({ target: { files, value: '' } });
   await new Promise(setImmediate);
 
-  // Saved images reuse their listed URL. Only a failed last image needs a fallback.
+  // Saved images reuse their listed URL, and each failed one gets a temporary URL.
   expect(put).toHaveBeenCalledTimes(3);
-  expect(urls).toBe(failed === 3 ? 1 : 3 - failed);
+  expect(urls).toBe(3);
   expect(update).toHaveBeenCalledWith(expect.objectContaining({ title: 'c', url: 'blob:' + urls }));
   // A successful final write must never mask an earlier failure.
   const success = 'Image added to the reference layer';
