@@ -182,13 +182,16 @@ export function Toolbar(p: Props) {
       </div>
 
       <div className="flex items-center">
-        <button className="btn" title="Undo (Ctrl+Z)" disabled={!p.canUndo} onClick={p.onUndo}>
+        {
+          /* Name the icon-only history and clear buttons for assistive technology. */
+        }
+        <button aria-label="Undo" className="btn" title="Undo (Ctrl+Z)" disabled={!p.canUndo} onClick={p.onUndo}>
           <Icon name="undo" />
         </button>
-        <button className="btn" title="Redo (Ctrl+Shift+Z)" disabled={!p.canRedo} onClick={p.onRedo}>
+        <button aria-label="Redo" className="btn" title="Redo (Ctrl+Shift+Z)" disabled={!p.canRedo} onClick={p.onRedo}>
           <Icon name="redo" />
         </button>
-        <button className="btn" title="Clear active layer (C)" onClick={p.onClear}>
+        <button aria-label="Clear active layer" className="btn" title="Clear active layer (C)" onClick={p.onClear}>
           <Icon name="trash" />
         </button>
       </div>
@@ -264,18 +267,22 @@ export function Toolbar(p: Props) {
         <button aria-label="Perspective ruler" aria-pressed={p.ruler} className={'btn ' + (p.ruler ? 'btn-on' : '')} title="Perspective ruler (P). Hold Shift while drawing to snap" onClick={p.onRuler}>
           <Icon name="ruler" />
         </button>
-        <button className="btn" title="Timelapse replay (T)" disabled={!p.canTimelapse} onClick={p.onTimelapse}>
+        {
+          /* Name the icon-only replay and save buttons for assistive technology. */
+        }
+        <button aria-label="Timelapse replay" className="btn" title="Timelapse replay (T)" disabled={!p.canTimelapse} onClick={p.onTimelapse}>
           <Icon name="film" />
         </button>
-        <button className="btn" title="Save to sketchbook" onClick={p.onSave}>
+        <button aria-label="Save to sketchbook" className="btn" title="Save to sketchbook" onClick={p.onSave}>
           <Icon name="save" />
         </button>
         {
           /* One Export button serves both PNG variants, so its tooltip has to reveal the Shift+click option. */
           /* Export button: downloads the drawing as a PNG, passing on the Shift state of the activation. */
           /* Shift selects the transparent file. A click made with Shift+Enter carries shiftKey too. */
+          /* The button is icon-only, so it carries its own accessible name. */
         }
-        <button className="btn" title="Export PNG (Shift+click for a transparent background)" onClick={(e) => p.onExport(e.shiftKey)}>
+        <button aria-label="Export PNG" className="btn" title="Export PNG (Shift+click for a transparent background)" onClick={(e) => p.onExport(e.shiftKey)}>
           <Icon name="download" />
         </button>
         {/*
