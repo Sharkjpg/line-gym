@@ -69,6 +69,9 @@ export default function App() {
   const [tool, setToolState] = useState<ToolId>('liner');
   const [layer, setLayer] = useState<LayerId>('ink');
   const lastBrush = useRef<ToolId>('liner');
+  // Freeze while erasing, so the same brush can return to the layer it last drew on.
+  const brushLayer = useRef(layer);
+  if (!TOOL_INFO[tool].eraser) brushLayer.current = layer;
   const lastEraser = useRef<ToolId | null>(null); // Until one is picked, a tap equips Hard and a hold borrows Soft.
   const [eraserHold] = useState(createEraserHold); // Tracks the E key across renders.
 
@@ -157,15 +160,18 @@ export default function App() {
   );
 
   // A lesson can request the default layer even when its brush is already active.
-  const setTool = useCallback((t: ToolId, applyDefault = t !== tool) => {
+  const setTool = useCallback((t: ToolId, applyDefault?: boolean) => {
     eraserHold.override(); // A newer choice (toolbar, key or lesson step) replaces an E hold's restore.
     setToolState(t);
+    // Compare before the choice below overwrites the last brush.
+    const resumes = applyDefault === undefined && TOOL_INFO[tool].eraser && t === lastBrush.current;
     // Remember explicit choices for the brush and eraser shortcuts.
     if (TOOL_INFO[t].eraser) lastEraser.current = t;
     else lastBrush.current = t;
     const dl = TOOL_INFO[t].defaultLayer;
-    // Keep manual layer choices on reselection and for tools without a default.
-    if (applyDefault && dl) setLayer(dl);
+    // Resume after erasing; otherwise keep manual layers on reselection and tools without a default.
+    if (resumes) setLayer(brushLayer.current);
+    else if ((applyDefault ?? t !== tool) && dl) setLayer(dl);
   }, [eraserHold, tool]);
   // Temporary switches bypass setTool, so they record no choice and leave the layer alone.
   const equip = useCallback((next: Equip) => {
