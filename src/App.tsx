@@ -130,12 +130,13 @@ export default function App() {
 
   // The pending hide of the toast on screen.
   const toastTimer = useRef<number | undefined>(undefined);
-  const flash = useCallback((msg: string) => {
+  // Show a toast and hide it after `ms`; callers raise it for text that takes longer to read.
+  const flash = useCallback((msg: string, ms = 2200) => {
     setToast(msg);
     // Cancel the earlier hide, or a repeated message would vanish on the first one's schedule.
     window.clearTimeout(toastTimer.current);
     // Each message, repeated or new, gets the full display time.
-    toastTimer.current = window.setTimeout(() => setToast(null), 2200);
+    toastTimer.current = window.setTimeout(() => setToast(null), ms);
   }, []);
 
   // ───────── brush ─────────
@@ -269,7 +270,8 @@ export default function App() {
       // Report failures even if refreshing the list also failed.
       if (last) loadRef(last);
       if (failed) {
-        flash(`${failed} image${failed === 1 ? '' : 's'} couldn't be saved. Unsaved images will be lost when you close the app.`);
+        // This warns of lost work, so it stays up long enough to read.
+        flash(`${failed} image${failed === 1 ? '' : 's'} couldn't be saved. Unsaved images will be lost when you close the app.`, 8000);
       } else if (last) {
         flash('Image added to the reference layer');
       }
