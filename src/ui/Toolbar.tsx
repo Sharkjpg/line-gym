@@ -182,7 +182,9 @@ export function Toolbar(p: Props) {
       </div>
 
       <div className="flex items-center">
-        {/* Name the icon-only history and clear buttons for assistive technology. */}
+        {
+          /* Name the icon-only history and clear buttons for assistive technology. */
+        }
         <button aria-label="Undo" className="btn" title="Undo (Ctrl+Z)" disabled={!p.canUndo} onClick={p.onUndo}>
           <Icon name="undo" />
         </button>
@@ -265,7 +267,9 @@ export function Toolbar(p: Props) {
         <button aria-label="Perspective ruler" aria-pressed={p.ruler} className={'btn ' + (p.ruler ? 'btn-on' : '')} title="Perspective ruler (P). Hold Shift while drawing to snap" onClick={p.onRuler}>
           <Icon name="ruler" />
         </button>
-        {/* Name the icon-only replay and save buttons for assistive technology. */}
+        {
+          /* Name the icon-only replay and save buttons for assistive technology. */
+        }
         <button aria-label="Timelapse replay" className="btn" title="Timelapse replay (T)" disabled={!p.canTimelapse} onClick={p.onTimelapse}>
           <Icon name="film" />
         </button>
