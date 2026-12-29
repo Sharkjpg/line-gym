@@ -24,16 +24,20 @@ export interface Settings {
   autoAdvance: boolean;
   sidebarOpen: boolean;
   perspective: PerspectiveSettings;
+  /** How strongly the construction layer shows, 0 to 1. */
+  constructionOpacity: number;
 }
 
 const KEY = 'linegym.settings.v1';
 
+// What a first launch starts with, and what any unreadable saved value falls back to.
 export function defaultSettings(): Settings {
   const tools = {} as Record<ToolId, ToolSettings>;
   for (const id of Object.keys(TOOL_INFO) as ToolId[]) tools[id] = { ...TOOL_INFO[id].defaults };
-  return { tools, pressureWidth: true, pressureOpacity: false, smoothing: 0.35, pressureFeel: 'normal', autoAdvance: true, sidebarOpen: true, perspective: defaultPerspective() };
+  return { tools, pressureWidth: true, pressureOpacity: false, smoothing: 0.35, pressureFeel: 'normal', autoAdvance: true, sidebarOpen: true, perspective: defaultPerspective(), constructionOpacity: 0.8 };
 }
 
+// Merge saved settings over the defaults, so older or damaged saves still load.
 export function loadSettings(): Settings {
   const d = defaultSettings();
   try {
@@ -44,7 +48,10 @@ export function loadSettings(): Settings {
     if (!Array.isArray(persp.vps) || persp.vps.length < 3) persp.vps = d.perspective.vps;
     // A missing or unrecognised saved feel falls back to normal.
     const pressureFeel: PressureFeel = s.pressureFeel === 'soft' || s.pressureFeel === 'firm' ? s.pressureFeel : 'normal';
-    return { ...d, ...s, pressureFeel, tools: { ...d.tools, ...(s.tools ?? {}) }, perspective: persp };
+    // A missing, non-numeric or out-of-range saved opacity falls back to the default.
+    const o = s.constructionOpacity;
+    const constructionOpacity: number = Number.isFinite(o) && o >= 0 && o <= 1 ? o : d.constructionOpacity;
+    return { ...d, ...s, pressureFeel, constructionOpacity, tools: { ...d.tools, ...(s.tools ?? {}) }, perspective: persp };
   } catch {
     return d;
   }

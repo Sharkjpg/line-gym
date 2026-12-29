@@ -62,6 +62,7 @@ function syncUrls(cache: Map<string, string>, rows: { id: string; blob: Blob }[]
 }
 
 // Coordinate drawing controls, lesson steps and the canvas.
+// The whole studio: owns the drawing state and lays out the stage, toolbar and panels.
 export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [progress, setProgressState] = useState<Progress>(loadProgress);
@@ -76,7 +77,6 @@ export default function App() {
   const [eraserHold] = useState(createEraserHold); // Tracks the E key across renders.
 
   const [vis, setVis] = useState({ reference: true, construction: true, ink: true });
-  const [constructionOpacity, setConstructionOpacity] = useState(0.8);
   const [activeRef, setActiveRef] = useState<RefItem | null>(null);
   const [refView, setRefView] = useState<RefView>(DEFAULT_VIEW);
   const [sheetLayers, setSheetLayers] = useState<SheetLayers>({ construction: true, forms: true, contour: true });
@@ -125,6 +125,9 @@ export default function App() {
   }, []);
 
   useEffect(() => saveSettings(settings), [settings]);
+  // Read and written through settings, so the artist's choice is saved with them.
+  const { constructionOpacity } = settings;
+  const setConstructionOpacity = useCallback((n: number) => setSettings((s) => ({ ...s, constructionOpacity: n })), []);
   useEffect(() => {
     const r = () => setWide(window.innerWidth);
     window.addEventListener('resize', r);
