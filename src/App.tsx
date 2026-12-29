@@ -233,10 +233,13 @@ export default function App() {
 
   // Store dropped, pasted or picked images and show the last one.
   const importFiles = useCallback(
+    // Count failed writes even when the last image saves successfully.
     async (files: File[] | Blob[], names?: string[]) => {
+      // Ignore non-image drops.
       const images = files.filter((f) => f.type.startsWith('image/'));
       if (!images.length) return;
       // Remember the last image's ID so it can be selected after the loop.
+      let failed = 0;
       let lastId = '';
       let unsaved: RefItem | null = null; // Set only when the last image could not be stored.
       // Store every image; the last one is shown afterwards.
@@ -249,16 +252,20 @@ export default function App() {
         try {
           await db.putImport({ id, name, blob: f, addedAt: Date.now() });
         } catch {
-          // Keep it for this session at least; only the last image is ever shown.
+          // Count each rejected write once.
+          failed++;
+          // Only the last image needs a temporary URL.
           if (i === images.length - 1) unsaved = { id: lastId, title: name, category: 'My Imports', kind: 'import', url: URL.createObjectURL(f) };
         }
       }
       // Reuse the listed item, so a stored image has exactly one URL.
       const items = await refreshImports();
       const last = unsaved ?? items?.find((r) => r.id === lastId);
-      // Nothing to show if the stored image could not be listed.
-      if (last) {
-        loadRef(last);
+      // Report failures even if refreshing the list also failed.
+      if (last) loadRef(last);
+      if (failed) {
+        flash(`${failed} image${failed === 1 ? '' : 's'} couldn't be saved. Unsaved images will be lost when you close the app.`);
+      } else if (last) {
         flash('Image added to the reference layer');
       }
     },
