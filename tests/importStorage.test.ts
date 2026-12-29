@@ -62,6 +62,7 @@ it.each([0, 1, 3])('reports %i failed saves out of three and shows the last imag
     const count = failed === 1 ? "1 image couldn't be saved." : "3 images couldn't be saved.";
     expect(update).toHaveBeenCalledWith(count + " Unsaved images will be lost when you close the app.");
     expect(update).not.toHaveBeenCalledWith(success);
+  // Expect the success message when every image was saved.
   } else {
     expect(update).toHaveBeenCalledWith(success);
   }
